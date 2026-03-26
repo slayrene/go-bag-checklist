@@ -8,7 +8,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'landing',
+      name: 'home',
       component: LandingPage,
     },
     {
@@ -18,5 +18,6 @@ const router = createRouter({
     },
   ],
 })
+
 
 export default router
