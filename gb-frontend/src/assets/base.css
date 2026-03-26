@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:ital,wght@0,400;0,500;0,700;0,800;0,900;1,800&display=swap');
+
+:root {
+  --bg: #f8fafc;
+  --bg2: #eef2f7;
+  --bg3: #e3e8f0;
+  --panel: #ffffff;
+  --panel2: #f8fafc;
+  --line: rgba(0, 0, 0, 0.06);
+  --line2: rgba(0, 0, 0, 0.12);
+  --tx: #0f172a;
+  --tx2: #334155;
+  --tx3: #94a3b8;
+  --acc: #d4ff47;
+  --acc2: #b8e020;
+  --acc-dim: rgba(212, 255, 71, 0.1);
+  --acc-glow: rgba(212, 255, 71, 0.25);
+  --red: #ff3f3f;
+  --green: #00e676;
+  --yellow: #ffb700;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Archivo', sans-serif;
+}
+
+.dark {
+  --bg: #080a0e;
+  --bg2: #0f1218;
+  --bg3: #141820;
+  --panel: #1a1f2b;
+  --panel2: #212736;
+  --line: rgba(255, 255, 255, 0.06);
+  --line2: rgba(255, 255, 255, 0.11);
+  --tx: #eef1f8;
+  --tx2: #7c8499;
+  --tx3: #3d4255;
+  --acc: #d4ff47;
+  --acc2: #b8e020;
+  --acc-dim: rgba(212, 255, 71, 0.1);
+  --acc-glow: rgba(212, 255, 71, 0.25);
+  --red: #ff3f3f;
+  --green: #00e676;
+  --yellow: #ffb700;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--panel2);
+  border-radius: 2px;
+}
