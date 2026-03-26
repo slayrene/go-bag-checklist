@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import LandingPage from '@/views/LandingPage.vue'
 import Category from '@/views/Admin/Category.vue'
+import URLNotFound from '@/views/errors/URLNotFound.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +17,16 @@ const router = createRouter({
       name: 'categories',
       component: Category,
     },
+    {
+      // redirect 2 landing page
+      path: '/:pathMatch(.*)*',
+      redirect: '/'
+    },  
+    // {
+    //   path: '/:pathMatch(.*)*', 
+    //   name: 'URLNotFound',
+    //   component: URLNotFound
+    // }
   ],
 })
 
