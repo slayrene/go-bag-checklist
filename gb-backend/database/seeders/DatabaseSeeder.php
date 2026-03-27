@@ -2,6 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Division;
+use App\Models\Item;
+use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,6 +19,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+
+        Category::factory()->count(5)->create();
+        Division::factory()->count(3)->create();
+        Semester::factory()->count(2)->create();
+        Item::factory()->count(10)->create();
+
         // User::factory(10)->create();
 
         User::factory()->create([

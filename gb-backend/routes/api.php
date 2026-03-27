@@ -3,6 +3,7 @@
 use App\Http\Controllers\api\v1\CategoryController;
 use App\Http\Controllers\api\v1\DivisionController;
 use App\Http\Controllers\api\v1\ItemController;
+use App\Http\Controllers\api\v1\SemesterController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -28,5 +29,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/divisions/{id}', 'show');
         Route::put('/divisions/{id}', 'update');
         Route::delete('/divisions/{id}', 'destroy');
+    });
+
+    Route::controller(SemesterController::class)->group(function () {
+        Route::get('/semesters', 'index');
+        Route::post('/semesters', 'store');
+        Route::get('/semesters/{id}', 'show');
+        Route::put('/semesters/{id}', 'update');
+        Route::delete('/semesters/{id}', 'destroy');
     });
 });
