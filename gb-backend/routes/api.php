@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\api\v1\CategoryController;
+use App\Http\Controllers\api\v1\DivisionController;
 use App\Http\Controllers\api\v1\ItemController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,5 +20,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/items/{id}', 'show');
         Route::put('/items/{id}', 'update');
         Route::delete('/items/{id}', 'destroy');
+    });
+
+    Route::controller(DivisionController::class)->group(function () {
+        Route::get('/divisions', 'index');
+        Route::post('/divisions', 'store');
+        Route::get('/divisions/{id}', 'show');
+        Route::put('/divisions/{id}', 'update');
+        Route::delete('/divisions/{id}', 'destroy');
     });
 });
