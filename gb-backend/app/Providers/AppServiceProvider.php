@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Impl\CategoryImpl;
+use App\Impl\ItemImpl;
 use App\Services\CategoryService;
+use App\Services\ItemService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -14,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CategoryService::class, CategoryImpl::class);
+        $this->app->bind(ItemService::class, ItemImpl::class);
     }
 
     /**
