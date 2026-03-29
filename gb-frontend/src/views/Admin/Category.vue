@@ -7,7 +7,7 @@
     const fetchCategories = async () => {
         try {
             const response = await api.get('/v1/categories');
-            categories.value = response.data;
+            categories.value = response.data?.categories || [];
         } catch (error){
             console.error('Error fetching categories:', error);
         }
