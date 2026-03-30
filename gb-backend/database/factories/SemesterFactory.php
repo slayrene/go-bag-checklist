@@ -18,11 +18,11 @@ class SemesterFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'          => fake()->unique()->randomElement([
+            'name'          => fake()->randomElement([
                 'First Semester',
                 'Second Semester',
             ]),
-            'year'          => fake()->numberBetween(2000, 2050),
+            'year'          => fake()->unique()->numberBetween(2000, 2050),
             'start_date'    => fake()->date(),
             'end_date'      => fake()->date(),
         ];

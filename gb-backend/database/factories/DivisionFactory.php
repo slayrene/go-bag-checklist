@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Division;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,7 +25,8 @@ class DivisionFactory extends Factory
                 'Human Resource Management Division',
                 'Financial Accounting Division',
             ]),
-            'code' => $this->faker->unique()->word(),
+            'code'      => fake()->unique()->word(),
+            'user_id'   => User::factory(),
         ];
     }
 }

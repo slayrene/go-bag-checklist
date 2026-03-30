@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Division;
+use App\Models\Gobag;
 use App\Models\Item;
 use App\Models\Semester;
 use App\Models\User;
@@ -24,6 +25,7 @@ class DatabaseSeeder extends Seeder
         Division::factory()->count(3)->create();
         Semester::factory()->count(2)->create();
         Item::factory()->count(10)->create();
+        Gobag::factory()->count(5)->create();
 
         // User::factory(10)->create();
 

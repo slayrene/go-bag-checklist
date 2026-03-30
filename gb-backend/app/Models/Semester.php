@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Semester extends Model
@@ -16,4 +17,9 @@ class Semester extends Model
         'start_date',
         'end_date',
     ];
+
+    public function gobags(): HasMany
+    {
+        return $this->hasMany(Gobag::class);
+    }
 }
