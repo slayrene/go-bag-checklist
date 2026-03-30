@@ -24,8 +24,6 @@ class Item extends Model
 
     public function gobags()
     {
-        return $this->belongsToMany(Gobag::class)
-                    ->withPivot(['quantity', 'is_checked', 'remarks'])
-                    ->withTimestamps();
+        return $this->belongsToMany(Gobag::class);
     }
 }

@@ -17,10 +17,10 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(User::class)->constrained()->onDelete('cascade');
             $table->foreignIdFor(Semester::class)->constrained()->onDelete('cascade');
-            $table->enum('status', ['draft', 'submitted', 'rejected'])->default('draft');
+            $table->enum('status', ['draft', 'submitted', 'validated'])->default('draft');
             $table->dateTime('submitted_at')->nullable();
             $table->timestamps();
-        });
+        }); 
     }
 
     /**

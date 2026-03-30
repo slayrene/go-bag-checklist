@@ -50,7 +50,7 @@ class User extends Authenticatable
         return $this->hasOne(Division::class);
     }
 
-    public function divisions(): BelongsTo
+    public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);
     }

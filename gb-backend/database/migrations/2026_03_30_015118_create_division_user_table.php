@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('division_user', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Division::class)->constrained()->onDelete('cascade');
+            $table->foreignIdFor(Division::class)->unique()->constrained()->onDelete('cascade');
             $table->foreignIdFor(User::class)->constrained()->onDelete('cascade');
             $table->timestamps();
         });
