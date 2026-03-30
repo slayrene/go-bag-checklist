@@ -1,11 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import FAQs from '@/components/ui/FAQs.vue'
 import LandingPageHeader from '@/components/shareable/LandingPageHeader.vue'
 
 const themeStorageKey = 'gobag-theme'
 const navOpen = ref(false)
 const isDark = ref(localStorage.getItem(themeStorageKey) === 'dark')
+const router = useRouter()
 
 const bandStats = [
   { value: '100%',        label: 'Audit Trail' },
@@ -102,6 +104,27 @@ watch(isDark, applyTheme, { immediate: true })
 let observer = null
 
 onMounted(() => {
+  const params    = new URLSearchParams(window.location.search)
+  const authToken = params.get('token')
+
+  if (authToken) {
+    localStorage.setItem('auth_token', authToken)
+    params.delete('token')
+    params.delete('provider')
+
+    const query = params.toString()
+    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    window.history.replaceState({}, '', nextUrl)
+  }
+
+  const storedToken = localStorage.getItem('auth_token')
+  if (storedToken) {
+    router.replace({
+      path: '/categories',
+    })
+    return
+  }
+
   observer = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
@@ -120,8 +143,13 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect()
 })
-</script>
 
+const loginWithMicrosoft = () => {
+  const backendUrl      = import.meta.env.VITE_BASE_URL
+  window.location.href  = `${backendUrl}v1/auth/azure/redirect`
+}
+
+</script>
 
 <template>
   <div :class="{ dark: isDark }" class="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -159,10 +187,10 @@ onBeforeUnmount(() => {
             <i v-if="isDark" class="pi pi-sun"></i>
             <i v-else class="pi pi-moon"></i>
           </button>
-          <a href="#cta"
+          <button href="#cta" @click="loginWithMicrosoft"
             class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-[#1E3E62] text-white hover:bg-[#163451]">
             Login
-          </a>
+          </button>
           <button class="text-2xl md:hidden text-slate-700 dark:text-white/80" @click="toggleNav">☰</button>
         </div>
       </div>

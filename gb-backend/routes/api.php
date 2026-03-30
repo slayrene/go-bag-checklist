@@ -4,9 +4,15 @@ use App\Http\Controllers\api\v1\CategoryController;
 use App\Http\Controllers\api\v1\DivisionController;
 use App\Http\Controllers\api\v1\ItemController;
 use App\Http\Controllers\api\v1\SemesterController;
+use App\Http\Controllers\api\v1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    Route::controller(UserController::class)->group(function () {
+        Route::get('/auth/azure/redirect', 'redirectToAzure');
+        Route::get('/auth/azure/callback', 'handleAzureCallback');
+    });
+
     Route::controller(CategoryController::class)->group(function () {
         Route::get('/categories', 'index');
         Route::post('/categories', 'store');

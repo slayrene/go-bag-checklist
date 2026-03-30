@@ -7,6 +7,23 @@ const api = axios.create({
     }
 });
 
+api.interceptors.request.use(
+    (config) => {
+        if (typeof window === 'undefined') {
+            return config;
+        }
+
+        const storedToken = localStorage.getItem('auth_token');
+        if (storedToken) {
+            config.headers = config.headers || {};
+            config.headers.Authorization = `Bearer ${storedToken}`;
+        }
+
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
 api.interceptors.response.use(
     (response) => {
         return response; 

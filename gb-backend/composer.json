@@ -12,7 +12,9 @@
         "php": "^8.3",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
+        "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
+        "socialiteproviders/microsoft-azure": "*",
         "spatie/laravel-permission": "*"
     },
     "require-dev": {

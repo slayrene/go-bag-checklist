@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers\api\v1;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
+
+class UserController extends Controller
+{
+    public function redirectToAzure()
+    {
+        /** @var mixed $azureDriver */
+        $azureDriver = Socialite::driver('azure');
+
+        return $azureDriver->stateless()->redirect();
+    }
+
+    public function handleAzureCallback()
+    {
+        try {
+            $azureUser = Socialite::driver('azure')->stateless()->user();
+
+            $user = User::updateOrCreate(
+                [
+                    'email' => $azureUser->getEmail(),
+                ],
+                [
+                    'name'              => $azureUser->getName() ?? $azureUser->getNickname() ?? $azureUser->getEmail(),
+                    'microsoft_id'      => $azureUser->getId(),
+                    'email_verified_at' => now(),
+                    // If creating a new user, give them a random password 
+                    // since they login via Microsoft
+                    'password'          => Hash::make(Str::random(24)),
+                ]
+            );
+
+            // Log them into Laravel
+            Auth::login($user);
+
+            // Create a token for your Vue Frontend (if using Sanctum)
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            $redirectUrl = rtrim(config('services.azure.frontend_redirect', '/'), '/');
+
+            return redirect()->away($redirectUrl . '/?' . http_build_query([
+                'token'    => $token,
+                'provider' => 'azure',
+            ]));
+            
+        } catch (\Exception $e) {
+            Log::error('Azure callback failed', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to authenticate with Azure at this time.',
+            ], 500);
+        }
+    }
+
+    public function logout(Request $request) 
+    {
+
+    }
+}
