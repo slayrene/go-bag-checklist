@@ -5,10 +5,12 @@ import FAQs from '@/components/ui/FAQs.vue'
 import LandingPageHeader from '@/components/shareable/LandingPageHeader.vue'
 import ThemeToggle from '@/components/shareable/ThemeToggle.vue'
 import { useThemeStore } from '@/stores/theme'
+import { useAuthStore } from '@/stores/auth'
 
 const navOpen = ref(false)
 const router = useRouter()
 const theme = useThemeStore()
+const auth = useAuthStore()
 
 const bandStats = [
   { value: '100%',        label: 'Audit Trail' },
@@ -91,16 +93,21 @@ const toggleNav = () => {
   navOpen.value = !navOpen.value
 }
 
+const loginWithMicrosoft = () => {
+  auth.redirectToAzure()
+}
+
 let observer = null
 
 onMounted(() => {
   theme.initializeTheme()
+  auth.restoreSession()
 
   const params    = new URLSearchParams(window.location.search)
   const authToken = params.get('token')
 
   if (authToken) {
-    localStorage.setItem('auth_token', authToken)
+    auth.setToken(authToken)
     params.delete('token')
     params.delete('provider')
 
@@ -109,8 +116,7 @@ onMounted(() => {
     window.history.replaceState({}, '', nextUrl)
   }
 
-  const storedToken = localStorage.getItem('auth_token')
-  if (storedToken) {
+  if (auth.isLoggedIn) {
     router.replace({
       path: '/checklist',
     })
@@ -135,11 +141,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect()
 })
-
-const loginWithMicrosoft = () => {
-  const backendUrl      = import.meta.env.VITE_BASE_URL
-  window.location.href  = `${backendUrl}v1/auth/azure/redirect`
-}
 </script>
 
 <template>

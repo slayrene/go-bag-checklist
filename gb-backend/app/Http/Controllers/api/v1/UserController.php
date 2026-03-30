@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -54,11 +53,7 @@ class UserController extends Controller
                 'provider' => 'azure',
             ]));
             
-        } catch (\Exception $e) {
-            Log::error('Azure callback failed', [
-                'message' => $e->getMessage(),
-            ]);
-
+        } catch (\Exception $e) {   
             return response()->json([
                 'success' => false,
                 'message' => 'Unable to authenticate with Azure at this time.',
@@ -66,8 +61,20 @@ class UserController extends Controller
         }
     }
 
-    public function logout(Request $request) 
+    public function logout(Request $request)
     {
+        try {
+            $request->user()->currentAccessToken()->delete();
 
+            return response()->json([
+                'success' => true,
+                'message' => 'Logged out successfully',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to logout at this time.',
+            ], 500);
+        }
     }
 }
