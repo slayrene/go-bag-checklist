@@ -1,13 +1,14 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import FAQs from '@/components/ui/FAQs.vue'
 import LandingPageHeader from '@/components/shareable/LandingPageHeader.vue'
+import ThemeToggle from '@/components/shareable/ThemeToggle.vue'
+import { useThemeStore } from '@/stores/theme'
 
-const themeStorageKey = 'gobag-theme'
 const navOpen = ref(false)
-const isDark = ref(localStorage.getItem(themeStorageKey) === 'dark')
 const router = useRouter()
+const theme = useThemeStore()
 
 const bandStats = [
   { value: '100%',        label: 'Audit Trail' },
@@ -79,7 +80,7 @@ const steps = [
 ]
 
 const gridStyle = computed(() => {
-  const gridColor = isDark.value ? '#94A3B840' : '#dde1e9'
+  const gridColor = theme.isDark ? '#94A3B840' : '#dde1e9'
   return {
     backgroundImage: `linear-gradient(${gridColor} 1px, transparent 1px), linear-gradient(90deg, ${gridColor} 1px, transparent 1px)`,
     backgroundSize: '40px 40px',
@@ -90,20 +91,11 @@ const toggleNav = () => {
   navOpen.value = !navOpen.value
 }
 
-const toggleTheme = () => {
-  isDark.value = !isDark.value
-}
-
-const applyTheme = () => {
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem(themeStorageKey, isDark.value ? 'dark' : 'light')
-}
-
-watch(isDark, applyTheme, { immediate: true })
-
 let observer = null
 
 onMounted(() => {
+  theme.initializeTheme()
+
   const params    = new URLSearchParams(window.location.search)
   const authToken = params.get('token')
 
@@ -120,7 +112,7 @@ onMounted(() => {
   const storedToken = localStorage.getItem('auth_token')
   if (storedToken) {
     router.replace({
-      path: '/categories',
+      path: '/checklist',
     })
     return
   }
@@ -148,11 +140,10 @@ const loginWithMicrosoft = () => {
   const backendUrl      = import.meta.env.VITE_BASE_URL
   window.location.href  = `${backendUrl}v1/auth/azure/redirect`
 }
-
 </script>
 
 <template>
-  <div :class="{ dark: isDark }" class="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <div :class="{ dark: theme.isDark }" class="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <nav id="gobag-nav"
       class="fixed top-0 inset-x-0 z-40 h-16 bg-white/90 text-slate-900 border-b border-slate-200/70 backdrop-blur dark:bg-[#1E3E62]/95 dark:text-white dark:border-white/10">
       <div class="flex items-center justify-between h-full max-w-6xl px-4 mx-auto lg:px-12">
@@ -181,12 +172,7 @@ const loginWithMicrosoft = () => {
             <a href="#how" class="px-3 py-2 rounded-md hover:text-slate-900 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-white/10">How It Works</a>
             <a href="#faqs" class="px-3 py-2 rounded-md hover:text-slate-900 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-white/10">FAQs</a>
           </div>
-          <button
-            class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md cursor-pointer text-slate-900 bg-slate-100 hover:bg-slate-200 dark:text-white dark:bg-white/10 dark:hover:bg-white/20"
-            @click="toggleTheme">
-            <i v-if="isDark" class="pi pi-sun"></i>
-            <i v-else class="pi pi-moon"></i>
-          </button>
+          <ThemeToggle />
           <button href="#cta" @click="loginWithMicrosoft"
             class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-[#1E3E62] text-white hover:bg-[#163451]">
             Login
@@ -336,7 +322,7 @@ const loginWithMicrosoft = () => {
           </div>
         </div>
       </section>
-      <section id="faqs" class="px-5 py-20 bg-[#f4f5f7] dark:bg-slate-900">
+      <section id="faqs" class="px-5 py-20 bg-[#f4f5f7] text-slate-900 dark:bg-slate-900 dark:text-slate-100">
         <div class="max-w-6xl mx-auto">
           <LandingPageHeader  miniTitle="FAQs"
                               title="Frequently Asked Questions"
@@ -346,18 +332,18 @@ const loginWithMicrosoft = () => {
         </div>
       </section>
 
-      <footer class="bg-[#0f1f3d] text-white dark:bg-slate-950 border-t border-white/10">
-        <div class="flex items-center justify-between max-w-6xl gap-3 px-6 py-4 mx-auto font-mono border-t md:flex-wrap md:border-white/10 md:px-10 text-white/50">
+      <footer class="bg-[#0f1f3d] text-white dark:bg-slate-950 border-t border-white/10 dark:border-slate-800">
+        <div class="flex items-center justify-between max-w-6xl gap-3 px-6 py-4 mx-auto font-mono border-t md:flex-wrap md:border-white/10 md:px-10 text-white/50 dark:text-slate-400">
           <span class="text-[10px] md:text-[12px]">© 2026 PCIEERD. All rights reserved.</span>
-          <div class="flex gap-4 text-xl text-gray-700">
-            <a href="https://www.facebook.com/pcieerd" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-              <i class="text-blue-600 cursor-pointer pi pi-facebook"></i>
+          <div class="flex gap-4 text-xl text-gray-700 dark:text-slate-300">
+            <a href="https://www.facebook.com/pcieerd" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">
+              <i class="text-blue-600 dark:text-blue-500 cursor-pointer pi pi-facebook"></i>
             </a>
-            <a href="https://www.youtube.com/@DOSTPCIEERDNexusOfInnovation" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-              <i class="text-red-600 cursor-pointer pi pi-youtube"></i>
+            <a href="https://www.youtube.com/@DOSTPCIEERDNexusOfInnovation" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="hover:text-red-500 dark:hover:text-red-400 transition-colors">
+              <i class="text-red-600 dark:text-red-500 cursor-pointer pi pi-youtube"></i>
             </a>
-            <a href="https://www.instagram.com/dostpcieerd/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <i class="text-pink-500 cursor-pointer pi pi-instagram"></i>
+            <a href="https://www.instagram.com/dostpcieerd/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:text-pink-500 dark:hover:text-pink-400 transition-colors">
+              <i class="text-pink-500 dark:text-pink-400 cursor-pointer pi pi-instagram"></i>
             </a>
           </div>
         </div>
