@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Division;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DivisionSeeder extends Seeder
@@ -14,10 +13,16 @@ class DivisionSeeder extends Seeder
     public function run(): void
     {
         $divisions = [
-            ['code' => 'ITMU', 'name' => 'Information Technology Management Unit'],
-            ['code' => 'PCMD', 'name' => 'Policy Coordination and Monitoring Division'],
-            ['code' => 'HRMU', 'name' => 'Human Resources Management Unit'],
-            ['code' => 'FAD', 'name' => 'Financial Accounting Division'],
+            ['code' => 'ITDD',      'name' => 'Industrial Technology Development Division (ITDD)'],
+            ['code' => 'OED',       'name' => 'Office of the Executive Director'],
+            ['code' => 'ODED',      'name' => 'Office of the Deputy Executive Director'],
+            ['code' => 'OED-IG',    'name' => 'Office of the Executive Director - Information Group'],
+            ['code' => 'EUSTDD',    'name' => 'Energy and Utilities Systems Technology Development Division (EUSTDD)'],
+            ['code' => 'ETDD',      'name' => 'Emerging Technology Development Division (ETDD)'],
+            ['code' => 'PCMD',      'name' => 'Policy Coordination and Monitoring Division (PCMD)'],
+            ['code' => 'HRIDD',     'name' => 'Human Resources and Institution Development Division (HRIDD)'],
+            ['code' => 'RITTD',     'name' => 'Research Information and Technology Transfer Division (RITTD)'],
+            ['code' => 'FAD',       'name' => 'Finance and Administrative Division (FAD)'],
         ];
 
         foreach ($divisions as $division) {

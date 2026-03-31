@@ -14,7 +14,7 @@ class CategoryImpl implements CategoryService
 {
     public function index(): array
     {
-        return Category::orderBy('name')->get()->toArray();
+        return Category::with('items')->orderBy('name')->get()->toArray();
     }
 
     public function show($id): array
