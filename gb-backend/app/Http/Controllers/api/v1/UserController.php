@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
-use Throwable;
+use Laravel\Socialite\Two\AbstractProvider;
 
 class UserController extends Controller
 {
@@ -24,7 +24,9 @@ class UserController extends Controller
     public function handleAzureCallback()
     {
         try {
-            $azureUser = Socialite::driver('azure')->stateless()->user();
+            /** @var AbstractProvider $azureDriver */
+            $azureDriver = Socialite::driver('azure');
+            $azureUser = $azureDriver->stateless()->user();
 
             $user = User::updateOrCreate(
                 [
