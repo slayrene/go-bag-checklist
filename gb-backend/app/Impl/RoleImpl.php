@@ -2,7 +2,7 @@
 
 namespace App\Impl;
 
-use App\DTO\RoleDTO;
+use App\DTOs\RoleDTO;
 use App\Services\RoleService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;

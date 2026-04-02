@@ -56,7 +56,7 @@ class RoleController extends Controller
     }
 
     // ACCEPT REQUEST TO DELETE ROLE
-    public function delete($id) {
+    public function destroy($id) {
         $this->roleService->delete($id);
 
         return response()->json([
