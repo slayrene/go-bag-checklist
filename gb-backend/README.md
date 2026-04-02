@@ -1,54 +1,55 @@
 # Go Bag Monitoring Checklist API
 
-
-RESTful API for the DOST PCIEERD DMERT Go Bag monitoring checklist. Provides Azure AD sign-in, role-based access control, and CRUD endpoints for inventories, categories, items, divisions, and semesters.
-
+RESTful API for the DOST PCIEERD DMERT Go Bag monitoring checklist. The service supports Microsoft Azure login, token-based auth via Sanctum, role and permission management, and CRUD operations for checklist resources.
 
 ---
-
 
 ## Features
 
-
-- Azure AD login via Socialite with Sanctum tokens
-- Role-based access control using Spatie Laravel Permission
-- CRUD for categories, items, divisions, semesters, and go bag inventory
-- Seed data for quick demos and tests
-
+- Azure AD login via Socialite (Microsoft Azure provider)
+- Sanctum API tokens for frontend/API authentication
+- Role and permission support with Spatie Laravel Permission
+- CRUD for categories, items, divisions, semesters, and roles
+- Seeded data for local demos and test runs
 
 ---
 
-
 ## Tech Stack
-
 
 | Layer | Technology |
 |---|---|
 | Framework | Laravel 13 |
 | Language | PHP 8.3+ |
-| Authentication | Sanctum + Socialite (Microsoft) |
+| Authentication | Sanctum + Socialite (Microsoft Azure) |
 | Authorization | Spatie Laravel Permission |
 | Testing | Pest |
-| Database | SQLite by default (MySQL or any Laravel-supported DB) |
+| Database | SQLite by default (or any Laravel-supported database) |
 | Assets | Vite + Tailwind |
 
-
 ---
-
 
 ## Database Schema (high level)
 
-
-- users — Azure-authenticated users
-- categories — go bag categories
-- items — items belonging to categories
-- divisions — org divisions
-- semesters — academic periods
-- gobags — go bag instances seeded for demos
-
+- users: Azure-authenticated users
+- categories: go bag categories
+- items: category-linked checklist items
+- divisions: organizational divisions
+- semesters: academic periods
+- gobags: checklist entries and seeded inventory records
 
 ---
 
+## API Base URL
+
+All API routes are prefixed with:
+
+- `/api/v1`
+
+Example local base URL:
+
+- `http://localhost:8000/api/v1`
+
+---
 
 ## API Endpoints
 
@@ -59,10 +60,9 @@ All endpoints are prefixed with `/api/v1`.
 ### Auth
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/auth/azure/redirect` | Azure sign-in URL |
-| GET | `/auth/azure/callback` | Handle Azure callback, issues Sanctum token |
-| POST | `/auth/logout` | Logout (auth:sanctum) |
-
+| GET | `/auth/azure/redirect` | Returns Azure sign-in redirect response |
+| GET | `/auth/azure/callback` | Handles Azure callback, creates/updates user, issues Sanctum token, then redirects to frontend URL with token query params |
+| POST | `/auth/logout` | Revokes current token (requires `auth:sanctum`) |
 
 ### Categories
 | Method | Endpoint | Description |
@@ -73,7 +73,6 @@ All endpoints are prefixed with `/api/v1`.
 | PUT | `/categories/{id}` | Update category |
 | DELETE | `/categories/{id}` | Delete category |
 
-
 ### Items
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -82,7 +81,6 @@ All endpoints are prefixed with `/api/v1`.
 | POST | `/items` | Create item |
 | PUT | `/items/{id}` | Update item |
 | DELETE | `/items/{id}` | Delete item |
-
 
 ### Divisions
 | Method | Endpoint | Description |
@@ -93,7 +91,6 @@ All endpoints are prefixed with `/api/v1`.
 | PUT | `/divisions/{id}` | Update division |
 | DELETE | `/divisions/{id}` | Delete division |
 
-
 ### Semesters
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -103,81 +100,98 @@ All endpoints are prefixed with `/api/v1`.
 | PUT | `/semesters/{id}` | Update semester |
 | DELETE | `/semesters/{id}` | Delete semester |
 
+### Roles
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/roles` | List roles |
+| GET | `/roles/{id}` | Show role |
+| POST | `/roles` | Create role |
+| PUT | `/roles/{id}` | Update role |
+| DELETE | `/roles/{id}` | Delete role |
 
 ---
 
+## Azure and Frontend Environment Variables
+
+Set these values in `.env`:
+
+| Variable | Description |
+|---|---|
+| `AZURE_CLIENT_ID` | Azure app registration client ID |
+| `AZURE_CLIENT_SECRET` | Azure app registration client secret |
+| `AZURE_REDIRECT_URI` | Backend callback URL (must match Azure app redirect URI) |
+| `AZURE_TENANT_ID` | Azure tenant ID |
+| `FRONTEND_URL` | Frontend URL where callback redirects after login (example: `http://localhost:5173`) |
+| `PROXY` | Optional proxy value used by Azure provider |
+
+Auth callback behavior:
+
+1. User signs in through Azure.
+2. API creates/updates local user.
+3. API creates Sanctum token.
+4. API redirects to `FRONTEND_URL/?token=...&provider=azure`.
+
+---
 
 ## Getting Started
-
 
 ### Prerequisites
 - PHP 8.3+
 - Composer
-- Node 18+ and npm
-- SQLite (default) or MySQL/any Laravel-supported DB
-
+- Node.js 18+ and npm
+- SQLite (default) or another Laravel-supported database
 
 ### Installation
 
-
 ```bash
-# 1. Clone the repository
+# 1. Clone repository
 git clone <repo-url>
 cd go-bag/gb-backend
 
-
-# 2. Install dependencies
+# 2. Install PHP dependencies
 composer install
 
-
-# 3. Copy environment file and configure
+# 3. Create environment file
 cp .env.example .env
-# set DB, Azure auth creds, FRONTEND_URL
+# On Windows (PowerShell), use:
+# Copy-Item .env.example .env
 
+# 4. Configure .env
+# Set DB values and Azure variables above
 
-# 4. Generate application key
+# 5. Generate app key
 php artisan key:generate
 
-
-# 5. Run migrations and seeders
+# 6. Run migrations and seeders
 php artisan migrate --seed
 
-
-# 6. Link storage for public file access (if needed for uploads)
+# 7. (Optional) Create storage symlink
 php artisan storage:link
 
-
-# 7. Install asset pipeline deps
+# 8. Install frontend/tooling dependencies for Vite
 npm install
 
-
-# 8. Start the development server (plus queue + Vite)
+# 9. Start local development services (server + queue + vite)
 composer dev
-# or individually: php artisan serve | php artisan queue:listen --tries=1 | npm run dev
 ```
-
 
 ---
 
-
 ## Running Tests
-
 
 ```bash
 # Run all tests (Pest)
 composer test
 ```
 
-
 ---
-
 
 ## Useful Commands
 
-
 - Clear config cache: `php artisan config:clear`
 - Fresh database: `php artisan migrate:fresh --seed`
-- Queue listener (database): `php artisan queue:listen --tries=1`
+- Queue listener: `php artisan queue:listen --tries=1`
+- Run app server only: `php artisan serve`
 
 
 
