@@ -10,6 +10,8 @@ use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -34,5 +36,32 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // CREATE PERMISSIONS
+        collect([
+            'browse'      => 'Ability to view the list of resources.',
+            'read'        => 'Ability to view detailed information of a specific resource.',
+            'edit'        => 'Ability to modify existing records.',
+            'add'         => 'Ability to create new records in the system.',
+            'delete'      => 'Ability to remove records from the database.',
+        ])->each(function ($value, $key) {
+            Permission::create([
+                'name'        => $key,
+                'description' => $value,
+                'guard_name'  => 'api'
+            ]);
+        });
+
+        // CREATE ROLE
+        $divisionRepresentative = Role::create([
+            'name'       => 'Division Rep.',
+            'guard_name' => 'api'
+        ]);
+
+        /**
+         * ASSIGN PERMISSION
+         * TO A ROLE
+         */ 
+        $divisionRepresentative->givePermissionTo(Permission::all());
     }
 }

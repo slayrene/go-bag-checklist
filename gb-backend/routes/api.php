@@ -3,6 +3,7 @@
 use App\Http\Controllers\api\v1\CategoryController;
 use App\Http\Controllers\api\v1\DivisionController;
 use App\Http\Controllers\api\v1\ItemController;
+use App\Http\Controllers\api\v1\RoleController;
 use App\Http\Controllers\api\v1\SemesterController;
 use App\Http\Controllers\api\v1\UserController;
 use Illuminate\Support\Facades\Route;
@@ -44,5 +45,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/semesters/{id}', 'show');
         Route::put('/semesters/{id}', 'update');
         Route::delete('/semesters/{id}', 'destroy');
+    });
+
+    Route::controller(RoleController::class)->group(function () {
+        Route::get('/roles', 'index');
+        Route::post('/roles', 'store');
+        Route::get('/roles/{id}', 'show');
+        Route::put('/roles/{id}', 'update');
+        Route::delete('/roles/{id}', 'destroy');
     });
 });
