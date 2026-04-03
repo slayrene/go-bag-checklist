@@ -23,7 +23,7 @@
 
 <template> 
     <div class="min-h-screen bg-slate-100">
-        <AppSidebar v-model:visible="sidebarVisible" />
+        <AppSidebar v-model:visible="sidebarVisible" active-nav="Categories"/>
 
         <main
             class="p-4 pt-16 transition-[margin] duration-300 lg:pt-4"

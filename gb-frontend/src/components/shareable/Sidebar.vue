@@ -2,7 +2,14 @@
     import Avatar from 'primevue/avatar';
     import Button from 'primevue/button';
     import Drawer from 'primevue/drawer';
+    import NavItem from './NavItem.vue';
     import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+
+    defineProps({
+        activeNav: {
+            type: String
+        }
+    })
 
     const visible = defineModel('visible', {
         type: Boolean,
@@ -25,36 +32,6 @@
     });
 
     const drawerWidth = computed(() => (isMobile.value ? '18rem' : '20rem'));
-
-    const iconByLabel = {
-        Dashboard: 'pi-home',
-        Divisions: 'pi-sitemap',
-        'Pending Checklist': 'pi-clock',
-        'Validated Checklist': 'pi-check-circle',
-        Reports: 'pi-chart-line',
-        Role: 'pi-id-card',
-        Permissions: 'pi-lock',
-        Categories: 'pi-tags',
-        Items: 'pi-list',
-        Settings: 'pi-cog',
-    };
-
-    const getIconByLabel = (label) => iconByLabel[label] || 'pi-circle';
-
-    const favorites = [
-        { label: 'Dashboard' },
-        { label: 'Divisions' },
-        { label: 'Pending Checklist', badge: '3' },
-        { label: 'Validated Checklist' },
-        { label: 'Reports' },
-    ];
-
-    const masterData = [
-        { label: 'Role' },
-        { label: 'Permissions' },
-        { label: 'Categories' },
-        { label: 'Items' },
-    ];
 
     const isMasterDataOpen = ref(true);
 </script>
@@ -94,23 +71,11 @@
 
                     <div class="flex-1 overflow-y-auto px-4 pb-4">
                         <section class="mb-8">
-                            <nav class="space-y-1">
-                                <a
-                                    v-for="item in favorites"
-                                    :key="item.label"
-                                    href="#"
-                                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.05rem] font-medium text-(--brand-sidebar-text) transition-all duration-200 hover:translate-x-1 hover:bg-(--brand-sidebar-hover) hover:shadow-sm"
-                                >
-                                    <i :class="`pi ${getIconByLabel(item.label)} text-base text-(--brand-sidebar-muted) transition-colors duration-200 group-hover:text-(--brand-sidebar-text)`"></i>
-                                    <span class="flex-1">{{ item.label }}</span>
-                                    <span
-                                        v-if="item.badge"
-                                        class="inline-flex min-w-6 items-center justify-center rounded-full bg-[#78B9B5] px-2 py-0.5 text-xs font-semibold text-[#1E3E62]"
-                                    >
-                                        {{ item.badge }}
-                                    </span>
-                                </a>
-                            </nav>
+                            <NavItem :is-active="activeNav === 'Dashboard'" :item="{label: 'Dashboard'}"/>
+                            <NavItem :is-active="activeNav === 'Divisions'" :item="{label: 'Divisions'}"/>
+                            <NavItem :is-active="activeNav === 'Pending Checklist'" :item="{label: 'Pending Checklist', badge: 3}"/>
+                            <NavItem :is-active="activeNav === 'Validated Checklist'" :item="{label: 'Validated Checklist'}"/>
+                            <NavItem :is-active="activeNav === 'Reports'" :item="{label: 'Reports'}"/>
                         </section>
 
                         <section>
@@ -128,15 +93,11 @@
                             </button>
 
                             <nav v-show="isMasterDataOpen" class="space-y-1">
-                                <a
-                                    v-for="item in masterData"
-                                    :key="item.label"
-                                    href="#"
-                                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.05rem] font-medium text-(--brand-sidebar-text) transition-all duration-200 hover:translate-x-1 hover:bg-(--brand-sidebar-hover) hover:shadow-sm"
-                                >
-                                    <i :class="`pi ${getIconByLabel(item.label)} text-base text-(--brand-sidebar-muted) transition-colors duration-200 group-hover:text-(--brand-sidebar-text)`"></i>
-                                    <span>{{ item.label }}</span>
-                                </a>
+                                <NavItem :is-active="activeNav === 'Users'" :item="{label: 'Users'}"/>
+                                <NavItem :is-active="activeNav === 'Roles'" :item="{label: 'Roles'}"/>
+                                <NavItem :is-active="activeNav === 'Permissions'" :item="{label: 'Permissions'}"/>
+                                <NavItem :is-active="activeNav === 'Categories'" :item="{label: 'Categories'}"/>
+                                <NavItem :is-active="activeNav === 'Items'" :item="{label: 'Items'}"/>
                             </nav>
                         </section>
                     </div>
@@ -150,6 +111,7 @@
                 </aside>
             </template>
         </Drawer>
+
         <Button
             v-if="!visible"
             icon="pi pi-bars"
@@ -160,7 +122,7 @@
                 isMobile ? 'fixed' : 'absolute',
             ]"
             aria-label="Open menu"
-            @click="visible = true"
+            @click="visible = true" 
         />
     </div>
 </template>
