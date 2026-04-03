@@ -3,6 +3,7 @@
     import Button from 'primevue/button';
     import Drawer from 'primevue/drawer';
     import NavItem from './NavItem.vue';
+    import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
     defineProps({
@@ -10,11 +11,6 @@
             type: String
         }
     })
-
-    const visible = defineModel('visible', {
-        type: Boolean,
-        default: true,
-    });
 
     const isMobile = ref(false);
 
@@ -34,12 +30,14 @@
     const drawerWidth = computed(() => (isMobile.value ? '18rem' : '20rem'));
 
     const isMasterDataOpen = ref(true);
+    const sidebar = useSidebarVisibleStore();
+
 </script>
 
 <template>
     <div class="relative">
         <Drawer
-            v-model:visible="visible"
+            v-model:visible="sidebar.visible"
             :modal="isMobile"
             position="left"
             :style="{ width: drawerWidth }"
@@ -113,7 +111,7 @@
         </Drawer>
 
         <Button
-            v-if="!visible"
+            v-if="!sidebar.visible"
             icon="pi pi-bars"
             rounded
             outlined
@@ -122,7 +120,7 @@
                 isMobile ? 'fixed' : 'absolute',
             ]"
             aria-label="Open menu"
-            @click="visible = true" 
+            @click="sidebar.toggleCollapsed()" 
         />
     </div>
 </template>
