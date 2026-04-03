@@ -91,11 +91,11 @@
                             </button>
 
                             <nav v-show="isMasterDataOpen" class="space-y-1">
-                                <NavItem :is-active="activeNav === 'Users'" :item="{label: 'Users'}"/>
-                                <NavItem :is-active="activeNav === 'Roles'" :item="{label: 'Roles'}"/>
-                                <NavItem :is-active="activeNav === 'Permissions'" :item="{label: 'Permissions'}"/>
-                                <NavItem :is-active="activeNav === 'Categories'" :item="{label: 'Categories', to: 'categories'}"/>
-                                <NavItem :is-active="activeNav === 'Items'" :item="{label: 'Items'}"/>
+                                <NavItem :is-active="activeNav === 'users'" :item="{label: 'Users'}"/>
+                                <NavItem :is-active="activeNav === 'roles'" :item="{label: 'Roles'}"/>
+                                <NavItem :is-active="activeNav === 'permissions'" :item="{label: 'Permissions'}"/>
+                                <NavItem :is-active="activeNav === 'categories'" :item="{label: 'Categories', to: 'categories'}"/>
+                                <NavItem :is-active="activeNav === 'items'" :item="{label: 'Items'}"/>
                             </nav>
                         </section>
                     </div>
