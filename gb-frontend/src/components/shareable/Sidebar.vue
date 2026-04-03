@@ -69,11 +69,11 @@
 
                     <div class="flex-1 overflow-y-auto px-4 pb-4">
                         <section class="mb-8">
-                            <NavItem :is-active="activeNav === 'Dashboard'" :item="{label: 'Dashboard', to: 'dashboard'}"/>
-                            <NavItem :is-active="activeNav === 'Divisions'" :item="{label: 'Divisions'}"/>
-                            <NavItem :is-active="activeNav === 'Pending Checklist'" :item="{label: 'Pending Checklist', badge: 3}"/>
-                            <NavItem :is-active="activeNav === 'Validated Checklist'" :item="{label: 'Validated Checklist'}"/>
-                            <NavItem :is-active="activeNav === 'Reports'" :item="{label: 'Reports'}"/>
+                            <NavItem :is-active="activeNav === 'dashboard'" :item="{label: 'Dashboard', to: 'dashboard'}"/>
+                            <NavItem :is-active="activeNav === 'divisions'" :item="{label: 'Divisions'}"/>
+                            <NavItem :is-active="activeNav === 'pending checklist'" :item="{label: 'Pending Checklist', badge: 3}"/>
+                            <NavItem :is-active="activeNav === 'validated Ccecklist'" :item="{label: 'Validated Checklist'}"/>
+                            <NavItem :is-active="activeNav === 'reports'" :item="{label: 'Reports'}"/>
                         </section>
 
                         <section>
