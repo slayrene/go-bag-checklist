@@ -1,4 +1,8 @@
 <script setup>
+import { useRoute } from 'vue-router';
+
+    const route = useRoute();
+    
     defineProps({
         isActive: {
             type: Boolean,
@@ -42,7 +46,7 @@
 
 <template>
     <nav class="space-y-1">
-        <a :class="{'bg-blue-300' : isActive}" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.05rem] font-medium text-(--brand-sidebar-text) transition-all duration-200 hover:translate-x-1 hover:bg-(--brand-sidebar-hover) hover:shadow-sm">
+        <RouterLink :to="item.to || route.path" :class="{'bg-blue-300' : isActive}" class="cursor-pointer group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.05rem] font-medium text-(--brand-sidebar-text) transition-all duration-200 hover:translate-x-1 hover:bg-(--brand-sidebar-hover) hover:shadow-sm">
             <i :class="`pi ${getIconByLabel(item.label)} text-base text-(--brand-sidebar-muted) transition-colors duration-200 group-hover:text-(--brand-sidebar-text)`"></i>
             <span class="flex-1">{{ item.label }}</span>
             <span
@@ -51,6 +55,6 @@
             >
                 {{ item.badge }}
             </span>
-        </a>
+        </RouterLink>
     </nav>
 </template>

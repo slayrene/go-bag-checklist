@@ -71,7 +71,7 @@
 
                     <div class="flex-1 overflow-y-auto px-4 pb-4">
                         <section class="mb-8">
-                            <NavItem :is-active="activeNav === 'Dashboard'" :item="{label: 'Dashboard'}"/>
+                            <NavItem :is-active="activeNav === 'Dashboard'" :item="{label: 'Dashboard', to: 'dashboard'}"/>
                             <NavItem :is-active="activeNav === 'Divisions'" :item="{label: 'Divisions'}"/>
                             <NavItem :is-active="activeNav === 'Pending Checklist'" :item="{label: 'Pending Checklist', badge: 3}"/>
                             <NavItem :is-active="activeNav === 'Validated Checklist'" :item="{label: 'Validated Checklist'}"/>
@@ -96,7 +96,7 @@
                                 <NavItem :is-active="activeNav === 'Users'" :item="{label: 'Users'}"/>
                                 <NavItem :is-active="activeNav === 'Roles'" :item="{label: 'Roles'}"/>
                                 <NavItem :is-active="activeNav === 'Permissions'" :item="{label: 'Permissions'}"/>
-                                <NavItem :is-active="activeNav === 'Categories'" :item="{label: 'Categories'}"/>
+                                <NavItem :is-active="activeNav === 'Categories'" :item="{label: 'Categories', to: 'categories'}"/>
                                 <NavItem :is-active="activeNav === 'Items'" :item="{label: 'Items'}"/>
                             </nav>
                         </section>
