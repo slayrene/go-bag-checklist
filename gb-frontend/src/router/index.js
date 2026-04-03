@@ -25,6 +25,7 @@ const router = createRouter({
             children: [
                 { path: 'dashboard', name: 'dashboard',   component: () => import('@/views/Admin/Dashboard.vue') },
                 { path: 'categories', name: 'categories', component: () => import('@/views/Admin/Category.vue') },
+                { path: 'pending-checklist', name: 'pendingChecklist', component: () => import('@/views/Admin/Checklist/Pending.vue') },
             ]
         },
         {

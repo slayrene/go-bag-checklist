@@ -71,7 +71,7 @@
                         <section class="mb-8">
                             <NavItem :is-active="activeNav === 'dashboard'" :item="{label: 'Dashboard', to: 'dashboard'}"/>
                             <NavItem :is-active="activeNav === 'divisions'" :item="{label: 'Divisions'}"/>
-                            <NavItem :is-active="activeNav === 'pending checklist'" :item="{label: 'Pending Checklist', badge: 3}"/>
+                            <NavItem :is-active="activeNav === 'pending checklist'" :item="{label: 'Pending Checklist', badge: 3, to: 'pending-checklist'}"/>
                             <NavItem :is-active="activeNav === 'validated Ccecklist'" :item="{label: 'Validated Checklist'}"/>
                             <NavItem :is-active="activeNav === 'reports'" :item="{label: 'Reports'}"/>
                         </section>
