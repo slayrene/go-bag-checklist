@@ -1,31 +1,52 @@
 <script setup>
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
-    // SAMPLE DATA
-    const goBags = [
-        { 
-            user: {
-                first_name: "Erish",
-                last_name: "Escobia"
-            },
-            items: [
-                { name: 'Food Rations', quantity: 3 },
-                { name: 'Water Bottle', quantity: 4 },
-                { name: 'Flashlight',   quantity: 6 },
-                { name: 'Can Goods',    quantity: 1 },
-                { name: 'Bandages',     quantity: 7 },
-            ],
-            semester: "second",
-            submitted_at: "Mar 28, 2025 · 9:42 AM"
-        },
-    ]
+    import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
+    import EmptyState from '@/components/shareable/EmptyState.vue';
+    import api from '@/axios/api';
+    import { onMounted, ref } from 'vue';
+
+    const goBags = ref([]);
+    const isLoading = ref(true);
+    
+    onMounted(() => {
+        setTimeout(fetchGobag());
+    });
+    
+    const fetchGobag = async () => {
+        try {
+            const response = await api.get('/v1/gobags');
+            processResponse(response);
+        }
+        catch (error) {
+            console.log(error.response);
+        }
+        finally {
+            isLoading.value = false;
+        }
+    }
+
+    const processResponse = (response) => {
+        if (response.data?.success) {
+            goBags.value = Array.isArray(response.data?.gobags?.data)
+                ? response.data.gobags.data
+                : [];
+        }
+    }
 </script>
 
 <template>
     <section class="mx-auto w-full max-w-7xl">
         <h1 class="mb-4 text-2xl font-bold text-slate-800">Pending Checklist</h1>
-        <div class="grid gap-4 md:grid-cols-3">
-            <ChecklistCard :goBags="goBags"/>
-            <ChecklistCard :goBags="goBags"/>
+
+        <PendingSkeleton v-if="isLoading"/>
+
+        <EmptyState
+            v-else-if="goBags.length === 0"
+            title="No pending checklist yet."
+            description="All go bags are currently up to date."
+        />
+
+        <div v-else class="grid gap-4 md:grid-cols-3">
             <ChecklistCard :goBags="goBags"/>
         </div>
     </section>

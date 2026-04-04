@@ -51,7 +51,7 @@ import { useRoute } from 'vue-router';
             <span class="flex-1">{{ item.label }}</span>
             <span
                 v-if="item.badge"
-                class="inline-flex min-w-6 items-center justify-center rounded-full bg-[#78B9B5] px-2 py-0.5 text-xs font-semibold text-[#1E3E62]"
+                class="inline-flex min-w-6 items-center justify-center rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white"
             >
                 {{ item.badge }}
             </span>

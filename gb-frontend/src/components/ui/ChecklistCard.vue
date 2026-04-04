@@ -1,19 +1,31 @@
 <script setup>
-import { ref } from 'vue';
-
     defineProps({
         goBags: {
-            type: Object,
-            default: () => ({})
+            type: Array,
+            default: () => []
         }
     })
-    
-    const initial = ref('');
 
-    const getInitial = (firstName, lastName) => {
-        initial.value = firstName[0] + lastName[0];
+    const getInitial = (name) => {
+        if (!name) return '?';
+        
+        const parts = name.trim().split(' ');
+        
+        return parts.length >= 2
+            ? (parts[0][0] + parts[1][0]).toUpperCase()
+            : parts[0][0].toUpperCase();
     }
 
+    // CONVERT MYSQL FORMAT OF DATE INTO HUMAN READABLE
+    const formatDate = (date) => {
+        if (!date) return 'N/A';
+
+        return new Intl.DateTimeFormat('en-US', {
+            year:  'numeric',
+            month: 'short',
+            day:   'numeric',
+        }).format(new Date(date));
+    }
 </script>
 
 <template>
@@ -26,26 +38,26 @@ import { ref } from 'vue';
             <div class="flex items-start justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-3">
                     <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700">
-                        {{ getInitial(goBag?.user?.first_name, goBag?.user?.last_name) }}
-                        {{ initial }}
+                        {{ getInitial(goBag?.user?.name) }}
                     </div>
 
                     <div class="min-w-0">
                         <p class="truncate text-sm font-semibold text-slate-900">
-                            {{ goBag?.user?.first_name }}
-                            {{ goBag?.user?.last_name }}
+                            {{ goBag?.user?.name }}
                         </p>
-                        <p class="mt-1 text-xs text-slate-500">Submitted {{ goBag?.submitted_at }}</p>
+                        <p class="mt-1 text-xs text-slate-500">
+                             {{ formatDate(goBag?.created_at) }}
+                        </p>
                     </div>
                 </div>
 
                 <span
-                    class="shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]"
-                    :class="goBag?.semester === 'first'
+                    class="shrink-0 rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-[0.08em]"
+                    :class="goBag?.semester?.name === 'First Semester'
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-amber-100 text-amber-800'"
                 >
-                    {{ goBag?.semester === 'first' ? '1st Semester' : '2nd Semester' }}
+                    {{ goBag?.semester?.name }}
                 </span>
             </div>
         </header>
