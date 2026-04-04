@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\api\v1\CategoryController;
 use App\Http\Controllers\api\v1\DivisionController;
+use App\Http\Controllers\api\v1\GobagController;
 use App\Http\Controllers\api\v1\ItemController;
 use App\Http\Controllers\api\v1\RoleController;
 use App\Http\Controllers\api\v1\SemesterController;
@@ -21,6 +22,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/categories/{id}', 'show');
         Route::put('/categories/{id}', 'update');
         Route::delete('/categories/{id}', 'destroy');
+    });
+
+    Route::controller(GobagController::class)->group(function () {
+        Route::post('/gobags', 'store');
     });
 
     Route::controller(ItemController::class)->group(function () {

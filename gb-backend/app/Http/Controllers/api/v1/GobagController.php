@@ -34,7 +34,12 @@ class GobagController extends Controller
 
     public function store(GobagRequest $request)
     {
+        $this->gobagService->store($request);
 
+        return response()->json([
+            'success' => true,
+            'message' => 'Gobag Successfully Submitted'
+        ]);
     }
 
 

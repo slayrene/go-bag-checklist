@@ -25,6 +25,7 @@ class Item extends Model
 
     public function gobags(): BelongsToMany
     {
-        return $this->belongsToMany(Gobag::class);
+        return $this->belongsToMany(Gobag::class)
+                    ->using(GobagItem::class);
     }
 }

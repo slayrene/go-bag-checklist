@@ -27,7 +27,17 @@ class GobagRequest extends FormRequest
         return [
             'user_id'           => 'required|exists:users,id',
             'semester_id'       => 'required|exists:semesters,id',
-            'status'            => 'required|in:draft,submitted,validated',
+            'status'            => 'nullable|in:draft,submitted,validated',
+
+            // Array fields
+            'item_id'           => 'required|array|min:1',
+            'item_id.*'         => 'required|exists:items,id',
+
+            'quantity'          => 'required|array|min:1',
+            'quantity.*'        => 'required|integer|min:1',
+
+            'remarks'           => 'required|array|min:1',
+            'remarks.*'         => 'nullable|string',
         ];
     }
 }
