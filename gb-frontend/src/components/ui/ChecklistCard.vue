@@ -20,7 +20,7 @@ import { ref } from 'vue';
     <article
         v-for="(goBag, index) in goBags"
         :key="`pending-checklist-${index}`"
-        class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+        class="cursor-pointer group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
     >
         <header class="border-b border-slate-100 px-5 py-4">
             <div class="flex items-start justify-between gap-3">

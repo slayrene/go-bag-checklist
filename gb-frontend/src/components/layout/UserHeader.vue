@@ -20,7 +20,7 @@
 
 
 <template>
-  <header class="relative h-25 w-full overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_8%_20%,rgba(96,165,250,0.24),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(34,211,238,0.18),transparent_34%),linear-gradient(120deg,#0a1a2d_0%,#0b2239_55%,#091426_100%)] text-slate-100 shadow-2xl">
+  <header class="sticky top-0 z-40 h-25 w-full overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_8%_20%,rgba(96,165,250,0.24),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(34,211,238,0.18),transparent_34%),linear-gradient(120deg,#0a1a2d_0%,#0b2239_55%,#091426_100%)] text-slate-100 shadow-2xl">
     <div class="absolute inset-0 pointer-events-none bg-linear-to-br from-white/10 via-transparent to-transparent mix-blend-overlay" aria-hidden="true"></div>
     <div class="relative mx-auto flex h-full items-center justify-between px-4 sm:px-6">
       <div class="flex items-center gap-4 sm:gap-5">
