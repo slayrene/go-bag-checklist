@@ -17,42 +17,63 @@ import { ref } from 'vue';
 </script>
 
 <template>
-    <div v-for="goBag in goBags" class="bg-white rounded-xl border border-slate-300  p-5 cursor-pointer hover:border-blue-500 duration-500">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center text-sm font-medium text-blue-700 shrink-0">
-                {{ getInitial(goBag?.user?.first_name, goBag?.user?.last_name) }}
-                {{ initial }}
-            </div>
-            <div class="flex-1">
-                <p class="font-medium text-sm text-slate-800">
-                    {{ goBag?.user?.first_name }}
-                    {{ goBag?.user?.last_name }}
-                </p>
-                <p class="text-xs text-slate-400 mt-0.5">{{ goBag?.submitted_at }}</p>
-            </div>
-            <span
-                class="text-xs font-medium px-2.5 py-1 rounded-lg"
-                :class="goBag?.semester === 'first'
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-amber-100 text-amber-700'"
-            >
-                {{ goBag.semester === 'first' ? '1st Semester' : '2nd Semester' }}
-            </span>
-        </div>
-
-        <div class="border-t border-slate-100 pt-3">
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2.5">Pendings</p>
-            <div v-for="item in goBag?.items">
-                <div class="flex items-center justify-between space-y-2">
-                    <div class="flex items-center gap-2"> 
-                        <div class="w-1.5 h-1.5 rounded-full bg-green-600 shrink-0"></div>
-                        <span class="text-sm text-slate-700">{{ item?.name }}</span>
+    <article
+        v-for="(goBag, index) in goBags"
+        :key="`pending-checklist-${index}`"
+        class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+    >
+        <header class="border-b border-slate-100 px-5 py-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700">
+                        {{ getInitial(goBag?.user?.first_name, goBag?.user?.last_name) }}
+                        {{ initial }}
                     </div>
-                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">
-                        x{{ item?.quantity }}
+
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-slate-900">
+                            {{ goBag?.user?.first_name }}
+                            {{ goBag?.user?.last_name }}
+                        </p>
+                        <p class="mt-1 text-xs text-slate-500">Submitted {{ goBag?.submitted_at }}</p>
+                    </div>
+                </div>
+
+                <span
+                    class="shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]"
+                    :class="goBag?.semester === 'first'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-800'"
+                >
+                    {{ goBag?.semester === 'first' ? '1st Semester' : '2nd Semester' }}
+                </span>
+            </div>
+        </header>
+
+        <div class="space-y-3 px-5 py-4">
+            <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Pending Items</p>
+                <span class="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700">
+                    {{ goBag?.items?.length ?? 0 }} total
+                </span>
+            </div>
+
+            <div class="space-y-2">
+                <div
+                    v-for="(item, itemIndex) in goBag?.items"
+                    :key="`pending-item-${index}-${itemIndex}`"
+                    class="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+                >
+                    <div class="flex items-center gap-2">
+                        <div class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></div>
+                        <span class="text-sm font-medium text-slate-700">{{ item?.name }}</span>
+                    </div>
+
+                    <span class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
+                        Qty {{ item?.quantity }}
                     </span>
                 </div>
             </div>
         </div>
-    </div>
+    </article>
 </template>
