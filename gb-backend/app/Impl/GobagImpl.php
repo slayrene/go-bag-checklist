@@ -10,11 +10,15 @@ use Illuminate\Support\Facades\DB;
 
 class GobagImpl implements GobagService
 {
-    public function index(): array
+    // RETURNS PAGINATED GOBAG
+    public function index()
     {
-        return Gobag::with(['user', 'semester', 'items'])
-                    ->get()
-                    ->toArray();
+        return Gobag::paginate(10, [
+            'id',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
     }
 
     public function show($id): array
@@ -64,6 +68,19 @@ class GobagImpl implements GobagService
         ])->toArray();
 
         return $items;
+    }
+
+    // CONVERT GOBAG OBJECT TO DTO
+    private function convertToDTO(Gobag $gobag) {
+        return [
+            'user'         => $gobag->user->only('name'),
+            'items'        => $gobag->items->map(fn($item) => [
+                'name'     => $item->name,
+                'quantity' => $item->pivot->quantity
+            ]),
+            'semester'     => $gobag->semester->only('name'),
+            'created_at'   => $gobag->created_at,
+        ];
     }
 }
 

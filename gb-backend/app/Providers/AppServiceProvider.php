@@ -14,6 +14,7 @@ use App\Services\GobagService;
 use App\Services\ItemService;
 use App\Services\RoleService;
 use App\Services\SemesterService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Azure\Provider as AzureProvider;
@@ -42,5 +43,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(function (SocialiteWasCalled $event) {
             $event->extendSocialite('azure', AzureProvider::class);
         });
+        
+        Model::automaticallyEagerLoadRelationships();
+        Model::preventLazyLoading(true);
     }
 }

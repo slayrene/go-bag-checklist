@@ -13,24 +13,20 @@ class GobagController extends Controller
 {
     protected final $gobagService;
 
-
     public function __construct(GobagService $service)
     {
         $this->gobagService = $service;
     }
 
-
     public function index()
     {
         $gobags = $this->gobagService->index();
-
 
         return response()->json([
             'success' => true,
             'gobags' => $gobags
         ]);
     }
-
 
     public function store(GobagRequest $request)
     {
@@ -41,7 +37,6 @@ class GobagController extends Controller
             'message' => 'Gobag Successfully Submitted'
         ]);
     }
-
 
     public function show(string $id)
     {
@@ -54,12 +49,10 @@ class GobagController extends Controller
         ]);
     }
 
-
     public function update(GobagRequest $request, string $id)
     {
 
     }
-
 
     public function destroy(string $id)
     {
@@ -72,6 +65,4 @@ class GobagController extends Controller
         ]);
     }
 }
-
-
 

@@ -22,12 +22,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        Category::factory()->create(['name' => 'Supplies']);
-        Category::factory()->create(['name' => 'Consumables']);
-        Category::factory()->create(['name' => 'Personnel-Provided Items']);
-
-        Semester::factory()->count(2)->create();
-        Gobag::factory()->count(5)->create();
+        Category::factory(3)->create();
+        Semester::factory(2)->create();
+        // Gobag::factory()->count(5)->create();
 
         $this->call(ItemSeeder::class);
         $this->call(DivisionSeeder::class);

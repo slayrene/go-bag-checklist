@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Division;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DivisionSeeder extends Seeder
@@ -12,6 +13,8 @@ class DivisionSeeder extends Seeder
      */
     public function run(): void
     {
+        $userId = User::query()->value('id') ?? User::factory()->create()->id;
+
         $divisions = [
             ['code' => 'ITDD',      'name' => 'Industrial Technology Development Division (ITDD)'],
             ['code' => 'OED',       'name' => 'Office of the Executive Director'],
@@ -26,7 +29,7 @@ class DivisionSeeder extends Seeder
         ];
 
         foreach ($divisions as $division) {
-            Division::create($division);
+            Division::create(array_merge($division, ['user_id' => $userId]));
         }
     }
 }
