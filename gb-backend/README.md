@@ -10,6 +10,7 @@ RESTful API for the DOST PCIEERD DMERT Go Bag monitoring checklist. The service 
 - Sanctum API tokens for frontend/API authentication
 - Role and permission support with Spatie Laravel Permission
 - CRUD for categories, items, divisions, semesters, and roles
+- Gobag submission and listing endpoints
 - Seeded data for local demos and test runs
 
 ---
@@ -108,6 +109,12 @@ All endpoints are prefixed with `/api/v1`.
 | POST | `/roles` | Create role |
 | PUT | `/roles/{id}` | Update role |
 | DELETE | `/roles/{id}` | Delete role |
+
+### Gobags
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/gobags` | List gobag records |
+| POST | `/gobags` | Submit gobag checklist |
 
 ---
 

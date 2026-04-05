@@ -80,7 +80,7 @@ npm install
 
 # 3. Configure environment
 cp .env.example .env
-# set VITE_BASE_URL to your backend, e.g. http://localhost:8000/api/v1
+# set VITE_BASE_URL to your backend, e.g. http://localhost:8000/api/
 
 
 # 4. Run the app in dev mode (Vite)
