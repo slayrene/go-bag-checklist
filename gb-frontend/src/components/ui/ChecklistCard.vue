@@ -1,91 +1,104 @@
 <script setup>
-    defineProps({
-        goBags: {
-            type: Array,
-            default: () => []
-        }
-    })
-
-    const getInitial = (name) => {
-        if (!name) return '?';
-        
-        const parts = name.trim().split(' ');
-        
-        return parts.length >= 2
-            ? (parts[0][0] + parts[1][0]).toUpperCase()
-            : parts[0][0].toUpperCase();
+defineProps({
+    goBags: {
+        type: Array,
+        default: () => []
     }
+})
 
-    // CONVERT MYSQL FORMAT OF DATE INTO HUMAN READABLE
-    const formatDate = (date) => {
-        if (!date) return 'N/A';
+const getInitial = (name) => {
+    if (!name) return '?'
+    const parts = name.trim().split(' ')
+    return parts.length >= 2
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : parts[0][0].toUpperCase()
+}
 
-        return new Intl.DateTimeFormat('en-US', {
-            year:  'numeric',
-            month: 'short',
-            day:   'numeric',
-        }).format(new Date(date));
-    }
+// CONVERT MYSQL DATE FORMAT INTO HUMAN READABLE
+const formatDate = (date) => {
+    if (!date) return 'N/A'
+    return new Intl.DateTimeFormat('en-US', {
+        year:  'numeric',
+        month: 'short',
+        day:   'numeric',
+    }).format(new Date(date))
+}
 </script>
 
 <template>
     <article
         v-for="(goBag, index) in goBags"
         :key="`pending-checklist-${index}`"
-        class="cursor-pointer group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+        class="cursor-pointer rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
-        <header class="border-b border-slate-100 px-5 py-4">
-            <div class="flex items-start justify-between gap-3">
-                <div class="flex min-w-0 items-center gap-3">
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700">
-                        {{ getInitial(goBag?.user?.name) }}
-                    </div>
-
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-slate-900">
-                            {{ goBag?.user?.name }}
-                        </p>
-                        <p class="mt-1 text-xs text-slate-500">
-                             {{ formatDate(goBag?.created_at) }}
-                        </p>
-                    </div>
+        <!-- Header -->
+        <header class="flex items-start justify-between gap-3 px-5 py-4 border-b border-stone-200">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="h-11 w-11 shrink-0 rounded-full bg-green-50 border border-green-200 flex items-center justify-center text-xs font-medium text-green-800 tracking-wide">
+                    {{ getInitial(goBag?.user?.name) }}
                 </div>
-
-                <span
-                    class="shrink-0 rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-[0.08em]"
-                    :class="goBag?.semester?.name === 'First Semester'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-800'"
-                >
-                    {{ goBag?.semester?.name }}
-                </span>
+                <div class="min-w-0">
+                    <p class="truncate text-[15px] font-semibold text-stone-900 tracking-tight" style="font-family: Georgia, serif;">
+                        {{ goBag?.user?.name }}
+                    </p>
+                    <p class="mt-0.5 text-[10px] font-medium uppercase tracking-widest text-stone-400">
+                        {{ formatDate(goBag?.created_at) }}
+                    </p>
+                </div>
             </div>
+
+            <span
+                class="shrink-0 mt-0.5 rounded px-2.5 py-1 text-[9px] font-semibold uppercase tracking-widest border"
+                :class="goBag?.semester?.name === 'First Semester'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'"
+            >
+                {{ goBag?.semester?.name }}
+            </span>
         </header>
 
-        <div class="space-y-3 px-5 py-4">
+        <!-- Body -->
+        <div class="px-5 py-4 space-y-3">
+
+            <!-- Section meta -->
             <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Pending Items</p>
-                <span class="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700">
+                <span class="text-[9px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+                    Pending Items
+                </span>
+                <span class="rounded px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100">
                     {{ goBag?.items?.length ?? 0 }} total
                 </span>
             </div>
 
-            <div class="space-y-2">
+            <!-- Column labels -->
+            <div class="grid grid-cols-[1fr_56px_56px_56px] pl-9 pr-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+                <span>Item</span>
+                <span class="text-center">Initial</span>
+                <span class="text-center">Current</span>
+                <span class="text-center">Qty</span>
+            </div>
+
+            <!-- Item rows -->
+            <div class="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
                 <div
                     v-for="(item, itemIndex) in goBag?.items"
                     :key="`pending-item-${index}-${itemIndex}`"
-                    class="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+                    class="relative grid grid-cols-[1fr_56px_56px_56px] items-center pl-9 pr-3 py-3 transition-colors hover:bg-stone-50"
                 >
-                    <div class="flex items-center gap-2">
-                        <div class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></div>
-                        <span class="text-sm font-medium text-slate-700">{{ item?.name }}</span>
-                    </div>
+                    <!-- Status dot -->
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
 
-                    <span class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
-                        Qty {{ item?.quantity }}
-                    </span>
+                    <span class="text-[13px] text-stone-800 leading-snug pr-2">{{ item?.name }}</span>
+                    <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.initial ?? '—' }}</span>
+                    <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.current ?? '—' }}</span>
+                    <div class="flex justify-center">
+                        <span class="inline-flex items-center justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
+                            {{ item?.quantity }}
+                        </span>
+                    </div>
                 </div>
             </div>
+
         </div>
     </article>
 </template>
