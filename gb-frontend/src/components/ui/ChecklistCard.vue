@@ -1,28 +1,30 @@
 <script setup>
-defineProps({
-    goBags: {
-        type: Array,
-        default: () => []
+    defineProps({
+        goBags: {
+            type: Array,
+            default: () => []
+        }
+    })
+
+    const getInitial = (name) => {
+        if (!name) return '?'
+
+        const parts = name.trim().split(' ')
+        
+        return parts.length >= 2
+            ? (parts[0][0] + parts[1][0]).toUpperCase()
+            : parts[0][0].toUpperCase()
     }
-})
 
-const getInitial = (name) => {
-    if (!name) return '?'
-    const parts = name.trim().split(' ')
-    return parts.length >= 2
-        ? (parts[0][0] + parts[1][0]).toUpperCase()
-        : parts[0][0].toUpperCase()
-}
-
-// CONVERT MYSQL DATE FORMAT INTO HUMAN READABLE
-const formatDate = (date) => {
-    if (!date) return 'N/A'
-    return new Intl.DateTimeFormat('en-US', {
-        year:  'numeric',
-        month: 'short',
-        day:   'numeric',
-    }).format(new Date(date))
-}
+    // CONVERT MYSQL DATE FORMAT INTO HUMAN READABLE
+    const formatDate = (date) => {
+        if (!date) return 'N/A'
+        return new Intl.DateTimeFormat('en-US', {
+            year:  'numeric',
+            month: 'short',
+            day:   'numeric',
+        }).format(new Date(date))
+    }
 </script>
 
 <template>

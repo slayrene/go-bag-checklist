@@ -9,7 +9,7 @@
     const isLoading = ref(true);
     
     onMounted(() => {
-        setTimeout(fetchGobag());
+        fetchGobag();
     });
     
     const fetchGobag = async () => {
