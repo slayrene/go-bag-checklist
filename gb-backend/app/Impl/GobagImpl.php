@@ -62,6 +62,8 @@ class GobagImpl implements GobagService
     private function mapItems(GobagDTO $dto) {
         $items = collect($dto->item_id)->mapWithKeys(fn($itemId, $index) => [
             $itemId => [
+                'initial'  => $dto->initial[$index],
+                'current'  => $dto->current[$index],
                 'quantity' => $dto->quantity[$index],
                 'remarks'  => $dto->remarks[$index] ?? null,
             ]
@@ -76,6 +78,8 @@ class GobagImpl implements GobagService
             'user'         => $gobag->user->only('name'),
             'items'        => $gobag->items->map(fn($item) => [
                 'name'     => $item->name,
+                'initial'  => $item->pivot->initial,
+                'current'  => $item->pivot->current,
                 'quantity' => $item->pivot->quantity
             ]),
             'semester'     => $gobag->semester->only('name'),

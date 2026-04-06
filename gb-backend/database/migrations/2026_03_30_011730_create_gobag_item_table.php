@@ -17,6 +17,8 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Gobag::class)->constrained()->onDelete('cascade');
             $table->foreignIdFor(Item::class)->constrained()->onDelete('cascade');
+            $table->integer('initial');
+            $table->integer('current');
             $table->integer('quantity')->default(1);
             $table->boolean('is_checked')->default(false);
             $table->text('remarks')->nullable();

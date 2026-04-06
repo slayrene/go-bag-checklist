@@ -11,6 +11,8 @@ class GobagItem extends Pivot
     protected $fillable = [
         'gobag_id', 
         'item_id', 
+        'initial',
+        'current',
         'quantity', 
         'is_checked', 
         'remarks'
