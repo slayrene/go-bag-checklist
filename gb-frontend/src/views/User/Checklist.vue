@@ -3,15 +3,16 @@ import UserHeader from '@/components/layout/UserHeader.vue'
 import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
 import { computed, onMounted, ref } from 'vue'
 import api from '@/axios/api'
+import { useSemester } from '@/composables/semester'
 
-
+const { semesters, fetchSemesters } = useSemester()
 const openId = ref('all')
 const isSubmitting = ref(false)
 const selectedDivision = ref('')
 const activeTab = ref('discover')
 const personnelName = ref('Not available')
 
-
+const selectedSemester = ref('')
 const categories = ref([])
 const divisions = ref([])
 
@@ -164,7 +165,7 @@ onMounted(() => {
       console.error('Failed to parse stored user:', error)
     }
   }
-
+  fetchSemesters()
   fetchCategoryItems()
   fetchDivisions()
 })
@@ -207,6 +208,15 @@ onMounted(() => {
               <p class="text-xs font-semibold text-slate-600">Division / Office</p>
               <p class="mt-1 text-sm font-semibold text-slate-900">{{ divisionName }}</p>
             </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <label for="semester" class="text-xs font-semibold text-slate-600">Semester *</label>
+            <select id="semester" v-model="selectedSemester" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">-- Select Semester --</option>
+              <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
+                {{ semester.name }}
+              </option>
+            </select>
           </div>
         </section>
 
