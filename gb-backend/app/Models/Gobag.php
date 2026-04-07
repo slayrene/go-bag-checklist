@@ -13,7 +13,6 @@ class Gobag extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name',
         'user_id',
         'semester_id',
         'status',

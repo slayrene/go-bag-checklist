@@ -24,21 +24,28 @@ const divisionName = computed(() => {
 
 const fetchCategoryItems = async () => {
   try {
-    console.log('Fetching categories from /v1/categories...')
     const response = await api.get('/v1/categories')
-    console.log('API Response:', response.data)
    
-    if (!response.data.categories || response.data.categories.length === 0) {
-      console.log('No categories returned from API')
-      categories.value = []
-      return
-    }
+    // if (!response.data.categories || response.data.categories.length === 0) {
+    //   console.log('No categories returned from API')
+    //   categories.value = []
+    //   return
+    // }
 
+    const categoriesData = response.data.categories || [];
 
-    categories.value = response.data.categories
-    console.log('Loaded categories:', categories.value)
+    categoriesData.forEach(category => {
+      category.items = (category.items || []).map(item => ({
+        ...item,
+        checked: false,
+        quantity: 0
+      }));
+    });
+
+    categories.value = categoriesData;
+
   } catch (error) {
-    console.error('ERROR FETCHING CATEGORIES:', error)
+    console.error('Error fetching categories:', error)
   }
 }
 
@@ -47,9 +54,8 @@ const fetchDivisions = async () => {
   try {
     const response = await api.get('/v1/divisions')
     divisions.value = response.data.divisions
-    console.log('Fetched divisions:', response.data.divisions)
   } catch (error) {
-    console.error('ERRRRORR FETCHING DIVISIONS SA CHECHLIST TO:', error)
+    console.error('Error fetching divisions:', error)
   }
 }
 
@@ -86,13 +92,43 @@ const statusLabel = (idx) => {
 
 
 const handleSubmit = async () => {
+  try {
+    // add validation na dapat may isang sinubmit pero wait lang
 
+    isSubmitting.value = true
 
+    const payload = {
+      personnel_name: personnelName.value,
+      personnel_id:   user.id,
+      division_id:    selectedDivision.value ?? null,
+    }
+
+    console.log('Submitting:', payload)
+
+    await api.post('/v1/go-bags', payload)
+
+    console.log('Go Bag submitted successfully!')
+  } catch (error) {
+    console.error('Submit error:', error)
+    console.log('Submission failed.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 
 const handleClear = () => {
-  console.log('Clear all data')
+  categories.value.forEach(category => {
+    category.items.forEach(item => {
+      item.checked = false
+      item.prescribed = 0
+      item.initialFirst = ''
+      item.initialSecond = ''
+      item.currentFirst = ''
+      item.currentSecond = ''
+      item.remarks = ''
+    })
+  })
 }
 
 
@@ -118,7 +154,6 @@ const handleDraft = () => {
 
 onMounted(() => {
   const storedUser = localStorage.getItem('user')
-  console.log('Retrieved stored user from localStorage:', storedUser)
 
   if (storedUser) {
     try {
@@ -205,11 +240,10 @@ onMounted(() => {
                 <div
                   v-for="(item, idx) in category.items"
                   :key="item.id"
-                  class="rounded-2xl border border-slate-200 bg-slate-50 p-3"
-                >
+                  class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div class="mb-2 flex items-start justify-between gap-2">
                     <label class="flex items-center gap-2">
-                      <input type="checkbox" class="h-4 w-4 accent-blue-600" />
+                      <input type="checkbox" class="h-4 w-4 accent-blue-600"  v-model="item.checked" />
                       <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
                     </label>
                     <span
@@ -218,8 +252,7 @@ onMounted(() => {
                         statusTone(idx) === 'ok' && 'bg-emerald-100 text-emerald-700',
                         statusTone(idx) === 'partial' && 'bg-amber-100 text-amber-700',
                         statusTone(idx) === 'low' && 'bg-rose-100 text-rose-700'
-                      ]"
-                    >
+                      ]">
                       {{ statusLabel(idx) }}
                     </span>
                   </div>
@@ -233,12 +266,12 @@ onMounted(() => {
                     </div>
 
                     <div class="grid gap-2 sm:grid-cols-6">
-                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Prescribed" />
-                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="1st Sem" />
-                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" />
-                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="1st Sem" />
-                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" />
-                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Remarks" />
+                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Prescribed" type="number" min="0" v-model="item.prescribed" />
+                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="1st Sem" v-model="item.initialFirst" />
+                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" v-model="item.initialSecond" />
+                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="1st Sem" v-model="item.currentFirst" />
+                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" v-model="item.currentSecond" />
+                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Remarks" v-model="item.remarks" />
                     </div>
                   </div>
                 </div>
