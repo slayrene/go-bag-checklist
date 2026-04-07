@@ -17,6 +17,7 @@ const router = createRouter({
             path: '/checklist',
             name: 'checklist',
             component: Checklist,
+            requireAuth: true,
         },
         // INTENDED ROUTES FOR ADMIN STUFF
         {

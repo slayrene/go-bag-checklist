@@ -118,6 +118,7 @@ const handleDraft = () => {
 
 onMounted(() => {
   const storedUser = localStorage.getItem('user')
+  console.log('Retrieved stored user from localStorage:', storedUser)
 
   if (storedUser) {
     try {
@@ -140,9 +141,9 @@ onMounted(() => {
 <template>
   <div class="min-h-screen bg-slate-100 pb-24 text-slate-900">
     <UserHeader />
-    <main class="mx-auto max-w-3xl px-4 py-5 sm:py-7">
+    <main class="mx-auto max-w-7xl px-4 py-5 sm:py-7">
       <div class="space-y-5">
-        <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
+        <!-- <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
           <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Go-Bag Report</p>
           <h1 class="mt-1 text-[30px] font-semibold leading-tight">Suggested monitoring checks</h1>
           <p class="mt-2 text-sm text-slate-500">Submit your semester-end inventory and keep your go-bag field-ready.</p>
@@ -151,7 +152,7 @@ onMounted(() => {
             <span class="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Pre-deployment run</span>
             <span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Monthly replenishment</span>
           </div>
-        </section>
+        </section> -->
 
         <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
           <div class="mb-4 flex items-center justify-between gap-3">

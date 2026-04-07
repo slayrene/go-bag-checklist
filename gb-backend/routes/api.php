@@ -14,6 +14,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/azure/redirect', 'redirectToAzure');
         Route::get('/auth/azure/callback', 'handleAzureCallback');
         Route::post('/auth/logout', 'logout')->middleware('auth:sanctum');
+        Route::get('/auth/me', 'me')->middleware('auth:sanctum');
     });
 
     Route::controller(CategoryController::class)->group(function () {

@@ -63,6 +63,38 @@ class UserController extends Controller
         }
     }
 
+    public function me(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
+
+            return response()->json([
+                'success' => true,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'division' => $user->division ? [
+                        'id' => $user->division->id,
+                        'name' => $user->division->name,
+                    ] : null,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to fetch user profile',
+            ], 500);
+        }
+    }
+
     public function logout(Request $request)
     {
         try {
