@@ -23,9 +23,18 @@ const router = createRouter({
             path: '/admin',
             component: AppLayout,
             children: [
-                { path: 'dashboard', name: 'dashboard',   component: () => import('@/views/Admin/Dashboard.vue') },
-                { path: 'categories', name: 'categories', component: () => import('@/views/Admin/Category.vue') },
-                { path: 'pending-checklist', name: 'pendingChecklist', component: () => import('@/views/Admin/Checklist/Pending.vue') },
+                { 
+                    path: 'dashboard', 
+                    name: 'dashboard',   
+                    component: () => import('@/views/Admin/Dashboard.vue') },
+                { 
+                    path: 'categories', 
+                    name: 'categories', 
+                    component: () => import('@/views/Admin/Category.vue') },
+                { 
+                    path: 'pending-checklist', 
+                    name: 'pendingChecklist', 
+                    component: () => import('@/views/Admin/Checklist/Pending.vue') },
             ]
         },
         {
