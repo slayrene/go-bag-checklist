@@ -4,8 +4,11 @@ import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
 import { computed, onMounted, ref } from 'vue'
 import api from '@/axios/api'
 import { useSemester } from '@/composables/semester'
+import { useUser } from '@/composables/user'
 
+const { user, fetchCurrentUser} = useUser()
 const { semesters, fetchSemesters } = useSemester()
+
 const openId = ref('all')
 const isSubmitting = ref(false)
 const selectedDivision = ref('')
@@ -168,6 +171,7 @@ onMounted(() => {
   fetchSemesters()
   fetchCategoryItems()
   fetchDivisions()
+  fetchCurrentUser()
 })
 
 
