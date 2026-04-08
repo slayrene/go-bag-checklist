@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import api from '@/axios/api'
 import { useSemester } from '@/composables/semester'
 import { useUser } from '@/composables/user'
+import Input from '@/components/shareable/Input.vue'
 
 const { user, fetchCurrentUser} = useUser()
 const { semesters, fetchSemesters } = useSemester()
@@ -108,25 +109,11 @@ const handleClear = () => {
   })
 }
 
-
-const handleSample = () => {
-  console.log('Load sample data')
-}
-
-
-const handleCsv = () => {
-  console.log('Export to CSV')
-}
-
-
-const handlePrint = () => {
-  window.print()
-}
-
-
-const handleDraft = () => {
-  console.log('Save as draft')
-}
+const handleSample = () => { console.log('Load sample data') }
+const handleSubmit = () => { console.log('Submit checklist') }
+const handleCsv = () => {  console.log('Export to CSV') }
+const handlePrint = () => { window.print() }
+const handleDraft = () => { console.log('Save as draft') }
 
 
 onMounted(() => {
@@ -156,17 +143,6 @@ onMounted(() => {
     <UserHeader />
     <main class="mx-auto max-w-7xl px-4 py-5 sm:py-7">
       <div class="space-y-5">
-        <!-- <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Go-Bag Report</p>
-          <h1 class="mt-1 text-[30px] font-semibold leading-tight">Suggested monitoring checks</h1>
-          <p class="mt-2 text-sm text-slate-500">Submit your semester-end inventory and keep your go-bag field-ready.</p>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="rounded-full bg-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-800">Good morning checks</span>
-            <span class="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700">Pre-deployment run</span>
-            <span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700">Monthly replenishment</span>
-          </div>
-        </section> -->
-
         <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
           <div class="mb-4 flex items-center justify-between gap-3">
             <div>
@@ -175,20 +151,24 @@ onMounted(() => {
             </div>
             <span class="rounded-full bg-teal-700 px-3 py-1 text-[11px] font-semibold text-white">PERSONNEL</span>
           </div>
-
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div class="grid gap-3 sm:grid-cols-2 mb-4 items-stretch">
+            <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
               <p class="text-xs font-semibold text-slate-600">Personnel Name</p>
-              <p class="mt-1 text-sm font-semibold text-slate-900">{{ personnelName }}</p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ personnelName }}</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <p class="text-xs font-semibold text-slate-600">Division / Office</p>
-              <p class="mt-1 text-sm font-semibold text-slate-900">{{ divisionName }}</p>
+              <label for="division" class="text-xs font-semibold text-slate-600 block">Division *</label>
+              <select id="division" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- Select Division --</option>
+                <option v-for="division in divisions" :key="division.id" :value="division.id">
+                  {{ division.name }}
+                </option>
+              </select>
             </div>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
             <label for="semester" class="text-xs font-semibold text-slate-600">Semester *</label>
-            <select id="semester" v-model="selectedSemester" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select id="semester" v-model="selectedSemester" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
               <option value="">-- Select Semester --</option>
               <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
                 {{ semester.name }}
@@ -245,20 +225,18 @@ onMounted(() => {
                   </div>
 
                   <div class="space-y-2">
-                    <div class="hidden gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 sm:grid sm:grid-cols-6">
+                    <div class="hidden gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 sm:grid sm:grid-cols-4">
                       <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Prescribed</div>
-                      <div class="col-span-2 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Initial (Start)</div>
-                      <div class="col-span-2 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Current (End)</div>
+                      <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Initial</div>
+                      <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Current</div>
                       <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Remarks</div>
                     </div>
 
-                    <div class="grid gap-2 sm:grid-cols-6">
-                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Prescribed" type="number" min="0" v-model="item.prescribed" />
-                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="1st Sem" v-model="item.initialFirst" />
-                      <input class="rounded-xl border border-slate-200 bg-blue-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" v-model="item.initialSecond" />
-                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="1st Sem" v-model="item.currentFirst" />
-                      <input class="rounded-xl border border-slate-200 bg-cyan-50 px-2.5 py-2 text-xs" placeholder="2nd Sem" v-model="item.currentSecond" />
-                      <input class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs" placeholder="Remarks" v-model="item.remarks" />
+                    <div class="grid gap-2 sm:grid-cols-4">
+                      <Input placeholder="Prescribed" type="number" min="0" v-model="item.prescribed" />
+                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50"/>
+                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50"/>
+                      <Input placeholder="Remarks"    v-model="item.remarks" />
                     </div>
                   </div>
                 </div>
@@ -269,11 +247,11 @@ onMounted(() => {
 
         <section class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60">
           <div class="flex flex-wrap items-center justify-center gap-2">
-            <ChecklistActions label="Clear" icon="pi pi-list" variant="secondary" @click="handleClear"/>
-            <ChecklistActions label="Sample" icon="pi pi-download" variant="secondary" @click="handleSample"/>
-            <ChecklistActions label="CSV" icon="pi pi-file-csv" variant="success" @click="handleCsv"/>
-            <ChecklistActions label="Print" icon="pi pi-print" variant="warning" @click="handlePrint"/>
-            <ChecklistActions label="Draft" icon="pi pi-save" variant="secondary" @click="handleDraft"/>
+            <ChecklistActions label="Clear"   icon="pi pi-list"     variant="secondary"   @click="handleClear"/>
+            <ChecklistActions label="Sample"  icon="pi pi-download" variant="secondary"   @click="handleSample"/>
+            <ChecklistActions label="CSV"     icon="pi pi-file-csv" variant="success"     @click="handleCsv"/>
+            <ChecklistActions label="Print"   icon="pi pi-print"    variant="warning"     @click="handlePrint"/>
+            <ChecklistActions label="Draft"   icon="pi pi-save"     variant="secondary"   @click="handleDraft"/>
             <ChecklistActions
               label="Submit"
               icon="pi pi-check"
