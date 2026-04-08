@@ -94,33 +94,6 @@ const statusLabel = (idx) => {
   return labels[idx % labels.length]
 }
 
-
-const handleSubmit = async () => {
-  try {
-    // add validation na dapat may isang sinubmit pero wait lang
-
-    isSubmitting.value = true
-
-    const payload = {
-      personnel_name: personnelName.value,
-      personnel_id:   user.id,
-      division_id:    selectedDivision.value ?? null,
-    }
-
-    console.log('Submitting:', payload)
-
-    await api.post('/v1/go-bags', payload)
-
-    console.log('Go Bag submitted successfully!')
-  } catch (error) {
-    console.error('Submit error:', error)
-    console.log('Submission failed.')
-  } finally {
-    isSubmitting.value = false
-  }
-}
-
-
 const handleClear = () => {
   categories.value.forEach(category => {
     category.items.forEach(item => {
