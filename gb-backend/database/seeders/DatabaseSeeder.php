@@ -24,41 +24,16 @@ class DatabaseSeeder extends Seeder
     {
         Category::factory(3)->create();
         Semester::factory(2)->create();
-        // Gobag::factory()->count(5)->create();
 
-        $this->call(ItemSeeder::class);
-        $this->call(DivisionSeeder::class);
+        $this->call([
+            ItemSeeder::class,
+            DivisionSeeder::class,
+            RolePermissionSeeder::class,
+        ]);
 
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
-
-        // CREATE PERMISSIONS
-        collect([
-            'browse'      => 'Ability to view the list of resources.',
-            'read'        => 'Ability to view detailed information of a specific resource.',
-            'edit'        => 'Ability to modify existing records.',
-            'add'         => 'Ability to create new records in the system.',
-            'delete'      => 'Ability to remove records from the database.',
-        ])->each(function ($value, $key) {
-            Permission::create([
-                'name'        => $key,
-                'description' => $value,
-                'guard_name'  => 'api'
-            ]);
-        });
-
-        // CREATE ROLE
-        $divisionRepresentative = Role::create([
-            'name'       => 'Division Rep.',
-            'guard_name' => 'api'
-        ]);
-
-        /**
-         * ASSIGN PERMISSION
-         * TO A ROLE
-         */ 
-        $divisionRepresentative->givePermissionTo(Permission::all());
     }
 }
