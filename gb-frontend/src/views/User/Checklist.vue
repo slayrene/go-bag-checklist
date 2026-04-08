@@ -30,20 +30,13 @@ const divisionName = computed(() => {
 const fetchCategoryItems = async () => {
   try {
     const response = await api.get('/v1/categories')
-   
-    // if (!response.data.categories || response.data.categories.length === 0) {
-    //   console.log('No categories returned from API')
-    //   categories.value = []
-    //   return
-    // }
-
     const categoriesData = response.data.categories || [];
 
     categoriesData.forEach(category => {
       category.items = (category.items || []).map(item => ({
         ...item,
         checked: false,
-        quantity: 0
+        prescribed: item.prescribe_quantity || 0,
       }));
     });
 
@@ -99,7 +92,6 @@ const handleClear = () => {
   categories.value.forEach(category => {
     category.items.forEach(item => {
       item.checked = false
-      item.prescribed = 0
       item.initial = ''
       item.current = ''
       item.remarks = ''
@@ -131,8 +123,6 @@ onMounted(() => {
   fetchDivisions()
   fetchCurrentUser()
 })
-
-
 </script>
 
 
@@ -231,9 +221,9 @@ onMounted(() => {
                     </div>
 
                     <div class="grid gap-2 sm:grid-cols-4">
-                      <Input placeholder="Prescribed" type="number" min="0" v-model="item.prescribed" />
-                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50" v-model="item.initial"/>
-                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50" v-model="item.current"/>
+                      <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribed" disabled />
+                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50"    v-model="item.initial"/>
+                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50"    v-model="item.current"/>
                       <Input placeholder="Remarks"    v-model="item.remarks" />
                     </div>
                   </div>
@@ -287,4 +277,3 @@ onMounted(() => {
     </footer>
   </div>
 </template>
-
