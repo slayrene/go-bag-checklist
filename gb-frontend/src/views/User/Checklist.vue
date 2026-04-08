@@ -100,10 +100,8 @@ const handleClear = () => {
     category.items.forEach(item => {
       item.checked = false
       item.prescribed = 0
-      item.initialFirst = ''
-      item.initialSecond = ''
-      item.currentFirst = ''
-      item.currentSecond = ''
+      item.initial = ''
+      item.current = ''
       item.remarks = ''
     })
   })
@@ -234,8 +232,8 @@ onMounted(() => {
 
                     <div class="grid gap-2 sm:grid-cols-4">
                       <Input placeholder="Prescribed" type="number" min="0" v-model="item.prescribed" />
-                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50"/>
-                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50"/>
+                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50" v-model="item.initial"/>
+                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50" v-model="item.current"/>
                       <Input placeholder="Remarks"    v-model="item.remarks" />
                     </div>
                   </div>

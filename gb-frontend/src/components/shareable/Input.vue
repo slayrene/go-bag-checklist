@@ -1,6 +1,6 @@
 <script setup>
     defineProps({
-        modelValue: Number,
+        modelValue: [String, Number],
         bgColor: String
     })
 
