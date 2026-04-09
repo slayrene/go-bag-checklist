@@ -15,26 +15,35 @@
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
-    const isLoading = ref(true)
-    const isSubmitting = ref(false)
-    const openId = ref(null)
-    const activeTab = ref('checklist')
+    const isLoading = ref(true);
+    const isSubmitting = ref(false);
+    const openId = ref(null);
+    const activeTab = ref('checklist');
+
+    // VALIDATION REFS (AUTO SCROLL TO UI COMPONENT WHERE VALIDATION FAILED)
+    const semesterRef = ref(null);
+    const itemRefs    = ref({});
+    const initialRefs = ref({});
+    const currentRefs = ref({});
 
     // COMPOSABLES
-    const { user, fetchCurrentUser} = useUser()
-    const { semesters, fetchSemesters } = useSemester()
-    const showToast = useShowToast()
+    const { user, fetchCurrentUser} = useUser();
+    const { semesters, fetchSemesters } = useSemester();
+    const showToast = useShowToast();
 
-    // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
-    const categories = ref([])
-    const divisions = ref([])
-    const checklist = ref({
+    // DEFAULT VALUE OF CHECKLIST
+    const defaultChecklist = () => ({
         semester_id: '',
         item_id: [],
         initial: [],
         current: [],
         remarks: [],
-    })
+    });
+
+    // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
+    const categories = ref([]);
+    const divisions = ref([]);
+    const checklist = ref(defaultChecklist());
 
     const fetchPageData = async () => {
       try {
@@ -46,12 +55,12 @@
         processPageData(categoryResponse, divisionResponse);
 
       } catch (error) {
-        console.error('Error fetching categories:', error)
+        console.error('Error fetching categories:', error);
       }
       finally {
         isLoading.value = false;
       }
-    }
+    };
 
     // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
     const processPageData = (categoryResponse, divisionResponse) => {
@@ -59,59 +68,64 @@
             categories.value = categoryResponse.data.categories;
             divisions.value  = divisionResponse.data.divisions;
         }
-    }
+    };
 
     const expandAll = () => {
-      openId.value = 'all'
-    }
+        openId.value = 'all';
+    };
 
     const collapseAll = () => {
-      openId.value = null
-    }
+        openId.value = null;
+    };
 
     const toggle = (id) => {
-      if (openId.value === 'all') {
-        openId.value = id
-      } else {
-        openId.value = openId.value === id ? null : id
-      }
-    }
+        if (openId.value === 'all') {
+          openId.value = id;
+        } else {
+          openId.value = openId.value === id ? null : id;
+        }
+    };
 
     const statusTone = (index) => {
-      const tones = ['ok', 'partial', 'low']
-      return tones[index % tones.length]
-    }
+        const tones = ['ok', 'partial', 'low'];
+        return tones[index % tones.length];
+    };
 
     const statusLabel = (index) => {
-      const labels = ['Ready', 'Partial', 'Low']
-      return labels[index % labels.length]
-    }
+        const labels = ['Ready', 'Partial', 'Low'];
+        return labels[index % labels.length];
+    };
 
+    // RESET USER INPUTS
     const handleClear = () => {
-      categories.value.forEach(category => {
-        category.items.forEach(item => {
-          item.checked = false
-          item.initial = ''
-          item.current = ''
-          item.remarks = ''
+        checklist.value = defaultChecklist();
+
+        categories.value.forEach(category => {
+          category.items.forEach(item => {
+            item.checked = false
+          })
         })
-      })
-    }
+    };
 
-    const handleSample = () => { console.log('Load sample data') }
+    const handleSample = () => { console.log('Load sample data') };
+    const handleCsv = () => {  console.log('Export to CSV') };
+    const handlePrint = () => { window.print() };
+    const handleDraft = () => { console.log('Save as draft') };
 
+    // HANLDE POST REQUEST FOR GOBAG
     const handleSubmit = async () => {
+        if (!validate()) return;
         isSubmitting.value = true;
 
         try {
-            const checkedIds = checklist.value.item_id
+            const checkedIds = checklist.value.item_id;
             const payload = {
               semester_id: checklist.value.semester_id,
               item_id:     checkedIds,
               initial:     checkedIds.map(id => checklist.value.initial[id] ?? 0),
               current:     checkedIds.map(id => checklist.value.current[id] ?? 0),
               remarks:     checkedIds.map(id => checklist.value.remarks[id] ?? null),
-            }
+            };
 
             const response = await api.post('/v1/gobags', payload);
 
@@ -120,17 +134,66 @@
             }
         }
         catch (error) {
-            const err = error.response?.data
-            showToast('error', err?.message || error.message || 'Request failed.')
+            const err = error.response?.data;
+
+            showToast('error', err?.message || error.message || 'Request failed.');
         }
         finally {
           isSubmitting.value = false;
         }
-    }
+    };
 
-    const handleCsv = () => {  console.log('Export to CSV') }
-    const handlePrint = () => { window.print() }
-    const handleDraft = () => { console.log('Save as draft') }
+    // CUSTOM VALIDATION HELPER FUNCTION
+    const validate = () => {
+        if (!checklist.value.semester_id) {
+            showToast('error', 'Please select a semester.');
+            highlightElement(semesterRef.value);
+            return false;
+        }
+
+        if (checklist.value.item_id.length === 0) {
+            showToast('error', 'Please check at least one item.');
+            // Scroll to checklist section so user sees it
+            itemRefs.value[Object.keys(itemRefs.value)[0]]
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            return false;
+        }
+
+        for (const id of checklist.value.item_id) {
+            const initial = checklist.value.initial[id];
+            const current = checklist.value.current[id];
+
+            if (initial === '' || initial === undefined || initial === null) {
+              showToast('error', 'Please fill in the Initial field for all checked items.');
+              highlightElement(initialRefs.value[id]);
+
+              return false;
+            }
+
+            if (current === '' || current === undefined || current === null) {
+              showToast('error', 'Please fill in the Current field for all checked items.');
+              highlightElement(currentRefs.value[id]);
+
+              return false;
+            }
+        }
+
+        return true;
+    };
+
+    // HELPER FUNCTION TO HIGHLIGHT UI ELEMENT WHERE VALIDATION FAILED
+    const highlightElement = (element) => {
+        if (!element) return;
+
+        const target = element.$el ?? element;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('ring-2', 'ring-red-500', 'ring-offset-1');
+
+        setTimeout(() => {
+          target.classList.remove('ring-2', 'ring-red-500', 'ring-offset-1');
+        }, 2000);
+    };
 </script>
 
 <template>
@@ -187,7 +250,7 @@
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
             <label for="semester" class="text-xs font-semibold text-slate-600">Semester *</label>
-            <select id="semester" v-model="checklist.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
+            <select id="semester" ref="semesterRef" v-model="checklist.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
               <option value="">-- Select Semester --</option>
               <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
                 {{ semester.name }}
@@ -226,6 +289,7 @@
                 <div
                   v-for="(item, index) in category.items"
                   :key="item.id"
+                  :ref="el => { if (el) itemRefs[item.id] = el }"
                   class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div class="mb-2 flex items-start justify-between gap-2">
                     <label class="flex items-center gap-2">
@@ -253,8 +317,8 @@
 
                     <div class="grid gap-2 sm:grid-cols-4">
                       <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribe_quantity" disabled />
-                      <Input v-model="checklist.initial[item.id]" />
-                      <Input v-model="checklist.current[item.id]" />
+                      <Input :ref="el => { if (el) initialRefs[item.id] = el }" v-model="checklist.initial[item.id]" />
+                      <Input :ref="el => { if (el) currentRefs[item.id] = el }" v-model="checklist.current[item.id]" />
                       <Input v-model="checklist.remarks[item.id]" />
                     </div>
                   </div>
