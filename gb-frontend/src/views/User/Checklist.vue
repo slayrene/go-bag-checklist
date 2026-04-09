@@ -1,7 +1,7 @@
 <script setup>
 import UserHeader from '@/components/layout/UserHeader.vue'
 import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import api from '@/axios/api'
 import { useSemester } from '@/composables/semester'
 import { useUser } from '@/composables/user'
@@ -26,6 +26,7 @@ const divisionName = computed(() => {
   return selected?.name || 'Not available'
 })
 
+const checklist = ref({})
 
 const fetchCategoryItems = async () => {
   try {
@@ -33,11 +34,23 @@ const fetchCategoryItems = async () => {
     const categoriesData = response.data.categories || [];
 
     categoriesData.forEach(category => {
-      category.items = (category.items || []).map(item => ({
-        ...item,
-        checked: false,
-        prescribed: item.prescribe_quantity || 0,
-      }));
+      category.items = (category.items || []).map(item => {
+        checklist.value[item.id] = {
+            item_id: item.id,
+            semester_id: selectedSemester.value || null,
+            checked: false,
+            initial: null,
+            current: null,
+            quantity: null,
+            remarks: null,
+          }
+        
+          return {
+            ...item,
+            checked: false,
+            prescribed: item.prescribe_quantity || 0,
+          }
+      });
     });
 
     categories.value = categoriesData;
@@ -47,6 +60,11 @@ const fetchCategoryItems = async () => {
   }
 }
 
+watch(selectedSemester, (val) => {
+  Object.values(checklist.value).forEach(row => {
+    row.semester_id = val
+  })
+})
 
 const fetchDivisions = async () => {
   try {
@@ -100,11 +118,31 @@ const handleClear = () => {
 }
 
 const handleSample = () => { console.log('Load sample data') }
-const handleSubmit = () => { console.log('Submit checklist') }
+const handleSubmit = async () => {
+    try {
+        const checked = Object.values(checklist.value).filter(row => row.checked)
+
+        const payload = {
+          user_id: user.value.id,
+          semester_id: selectedSemester.value,
+          status: 'draft',
+          item_id:  checked.map(row => row.item_id),
+          initial:  checked.map(row => row.initial),
+          current:  checked.map(row => row.current),
+          remarks:  checked.map(row => row.remarks),
+        }
+
+        await api.post('/v1/gobags', payload);
+    }
+    catch (error) {
+      const err = error.response?.data
+      console.log(err?.message || err || error.message)
+    }
+}
+
 const handleCsv = () => {  console.log('Export to CSV') }
 const handlePrint = () => { window.print() }
 const handleDraft = () => { console.log('Save as draft') }
-
 
 onMounted(() => {
   const storedUser = localStorage.getItem('user')
@@ -198,7 +236,8 @@ onMounted(() => {
                   class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div class="mb-2 flex items-start justify-between gap-2">
                     <label class="flex items-center gap-2">
-                      <input type="checkbox" class="h-4 w-4 accent-blue-600"  v-model="item.checked" />
+                      <input type="checkbox" class="h-4 w-4 accent-blue-600" v-model="checklist[item.id].checked" />
+
                       <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
                     </label>
                     <span
@@ -222,9 +261,9 @@ onMounted(() => {
 
                     <div class="grid gap-2 sm:grid-cols-4">
                       <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribed" disabled />
-                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50"    v-model="item.initial"/>
-                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50"    v-model="item.current"/>
-                      <Input placeholder="Remarks"    v-model="item.remarks" />
+                      <Input v-model="checklist[item.id].initial" />
+                      <Input v-model="checklist[item.id].current" />
+                      <Input v-model="checklist[item.id].remarks" />
                     </div>
                   </div>
                 </div>
