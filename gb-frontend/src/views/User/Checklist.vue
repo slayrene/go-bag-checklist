@@ -4,6 +4,7 @@
     import { onMounted, ref } from 'vue'
     import api from '@/axios/api'
     import { useSemester } from '@/composables/semester'
+    import { useShowToast } from '@/composables/toast'
     import { useUser } from '@/composables/user'
     import Input from '@/components/shareable/Input.vue'
 
@@ -13,7 +14,7 @@
         await fetchCurrentUser();
     });
 
-    // FOR UI STATEMANAGENT (SKELETON, SUBMITTION, ACCORDITION)
+    // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
     const isLoading = ref(true)
     const isSubmitting = ref(false)
     const openId = ref(null)
@@ -22,6 +23,7 @@
     // COMPOSABLES
     const { user, fetchCurrentUser} = useUser()
     const { semesters, fetchSemesters } = useSemester()
+    const showToast = useShowToast()
 
     // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
     const categories = ref([])
@@ -111,11 +113,15 @@
               remarks:     checkedIds.map(id => checklist.value.remarks[id] ?? null),
             }
 
-            await api.post('/v1/gobags', payload);
+            const response = await api.post('/v1/gobags', payload);
+
+            if (response.data?.success) {
+                showToast('success', response.data?.message);
+            }
         }
         catch (error) {
             const err = error.response?.data
-            console.log(err?.message || err || error.message)
+            showToast('error', err?.message || error.message || 'Request failed.')
         }
         finally {
           isSubmitting.value = false;
