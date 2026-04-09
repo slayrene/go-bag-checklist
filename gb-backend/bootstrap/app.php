@@ -23,13 +23,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->report(function (\Throwable $e) {
             DB::rollBack();
 
-            Log::error('API exception caught', [
+            $context = [
                 'endpoint' => request()->path(),
-                'method' => request()->method(),
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+                'method'   => request()->method(),
+                'message'  => $e->getMessage(),
+                'file'     => $e->getFile(),
+                'line'     => $e->getLine(),
+                'trace'    => $e->getTraceAsString(),
+            ];
+
+            Log::info('Exception caught', $context);
+            Log::error('Exception caught', $context);
         });
     })->create();

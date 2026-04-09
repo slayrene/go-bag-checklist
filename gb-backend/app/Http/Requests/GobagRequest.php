@@ -33,8 +33,8 @@ class GobagRequest extends FormRequest
             'item_id'           => 'required|array|min:1',
             'item_id.*'         => 'required|exists:items,id',
 
-            'quantity'          => 'required|array|min:1',
-            'quantity.*'        => 'required|integer|min:1',
+            // 'quantity'          => 'required|array|min:1',
+            // 'quantity.*'        => 'required|integer|min:1',
 
             'initial'           => 'required|array|min:1',
             'initial.*'         => 'required|integer|min:0',

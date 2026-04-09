@@ -13,7 +13,7 @@ class GobagDTO
         public readonly array $item_id,
         public readonly array $initial,
         public readonly array $current,
-        public readonly array $quantity,
+        // public readonly array $quantity,
         public readonly array $remarks,
     ) {}
 
@@ -26,7 +26,7 @@ class GobagDTO
             item_id:     $data['item_id'],
             initial:     $data['initial'],
             current:     $data['current'],
-            quantity:    $data['quantity'],
+            // quantity:    $data['quantity'],
             remarks:     $data['remarks'],
         );
     }
