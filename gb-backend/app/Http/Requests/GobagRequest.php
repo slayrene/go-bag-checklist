@@ -25,7 +25,6 @@ class GobagRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id'           => 'required|exists:users,id',
             'semester_id'       => 'required|exists:semesters,id',
             'status'            => 'nullable|in:draft,submitted,validated',
 
