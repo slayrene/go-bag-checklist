@@ -19,7 +19,6 @@ export function useUser() {
         return
       }
       user.value = response.data.user
-      console.log('Current user loaded:', user.value)
     } catch (err) {
       error.value = err.message || 'Unknown error'
       console.error('Error fetching current user:', err)

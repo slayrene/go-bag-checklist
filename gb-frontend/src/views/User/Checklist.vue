@@ -1,32 +1,31 @@
 <script setup>
     import UserHeader from '@/components/layout/UserHeader.vue'
     import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
-    import { computed, onMounted, ref } from 'vue'
+    import { onMounted, ref } from 'vue'
     import api from '@/axios/api'
     import { useSemester } from '@/composables/semester'
     import { useUser } from '@/composables/user'
     import Input from '@/components/shareable/Input.vue'
 
+    onMounted(async () => {
+        await fetchPageData(); 
+        await fetchSemesters();
+        await fetchCurrentUser();
+    });
+
+    // FOR UI STATEMANAGENT (SKELETON, SUBMITTION, ACCORDITION)
     const isLoading = ref(true)
+    const isSubmitting = ref(false)
+    const openId = ref(null)
+    const activeTab = ref('checklist')
+
+    // COMPOSABLES
     const { user, fetchCurrentUser} = useUser()
     const { semesters, fetchSemesters } = useSemester()
 
-    const openId = ref(null)
-    const isSubmitting = ref(false)
-    const selectedDivision = ref('')
-    const activeTab = ref('discover')
-    const personnelName = ref('Not available')
-
-    const selectedSemester = ref('')
+    // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
     const categories = ref([])
     const divisions = ref([])
-
-
-    const divisionName = computed(() => {
-      const selected = divisions.value.find((division) => String(division.id) === String(selectedDivision.value))
-      return selected?.name || 'Not available'
-    })
-
     const checklist = ref({
         semester_id: '',
         item_id: [],
@@ -35,20 +34,14 @@
         remarks: [],
     })
 
-    const fetchCategoryItems = async () => {
+    const fetchPageData = async () => {
       try {
-        const response = await api.get('/v1/categories')
-        const categoriesData = response.data.categories || [];
+        const [categoryResponse, divisionResponse] = await Promise.all([
+           api.get('/v1/categories'),
+           api.get('/v1/divisions'),
+        ]);
 
-        categoriesData.forEach(category => {
-          category.items = (category.items || []).map(item => ({
-            ...item,
-            checked: false,
-            prescribed: item.prescribe_quantity || 0,
-          }));
-        });
-
-        categories.value = categoriesData;
+        processPageData(categoryResponse, divisionResponse);
 
       } catch (error) {
         console.error('Error fetching categories:', error)
@@ -58,25 +51,21 @@
       }
     }
 
-    const fetchDivisions = async () => {
-      try {
-        const response = await api.get('/v1/divisions')
-        divisions.value = response.data.divisions
-      } catch (error) {
-        console.error('Error fetching divisions:', error)
-      }
+    // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
+    const processPageData = (categoryResponse, divisionResponse) => {
+        if (categoryResponse.data?.success && divisionResponse.data?.success) {   
+            categories.value = categoryResponse.data.categories;
+            divisions.value  = divisionResponse.data.divisions;
+        }
     }
-
 
     const expandAll = () => {
       openId.value = 'all'
     }
 
-
     const collapseAll = () => {
       openId.value = null
     }
-
 
     const toggle = (id) => {
       if (openId.value === 'all') {
@@ -86,12 +75,10 @@
       }
     }
 
-
     const statusTone = (index) => {
       const tones = ['ok', 'partial', 'low']
       return tones[index % tones.length]
     }
-
 
     const statusLabel = (index) => {
       const labels = ['Ready', 'Partial', 'Low']
@@ -110,49 +97,35 @@
     }
 
     const handleSample = () => { console.log('Load sample data') }
-    const handleSubmit = async () => {
-        try {
-              const checkedIds = checklist.value.item_id
-              const payload = {
-                semester_id: checklist.value.semester_id,
-                item_id:     checkedIds,
-                initial:     checkedIds.map(id => checklist.value.initial[id] ?? 0),
-                current:     checkedIds.map(id => checklist.value.current[id] ?? 0),
-                remarks:     checkedIds.map(id => checklist.value.remarks[id] ?? null),
-              }
 
-              console.log(payload)
-              await api.post('/v1/gobags', payload);
+    const handleSubmit = async () => {
+        isSubmitting.value = true;
+
+        try {
+            const checkedIds = checklist.value.item_id
+            const payload = {
+              semester_id: checklist.value.semester_id,
+              item_id:     checkedIds,
+              initial:     checkedIds.map(id => checklist.value.initial[id] ?? 0),
+              current:     checkedIds.map(id => checklist.value.current[id] ?? 0),
+              remarks:     checkedIds.map(id => checklist.value.remarks[id] ?? null),
+            }
+
+            await api.post('/v1/gobags', payload);
         }
         catch (error) {
             const err = error.response?.data
             console.log(err?.message || err || error.message)
+        }
+        finally {
+          isSubmitting.value = false;
         }
     }
 
     const handleCsv = () => {  console.log('Export to CSV') }
     const handlePrint = () => { window.print() }
     const handleDraft = () => { console.log('Save as draft') }
-
-    onMounted(async () => {
-      const storedUser = localStorage.getItem('user')
-
-      if (storedUser) {
-        try {
-          const user = JSON.parse(storedUser)
-          personnelName.value = user?.name || user?.full_name || 'Not available'
-          selectedDivision.value = user?.division_id ? String(user.division_id) : ''
-        } catch (error) {
-          console.error('Failed to parse stored user:', error)
-        }
-      }
-      await fetchSemesters()
-      fetchCategoryItems()
-      fetchDivisions()
-      fetchCurrentUser()
-    })
 </script>
-
 
 <template>
   <div v-if="isLoading" class="space-y-5">
@@ -194,7 +167,7 @@
           <div class="grid gap-3 sm:grid-cols-2 mb-4 items-stretch">
             <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
               <p class="text-xs font-semibold text-slate-600">Personnel Name</p>
-              <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ personnelName }}</p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ user?.name }}</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
               <label for="division" class="text-xs font-semibold text-slate-600 block">Division *</label>
@@ -250,8 +223,7 @@
                   class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div class="mb-2 flex items-start justify-between gap-2">
                     <label class="flex items-center gap-2">
-                      <input type="checkbox" :value="item?.id" class="h-4 w-4 accent-blue-600" v-model="checklist.item_id" />
-
+                      <input type="checkbox" :value="item.id" class="h-4 w-4 accent-blue-600" v-model="checklist.item_id" />
                       <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
                     </label>
                     <span
@@ -274,7 +246,7 @@
                     </div>
 
                     <div class="grid gap-2 sm:grid-cols-4">
-                      <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribed" disabled />
+                      <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribe_quantity" disabled />
                       <Input v-model="checklist.initial[item.id]" />
                       <Input v-model="checklist.current[item.id]" />
                       <Input v-model="checklist.remarks[item.id]" />
@@ -309,22 +281,22 @@
     <footer class="fixed bottom-0 left-1/2 z-30 w-[calc(100%-2rem)] max-w-184 -translate-x-1/2 rounded-2xl border border-gray-500 bg-white/95 p-1.5 shadow-2xl shadow-slate-300/60 backdrop-blur-md">
       <div class="grid grid-cols-2 gap-1 text-center text-xs">
         <button
-          @click="activeTab = 'discover'"
+          @click="activeTab = 'checklist'"
           :class="[
             'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
-            activeTab === 'discover' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+            activeTab === 'checklist' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
           ]"
         >
           Checklist
         </button>
         <button
-          @click="activeTab = 'my-checklists'"
+          @click="activeTab = 'pendings'"
           :class="[
             'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
-            activeTab === 'my-checklists' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+            activeTab === 'pendings' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
           ]"
         >
-          Checklist History
+          Pendings
         </button>
       </div>
     </footer>
