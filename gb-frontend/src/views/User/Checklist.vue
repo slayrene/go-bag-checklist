@@ -1,166 +1,166 @@
 <script setup>
-import UserHeader from '@/components/layout/UserHeader.vue'
-import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
-import { computed, onMounted, ref, watch } from 'vue'
-import api from '@/axios/api'
-import { useSemester } from '@/composables/semester'
-import { useUser } from '@/composables/user'
-import Input from '@/components/shareable/Input.vue'
+    import UserHeader from '@/components/layout/UserHeader.vue'
+    import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
+    import { computed, onMounted, ref, watch } from 'vue'
+    import api from '@/axios/api'
+    import { useSemester } from '@/composables/semester'
+    import { useUser } from '@/composables/user'
+    import Input from '@/components/shareable/Input.vue'
 
-const { user, fetchCurrentUser} = useUser()
-const { semesters, fetchSemesters } = useSemester()
+    const { user, fetchCurrentUser} = useUser()
+    const { semesters, fetchSemesters } = useSemester()
 
-const openId = ref('all')
-const isSubmitting = ref(false)
-const selectedDivision = ref('')
-const activeTab = ref('discover')
-const personnelName = ref('Not available')
+    const openId = ref('all')
+    const isSubmitting = ref(false)
+    const selectedDivision = ref('')
+    const activeTab = ref('discover')
+    const personnelName = ref('Not available')
 
-const selectedSemester = ref('')
-const categories = ref([])
-const divisions = ref([])
-
-
-const divisionName = computed(() => {
-  const selected = divisions.value.find((division) => String(division.id) === String(selectedDivision.value))
-  return selected?.name || 'Not available'
-})
-
-const checklist = ref({})
-
-const fetchCategoryItems = async () => {
-  try {
-    const response = await api.get('/v1/categories')
-    const categoriesData = response.data.categories || [];
-
-    categoriesData.forEach(category => {
-      category.items = (category.items || []).map(item => {
-        checklist.value[item.id] = {
-            item_id: item.id,
-            semester_id: selectedSemester.value || null,
-            checked: false,
-            initial: null,
-            current: null,
-            quantity: null,
-            remarks: null,
-          }
-        
-          return {
-            ...item,
-            checked: false,
-            prescribed: item.prescribe_quantity || 0,
-          }
-      });
-    });
-
-    categories.value = categoriesData;
-
-  } catch (error) {
-    console.error('Error fetching categories:', error)
-  }
-}
-
-watch(selectedSemester, (val) => {
-  Object.values(checklist.value).forEach(row => {
-    row.semester_id = val
-  })
-})
-
-const fetchDivisions = async () => {
-  try {
-    const response = await api.get('/v1/divisions')
-    divisions.value = response.data.divisions
-  } catch (error) {
-    console.error('Error fetching divisions:', error)
-  }
-}
+    const selectedSemester = ref('')
+    const categories = ref([])
+    const divisions = ref([])
 
 
-const expandAll = () => {
-  openId.value = 'all'
-}
-
-
-const collapseAll = () => {
-  openId.value = null
-}
-
-
-const toggle = (id) => {
-  if (openId.value === 'all') {
-    openId.value = id
-  } else {
-    openId.value = openId.value === id ? null : id
-  }
-}
-
-
-const statusTone = (idx) => {
-  const tones = ['ok', 'partial', 'low']
-  return tones[idx % tones.length]
-}
-
-
-const statusLabel = (idx) => {
-  const labels = ['Ready', 'Partial', 'Low']
-  return labels[idx % labels.length]
-}
-
-const handleClear = () => {
-  categories.value.forEach(category => {
-    category.items.forEach(item => {
-      item.checked = false
-      item.initial = ''
-      item.current = ''
-      item.remarks = ''
+    const divisionName = computed(() => {
+      const selected = divisions.value.find((division) => String(division.id) === String(selectedDivision.value))
+      return selected?.name || 'Not available'
     })
-  })
-}
 
-const handleSample = () => { console.log('Load sample data') }
-const handleSubmit = async () => {
-    try {
-        const checked = Object.values(checklist.value).filter(row => row.checked)
+    const checklist = ref({})
 
-        const payload = {
-          user_id: user.value.id,
-          semester_id: selectedSemester.value,
-          status: 'draft',
-          item_id:  checked.map(row => row.item_id),
-          initial:  checked.map(row => row.initial),
-          current:  checked.map(row => row.current),
-          remarks:  checked.map(row => row.remarks),
+    const fetchCategoryItems = async () => {
+      try {
+        const response = await api.get('/v1/categories')
+        const categoriesData = response.data.categories || [];
+
+        categoriesData.forEach(category => {
+          category.items = (category.items || []).map(item => {
+            checklist.value[item.id] = {
+                item_id: item.id,
+                semester_id: selectedSemester.value || null,
+                checked: false,
+                initial: null,
+                current: null,
+                quantity: null,
+                remarks: null,
+              }
+            
+              return {
+                ...item,
+                checked: false,
+                prescribed: item.prescribe_quantity || 0,
+              }
+          });
+        });
+
+        categories.value = categoriesData;
+
+      } catch (error) {
+        console.error('Error fetching categories:', error)
+      }
+    }
+
+    watch(selectedSemester, (val) => {
+      Object.values(checklist.value).forEach(row => {
+        row.semester_id = val
+      })
+    })
+
+    const fetchDivisions = async () => {
+      try {
+        const response = await api.get('/v1/divisions')
+        divisions.value = response.data.divisions
+      } catch (error) {
+        console.error('Error fetching divisions:', error)
+      }
+    }
+
+
+    const expandAll = () => {
+      openId.value = 'all'
+    }
+
+
+    const collapseAll = () => {
+      openId.value = null
+    }
+
+
+    const toggle = (id) => {
+      if (openId.value === 'all') {
+        openId.value = id
+      } else {
+        openId.value = openId.value === id ? null : id
+      }
+    }
+
+
+    const statusTone = (idx) => {
+      const tones = ['ok', 'partial', 'low']
+      return tones[idx % tones.length]
+    }
+
+
+    const statusLabel = (idx) => {
+      const labels = ['Ready', 'Partial', 'Low']
+      return labels[idx % labels.length]
+    }
+
+    const handleClear = () => {
+      categories.value.forEach(category => {
+        category.items.forEach(item => {
+          item.checked = false
+          item.initial = ''
+          item.current = ''
+          item.remarks = ''
+        })
+      })
+    }
+
+    const handleSample = () => { console.log('Load sample data') }
+    const handleSubmit = async () => {
+        try {
+            const checked = Object.values(checklist.value).filter(row => row.checked)
+
+            const payload = {
+              user_id: user.value.id,
+              semester_id: selectedSemester.value,
+              status: 'draft',
+              item_id:  checked.map(row => row.item_id),
+              initial:  checked.map(row => row.initial),
+              current:  checked.map(row => row.current),
+              remarks:  checked.map(row => row.remarks),
+            }
+
+            await api.post('/v1/gobags', payload);
         }
-
-        await api.post('/v1/gobags', payload);
+        catch (error) {
+          const err = error.response?.data
+          console.log(err?.message || err || error.message)
+        }
     }
-    catch (error) {
-      const err = error.response?.data
-      console.log(err?.message || err || error.message)
-    }
-}
 
-const handleCsv = () => {  console.log('Export to CSV') }
-const handlePrint = () => { window.print() }
-const handleDraft = () => { console.log('Save as draft') }
+    const handleCsv = () => {  console.log('Export to CSV') }
+    const handlePrint = () => { window.print() }
+    const handleDraft = () => { console.log('Save as draft') }
 
-onMounted(() => {
-  const storedUser = localStorage.getItem('user')
+    onMounted(() => {
+      const storedUser = localStorage.getItem('user')
 
-  if (storedUser) {
-    try {
-      const user = JSON.parse(storedUser)
-      personnelName.value = user?.name || user?.full_name || 'Not available'
-      selectedDivision.value = user?.division_id ? String(user.division_id) : ''
-    } catch (error) {
-      console.error('Failed to parse stored user:', error)
-    }
-  }
-  fetchSemesters()
-  fetchCategoryItems()
-  fetchDivisions()
-  fetchCurrentUser()
-})
+      if (storedUser) {
+        try {
+          const user = JSON.parse(storedUser)
+          personnelName.value = user?.name || user?.full_name || 'Not available'
+          selectedDivision.value = user?.division_id ? String(user.division_id) : ''
+        } catch (error) {
+          console.error('Failed to parse stored user:', error)
+        }
+      }
+      fetchSemesters()
+      fetchCategoryItems()
+      fetchDivisions()
+      fetchCurrentUser()
+    })
 </script>
 
 
