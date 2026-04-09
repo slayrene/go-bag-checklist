@@ -86,14 +86,14 @@
         }
     };
 
-    const statusTone = (index) => {
-        const tones = ['ok', 'partial', 'low'];
-        return tones[index % tones.length];
-    };
+    // CALCULATE STATUS LABEL
+    const statusLabel = (itemId, prescribed) => {
+        const current = Number(checklist.value.current[itemId]);
 
-    const statusLabel = (index) => {
-        const labels = ['Ready', 'Partial', 'Low'];
-        return labels[index % labels.length];
+        if (!current) return false;
+        if (current > (prescribed / 2)) return 'ok';
+        if (current == (prescribed / 2)) return 'partial';
+        if (current < (prescribed / 2)) return 'low';
     };
 
     // RESET USER INPUTS
@@ -297,13 +297,14 @@
                       <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
                     </label>
                     <span
+                      v-show="statusLabel(item.id, item.prescribe_quantity)"
                       :class="[
                         'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                        statusTone(index) === 'ok' && 'bg-emerald-100 text-emerald-700',
-                        statusTone(index) === 'partial' && 'bg-amber-100 text-amber-700',
-                        statusTone(index) === 'low' && 'bg-rose-100 text-rose-700'
+                        statusLabel(item.id, item.prescribe_quantity) === 'ok' && 'bg-emerald-100 text-emerald-700',
+                        statusLabel(item.id, item.prescribe_quantity) === 'partial' && 'bg-amber-100 text-amber-700',
+                        statusLabel(item.id, item.prescribe_quantity) === 'low' && 'bg-rose-100 text-rose-700',
                       ]">
-                      {{ statusLabel(index) }}
+                      {{ statusLabel(item.id, item.prescribe_quantity) }}
                     </span>
                   </div>
 
@@ -317,8 +318,8 @@
 
                     <div class="grid gap-2 sm:grid-cols-4">
                       <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribe_quantity" disabled />
-                      <Input :ref="el => { if (el) initialRefs[item.id] = el }" v-model="checklist.initial[item.id]" />
-                      <Input :ref="el => { if (el) currentRefs[item.id] = el }" v-model="checklist.current[item.id]" />
+                      <Input type="number" min="0" :ref="el => { if (el) initialRefs[item.id] = el }" v-model="checklist.initial[item.id]" />
+                      <Input type="number" min="0" :ref="el => { if (el) currentRefs[item.id] = el }" v-model="checklist.current[item.id]" />
                       <Input v-model="checklist.remarks[item.id]" />
                     </div>
                   </div>
