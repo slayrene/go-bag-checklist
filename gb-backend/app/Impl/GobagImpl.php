@@ -28,6 +28,11 @@ class GobagImpl implements GobagService
         return $gobag->toArray();
     }
 
+    public function getCount(): int
+    {   
+        return Gobag::count();
+    }
+
     // STORE GOBAG TO DATABASE
     public function store(FormRequest $request): void
     {

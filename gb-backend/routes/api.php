@@ -27,6 +27,7 @@ Route::prefix('v1')->group(function () {
 
     Route::controller(GobagController::class)->group(function () {
         Route::get('/gobags', 'index');
+        Route::get('/gobags/pending-count', 'getCount');
         Route::post('/gobags', 'store')->middleware('auth:sanctum');
     });
 
