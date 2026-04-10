@@ -85,7 +85,8 @@ class GobagImpl implements GobagService
                 'name'     => $item->name,
                 'initial'  => $item->pivot->initial,
                 'current'  => $item->pivot->current,
-                'quantity' => $item->pivot->quantity
+                'quantity' => $item->pivot->quantity,
+                'remarks'  => $item->pivot->remarks,
             ]),
             'semester'     => $gobag->semester->only('name'),
             'created_at'   => $gobag->created_at,
