@@ -1,5 +1,6 @@
 <script setup>
-import Toast from 'primevue/toast'
+    import Toast from 'primevue/toast'
+    import ModalProvider from './provider/ModalProvider.vue';
 </script>
 
 <template>
@@ -17,4 +18,5 @@ import Toast from 'primevue/toast'
       closeButton: { class: 'mt-0.5 self-start shrink-0' }
     }"
   />
+  <ModalProvider />
 </template>

@@ -2,15 +2,17 @@
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
     import { onMounted, ref } from 'vue';
 
+    onMounted(async () => {
+        await fetchGobag();
+    });
+
+    const modal = useModalStore();
     const goBags = ref([]);
     const isLoading = ref(true);
-    
-    onMounted(() => {
-        fetchGobag();
-    });
     
     const fetchGobag = async () => {
         try {
@@ -23,7 +25,7 @@
         finally {
             isLoading.value = false;
         }
-    }
+    };
 
     const processResponse = (response) => {
         if (response.data?.success) {
@@ -31,7 +33,7 @@
                 ? response.data.gobags.data
                 : [];
         }
-    }
+    };
 </script>
 
 <template>
@@ -47,7 +49,7 @@
         />
 
         <div v-else class="grid gap-4 md:grid-cols-3">
-            <ChecklistCard :goBags="goBags"/>
+            <ChecklistCard :go-bags="goBags" @select="modal.onOpen('checklist')"/>
         </div>
     </section>
 </template>

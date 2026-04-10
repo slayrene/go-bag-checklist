@@ -6,6 +6,8 @@
         }
     })
 
+    const emit = defineEmits(['select'])
+
     const getInitial = (name) => {
         if (!name) return '?'
 
@@ -31,6 +33,7 @@
     <article
         v-for="(goBag, index) in goBags"
         :key="`pending-checklist-${index}`"
+        @click="emit('select', goBag)"
         class="cursor-pointer rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
         <!-- Header -->
