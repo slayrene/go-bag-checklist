@@ -5,17 +5,10 @@
 </script>
 
 <template> 
-    <div class="min-h-screen bg-slate-100">
-        <main
-            class="p-4 pt-16 transition-[margin] duration-300 lg:pt-4"
-            :class="{
-                'lg:ml-80': visible,
-                'lg:ml-16': !visible,
-            }"
-        >
-            <h1 class="mb-4 text-2xl font-bold">
-                Hello, From Dashboard!
-            </h1>
-        </main>
-    </div>
+    <section class="mx-auto w-full max-w-7xl space-y-6">
+        <header class="space-y-1">
+            <p class="section-caption uppercase tracking-[0.16em]">Admin</p>
+            <h1 class="section-title font-extrabold">Dashboard</h1>
+        </header>
+    </section>
 </template>

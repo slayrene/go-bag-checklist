@@ -8,15 +8,15 @@
 </script>
 
 <template>
-    <div class="min-h-screen bg-slate-100">
+    <div class="app-page">
         <AppSidebar :active-nav="route.name" />
         <main
-            class="p-4 transition-[margin,padding] duration-300"
+            class="transition-[margin,padding] duration-300"
             :class="{
-                'lg:ml-80': sidebar.visible,
+                'lg:ml-20': sidebar.visible,
                 'lg:ml-0': !sidebar.visible,
-                'pt-16 lg:pt-4 lg:pl-4': sidebar.visible,
-                'pt-20 lg:pt-16 lg:pl-16': !sidebar.visible,
+                'px-4 pb-6 pt-10 lg:px-6 lg:pb-8': sidebar.visible,
+                'px-4 pb-6 pt-20 lg:px-8 lg:pb-8 lg:pt-16': !sidebar.visible,
             }"
         >
             <RouterView />

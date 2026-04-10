@@ -35,8 +35,11 @@
 </script>
 
 <template>
-    <section class="mx-auto w-full max-w-7xl">
-        <h1 class="mb-4 text-2xl font-bold text-slate-800">Pending Checklist</h1>
+    <section class="mx-auto w-full max-w-7xl space-y-5">
+        <header class="space-y-1">
+            <p class="section-caption uppercase tracking-[0.16em]">Checklist Queue</p>
+            <h1 class="section-title font-extrabold">Pending Checklist</h1>
+        </header>
 
         <PendingSkeleton v-if="isLoading"/>
 

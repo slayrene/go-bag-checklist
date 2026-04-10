@@ -20,8 +20,8 @@
 		<div v-for="(faq, index) in props.faqs" :key="faq.q" class="group">
 			<button type="button" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-[#eef5f7] dark:hover:bg-slate-800 cursor-pointer"
 					@click="toggleFaq(index)">
-				<div class="flex items-start gap-3">
-					<div class="mt-1 h-2 w-2 rounded-full bg-[#78B9B5]"></div>
+				<div class="flex items-center gap-3">
+					<div class="h-2 w-2 rounded-full bg-[#3e7c78]"></div>
 					<p class="text-base font-semibold text-[#1E3E62] dark:text-slate-100">{{ faq.q }}</p>
 				</div>
 				<span
