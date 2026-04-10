@@ -5,6 +5,7 @@
     import NavItem from './NavItem.vue';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+    import api from '@/axios/api';
 
     defineProps({
         activeNav: {
@@ -13,12 +14,14 @@
     })
 
     const isMobile = ref(false);
+    const pendingBadge = ref(0);
 
     const updateViewport = () => {
         isMobile.value = window.innerWidth < 1024;
     };
 
-    onMounted(() => {
+    onMounted(async() => {
+        await fetchPendingBadge();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
@@ -31,6 +34,19 @@
 
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
+
+    const fetchPendingBadge = async () => {
+        try {
+            const response = await api.get('/v1/gobags/pending-count');
+
+            if (response.data?.success) {
+                pendingBadge.value = response.data?.count;
+            }
+        }
+        catch (error) {
+            console.log(error);
+        }
+    }
 
 </script>
 
@@ -71,7 +87,7 @@
                         <section class="mb-8">
                             <NavItem :is-active="activeNav === 'dashboard'" :item="{label: 'Dashboard', to: 'dashboard'}"/>
                             <NavItem :is-active="activeNav === 'divisions'" :item="{label: 'Divisions'}"/>
-                            <NavItem :is-active="activeNav === 'pendingChecklist'" :item="{label: 'Pending Checklist', badge: 3, to: 'pending-checklist'}"/>
+                            <NavItem :is-active="activeNav === 'pendingChecklist'" :item="{label: 'Pending Checklist', badge: pendingBadge, to: 'pending-checklist'}"/>
                             <NavItem :is-active="activeNav === 'validated Ccecklist'" :item="{label: 'Validated Checklist'}"/>
                             <NavItem :is-active="activeNav === 'reports'" :item="{label: 'Reports'}"/>
                         </section>
