@@ -1,4 +1,7 @@
 <script setup>
+    import { useModalStore } from '@/stores/modal'
+    import { useDateConverter } from '@/composables/dateConverter';
+
     defineProps({
         goBags: {
             type: Array,
@@ -6,7 +9,8 @@
         }
     })
 
-    const emit = defineEmits(['select'])
+    const modal = useModalStore();
+    const dateConverter = useDateConverter();
 
     const getInitial = (name) => {
         if (!name) return '?'
@@ -17,23 +21,13 @@
             ? (parts[0][0] + parts[1][0]).toUpperCase()
             : parts[0][0].toUpperCase()
     }
-
-    // CONVERT MYSQL DATE FORMAT INTO HUMAN READABLE
-    const formatDate = (date) => {
-        if (!date) return 'N/A'
-        return new Intl.DateTimeFormat('en-US', {
-            year:  'numeric',
-            month: 'short',
-            day:   'numeric',
-        }).format(new Date(date))
-    }
 </script>
 
 <template>
     <article
         v-for="(goBag, index) in goBags"
         :key="`pending-checklist-${index}`"
-        @click="emit('select', goBag)"
+        @click="modal.onOpen('checklist', goBag)"
         class="cursor-pointer rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
         <!-- Header -->
@@ -47,7 +41,7 @@
                         {{ goBag?.user?.name }}
                     </p>
                     <p class="mt-0.5 text-[10px] font-medium uppercase tracking-widest text-stone-400">
-                        {{ formatDate(goBag?.created_at) }}
+                        {{ dateConverter(goBag?.created_at) }}
                     </p>
                 </div>
             </div>

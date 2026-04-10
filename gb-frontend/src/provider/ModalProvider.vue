@@ -10,6 +10,6 @@
 
 <template>
     <Teleport to="body">
-        <ChecklistModal v-if="type === 'checklist'"/>
+        <ChecklistModal v-if="type === 'checklist'" :go-bag="data"/>
     </Teleport>
 </template>

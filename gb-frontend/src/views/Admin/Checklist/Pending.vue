@@ -2,7 +2,6 @@
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
     import { onMounted, ref } from 'vue';
 
@@ -10,7 +9,6 @@
         await fetchGobag();
     });
 
-    const modal = useModalStore();
     const goBags = ref([]);
     const isLoading = ref(true);
     
@@ -49,7 +47,7 @@
         />
 
         <div v-else class="grid gap-4 md:grid-cols-3">
-            <ChecklistCard :go-bags="goBags" @select="modal.onOpen('checklist')"/>
+            <ChecklistCard :go-bags="goBags" />
         </div>
     </section>
 </template>
