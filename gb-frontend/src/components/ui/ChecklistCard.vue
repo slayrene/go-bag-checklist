@@ -73,11 +73,11 @@
             </div>
 
             <!-- Column labels -->
-            <div class="grid grid-cols-[1fr_56px_56px_56px] pl-9 pr-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+            <div class="grid grid-cols-[1fr_56px_56px_80px] pl-9 pr-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-400">
                 <span>Item</span>
                 <span class="text-center">Initial</span>
                 <span class="text-center">Current</span>
-                <span class="text-center">Qty</span>
+                <span class="text-center">Remarks</span>
             </div>
 
             <!-- Item rows -->
@@ -94,8 +94,8 @@
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.initial ?? '—' }}</span>
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.current ?? '—' }}</span>
                     <div class="flex justify-center">
-                        <span class="inline-flex items-center justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
-                            {{ item?.quantity }}
+                        <span class="inline-flex items-center px-6 py-4 justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
+                            {{ item?.remarks ?? 'None' }}
                         </span>
                     </div>
                 </div>
