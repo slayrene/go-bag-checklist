@@ -27,7 +27,7 @@ Route::prefix('v1')->group(function () {
 
     Route::controller(GobagController::class)->group(function () {
         Route::get('/gobags', 'index');
-        Route::post('/gobags', 'store');
+        Route::post('/gobags', 'store')->middleware('auth:sanctum');
     });
 
     Route::controller(ItemController::class)->group(function () {

@@ -15,8 +15,6 @@ export function useSemester() {
 
       if (response.data.success) {
         semesters.value = response.data.semesters || []
-        console.log('Semesters loaded:', semesters.value)
-
       } else {
         console.error('Error fetching semesters:', response.data.message)
       }

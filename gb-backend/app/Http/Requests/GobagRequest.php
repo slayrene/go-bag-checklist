@@ -25,7 +25,6 @@ class GobagRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id'           => 'required|exists:users,id',
             'semester_id'       => 'required|exists:semesters,id',
             'status'            => 'nullable|in:draft,submitted,validated',
 
@@ -33,8 +32,8 @@ class GobagRequest extends FormRequest
             'item_id'           => 'required|array|min:1',
             'item_id.*'         => 'required|exists:items,id',
 
-            'quantity'          => 'required|array|min:1',
-            'quantity.*'        => 'required|integer|min:1',
+            // 'quantity'          => 'required|array|min:1',
+            // 'quantity.*'        => 'required|integer|min:1',
 
             'initial'           => 'required|array|min:1',
             'initial.*'         => 'required|integer|min:0',
@@ -46,7 +45,42 @@ class GobagRequest extends FormRequest
             'remarks.*'         => 'nullable|string',
         ];
     }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'required' => ':attribute is required.',
+            'exists'   => 'Selected :attribute is invalid.',
+            'array'    => ':attribute must be a valid list.',
+            'min'      => ':attribute must have at least :min item(s).',
+            'integer'  => ':attribute must be a whole number.',
+            'in'       => 'Selected :attribute is invalid.',
+        ];
+    }
+
+    /**
+     * Get custom attribute names for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'semester_id' => 'Semester',
+            'status'      => 'Status',
+            'item_id'     => 'Items',
+            'item_id.*'   => 'Item',
+            'initial'     => 'Initial quantities',
+            'initial.*'   => 'Initial quantity',
+            'current'     => 'Current quantities',
+            'current.*'   => 'Current quantity',
+            'remarks'     => 'Remarks',
+            'remarks.*'   => 'Remark',
+        ];
+    }
 }
-
-
-

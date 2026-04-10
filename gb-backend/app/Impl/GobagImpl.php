@@ -64,7 +64,7 @@ class GobagImpl implements GobagService
             $itemId => [
                 'initial'  => $dto->initial[$index],
                 'current'  => $dto->current[$index],
-                'quantity' => $dto->quantity[$index],
+                // 'quantity' => $dto->quantity[$index],
                 'remarks'  => $dto->remarks[$index] ?? null,
             ]
         ])->toArray();

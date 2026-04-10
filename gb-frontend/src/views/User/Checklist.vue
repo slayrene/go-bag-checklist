@@ -1,133 +1,227 @@
 <script setup>
-import UserHeader from '@/components/layout/UserHeader.vue'
-import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
-import { computed, onMounted, ref } from 'vue'
-import api from '@/axios/api'
-import { useSemester } from '@/composables/semester'
-import { useUser } from '@/composables/user'
-import Input from '@/components/shareable/Input.vue'
+    import UserHeader from '@/components/layout/UserHeader.vue'
+    import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
+    import { onMounted, ref } from 'vue'
+    import api from '@/axios/api'
+    import { useSemester } from '@/composables/semester'
+    import { useShowToast } from '@/composables/toast'
+    import { useUser } from '@/composables/user'
+    import Input from '@/components/shareable/Input.vue'
 
-const { user, fetchCurrentUser} = useUser()
-const { semesters, fetchSemesters } = useSemester()
-
-const openId = ref('all')
-const isSubmitting = ref(false)
-const selectedDivision = ref('')
-const activeTab = ref('discover')
-const personnelName = ref('Not available')
-
-const selectedSemester = ref('')
-const categories = ref([])
-const divisions = ref([])
-
-
-const divisionName = computed(() => {
-  const selected = divisions.value.find((division) => String(division.id) === String(selectedDivision.value))
-  return selected?.name || 'Not available'
-})
-
-
-const fetchCategoryItems = async () => {
-  try {
-    const response = await api.get('/v1/categories')
-    const categoriesData = response.data.categories || [];
-
-    categoriesData.forEach(category => {
-      category.items = (category.items || []).map(item => ({
-        ...item,
-        checked: false,
-        prescribed: item.prescribe_quantity || 0,
-      }));
+    onMounted(async () => {
+        await fetchPageData(); 
+        await fetchSemesters();
+        await fetchCurrentUser();
     });
 
-    categories.value = categoriesData;
+    // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
+    const isLoading = ref(true);
+    const isSubmitting = ref(false);
+    const openId = ref(null);
+    const activeTab = ref('checklist');
 
-  } catch (error) {
-    console.error('Error fetching categories:', error)
-  }
-}
+    // VALIDATION REFS (AUTO SCROLL TO UI COMPONENT WHERE VALIDATION FAILED)
+    const semesterRef = ref(null);
+    const itemRefs    = ref({});
+    const initialRefs = ref({});
+    const currentRefs = ref({});
 
+    // COMPOSABLES
+    const { user, fetchCurrentUser} = useUser();
+    const { semesters, fetchSemesters } = useSemester();
+    const showToast = useShowToast();
 
-const fetchDivisions = async () => {
-  try {
-    const response = await api.get('/v1/divisions')
-    divisions.value = response.data.divisions
-  } catch (error) {
-    console.error('Error fetching divisions:', error)
-  }
-}
+    // DEFAULT VALUE OF CHECKLIST
+    const defaultChecklist = () => ({
+        semester_id: '',
+        item_id: [],
+        initial: [],
+        current: [],
+        remarks: [],
+    });
 
+    // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
+    const categories = ref([]);
+    const divisions = ref([]);
+    const checklist = ref(defaultChecklist());
 
-const expandAll = () => {
-  openId.value = 'all'
-}
+    const fetchPageData = async () => {
+      try {
+        const [categoryResponse, divisionResponse] = await Promise.all([
+           api.get('/v1/categories'),
+           api.get('/v1/divisions'),
+        ]);
 
+        processPageData(categoryResponse, divisionResponse);
 
-const collapseAll = () => {
-  openId.value = null
-}
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+      finally {
+        isLoading.value = false;
+      }
+    };
 
+    // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
+    const processPageData = (categoryResponse, divisionResponse) => {
+        if (categoryResponse.data?.success && divisionResponse.data?.success) {   
+            categories.value = categoryResponse.data.categories;
+            divisions.value  = divisionResponse.data.divisions;
+        }
+    };
 
-const toggle = (id) => {
-  if (openId.value === 'all') {
-    openId.value = id
-  } else {
-    openId.value = openId.value === id ? null : id
-  }
-}
+    const expandAll = () => {
+        openId.value = 'all';
+    };
 
+    const collapseAll = () => {
+        openId.value = null;
+    };
 
-const statusTone = (idx) => {
-  const tones = ['ok', 'partial', 'low']
-  return tones[idx % tones.length]
-}
+    const toggle = (id) => {
+        if (openId.value === 'all') {
+          openId.value = id;
+        } else {
+          openId.value = openId.value === id ? null : id;
+        }
+    };
 
+    // CALCULATE STATUS LABEL
+    const statusLabel = (itemId, prescribed) => {
+        const current = Number(checklist.value.current[itemId]);
 
-const statusLabel = (idx) => {
-  const labels = ['Ready', 'Partial', 'Low']
-  return labels[idx % labels.length]
-}
+        if (!current) return false;
+        if (current > (prescribed / 2)) return 'ok';
+        if (current == (prescribed / 2)) return 'partial';
+        if (current < (prescribed / 2)) return 'low';
+    };
 
-const handleClear = () => {
-  categories.value.forEach(category => {
-    category.items.forEach(item => {
-      item.checked = false
-      item.initial = ''
-      item.current = ''
-      item.remarks = ''
-    })
-  })
-}
+    // RESET USER INPUTS
+    const handleClear = () => {
+        checklist.value = defaultChecklist();
 
-const handleSample = () => { console.log('Load sample data') }
-const handleSubmit = () => { console.log('Submit checklist') }
-const handleCsv = () => {  console.log('Export to CSV') }
-const handlePrint = () => { window.print() }
-const handleDraft = () => { console.log('Save as draft') }
+        categories.value.forEach(category => {
+          category.items.forEach(item => {
+            item.checked = false
+          })
+        })
+    };
 
+    const handleSample = () => { console.log('Load sample data') };
+    const handleCsv = () => {  console.log('Export to CSV') };
+    const handlePrint = () => { window.print() };
+    const handleDraft = () => { console.log('Save as draft') };
 
-onMounted(() => {
-  const storedUser = localStorage.getItem('user')
+    // HANLDE POST REQUEST FOR GOBAG
+    const handleSubmit = async () => {
+        if (!validate()) return;
+        isSubmitting.value = true;
 
-  if (storedUser) {
-    try {
-      const user = JSON.parse(storedUser)
-      personnelName.value = user?.name || user?.full_name || 'Not available'
-      selectedDivision.value = user?.division_id ? String(user.division_id) : ''
-    } catch (error) {
-      console.error('Failed to parse stored user:', error)
-    }
-  }
-  fetchSemesters()
-  fetchCategoryItems()
-  fetchDivisions()
-  fetchCurrentUser()
-})
+        try {
+            const checkedIds = checklist.value.item_id;
+            const payload = {
+              semester_id: checklist.value.semester_id,
+              item_id:     checkedIds,
+              initial:     checkedIds.map(id => checklist.value.initial[id] ?? 0),
+              current:     checkedIds.map(id => checklist.value.current[id] ?? 0),
+              remarks:     checkedIds.map(id => checklist.value.remarks[id] ?? null),
+            };
+
+            const response = await api.post('/v1/gobags', payload);
+
+            if (response.data?.success) {
+                showToast('success', response.data?.message);
+            }
+        }
+        catch (error) {
+            const err = error.response?.data;
+
+            showToast('error', err?.message || error.message || 'Request failed.');
+        }
+        finally {
+          isSubmitting.value = false;
+        }
+    };
+
+    // CUSTOM VALIDATION HELPER FUNCTION
+    const validate = () => {
+        if (!checklist.value.semester_id) {
+            showToast('error', 'Please select a semester.');
+            highlightElement(semesterRef.value);
+            return false;
+        }
+
+        if (checklist.value.item_id.length === 0) {
+            showToast('error', 'Please check at least one item.');
+            // Scroll to checklist section so user sees it
+            itemRefs.value[Object.keys(itemRefs.value)[0]]
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            return false;
+        }
+
+        for (const id of checklist.value.item_id) {
+            const initial = checklist.value.initial[id];
+            const current = checklist.value.current[id];
+
+            if (initial === '' || initial === undefined || initial === null) {
+              showToast('error', 'Please fill in the Initial field for all checked items.');
+              highlightElement(initialRefs.value[id]);
+
+              return false;
+            }
+
+            if (current === '' || current === undefined || current === null) {
+              showToast('error', 'Please fill in the Current field for all checked items.');
+              highlightElement(currentRefs.value[id]);
+
+              return false;
+            }
+        }
+
+        return true;
+    };
+
+    // HELPER FUNCTION TO HIGHLIGHT UI ELEMENT WHERE VALIDATION FAILED
+    const highlightElement = (element) => {
+        if (!element) return;
+
+        const target = element.$el ?? element;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('ring-2', 'ring-red-500', 'ring-offset-1');
+
+        setTimeout(() => {
+          target.classList.remove('ring-2', 'ring-red-500', 'ring-offset-1');
+        }, 2000);
+    };
 </script>
 
-
 <template>
-  <div class="min-h-screen bg-slate-100 pb-24 text-slate-900">
+  <div v-if="isLoading" class="space-y-5">
+    <!-- Profile skeleton -->
+    <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
+      <div class="animate-pulse space-y-4">
+        <div class="h-5 w-40 rounded-full bg-slate-200" />
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="h-16 rounded-2xl bg-slate-200" />
+          <div class="h-16 rounded-2xl bg-slate-200" />
+        </div>
+        <div class="h-16 rounded-2xl bg-slate-200" />
+      </div>
+    </section>
+
+    <!-- Checklist skeleton -->
+    <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
+      <div class="animate-pulse space-y-3">
+        <div class="h-5 w-48 rounded-full bg-slate-200" />
+        <div class="h-14 rounded-3xl bg-slate-200" />
+        <div class="h-14 rounded-3xl bg-slate-200" />
+        <div class="h-14 rounded-3xl bg-slate-200" />
+      </div>
+    </section>
+  </div>
+
+  <div v-else class="min-h-screen bg-slate-100 pb-24 text-slate-900">
     <UserHeader />
     <main class="mx-auto max-w-7xl px-4 py-5 sm:py-7">
       <div class="space-y-5">
@@ -142,7 +236,7 @@ onMounted(() => {
           <div class="grid gap-3 sm:grid-cols-2 mb-4 items-stretch">
             <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
               <p class="text-xs font-semibold text-slate-600">Personnel Name</p>
-              <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ personnelName }}</p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ user?.name }}</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
               <label for="division" class="text-xs font-semibold text-slate-600 block">Division *</label>
@@ -156,7 +250,7 @@ onMounted(() => {
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
             <label for="semester" class="text-xs font-semibold text-slate-600">Semester *</label>
-            <select id="semester" v-model="selectedSemester" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
+            <select id="semester" ref="semesterRef" v-model="checklist.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
               <option value="">-- Select Semester --</option>
               <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
                 {{ semester.name }}
@@ -193,22 +287,24 @@ onMounted(() => {
 
               <div v-if="openId === category.id || openId === 'all'" class="space-y-2 border-t border-slate-200 bg-white p-3">
                 <div
-                  v-for="(item, idx) in category.items"
+                  v-for="(item, index) in category.items"
                   :key="item.id"
+                  :ref="el => { if (el) itemRefs[item.id] = el }"
                   class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div class="mb-2 flex items-start justify-between gap-2">
                     <label class="flex items-center gap-2">
-                      <input type="checkbox" class="h-4 w-4 accent-blue-600"  v-model="item.checked" />
+                      <input type="checkbox" :value="item.id" class="h-4 w-4 accent-blue-600" v-model="checklist.item_id" />
                       <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
                     </label>
                     <span
+                      v-show="statusLabel(item.id, item.prescribe_quantity)"
                       :class="[
                         'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                        statusTone(idx) === 'ok' && 'bg-emerald-100 text-emerald-700',
-                        statusTone(idx) === 'partial' && 'bg-amber-100 text-amber-700',
-                        statusTone(idx) === 'low' && 'bg-rose-100 text-rose-700'
+                        statusLabel(item.id, item.prescribe_quantity) === 'ok' && 'bg-emerald-100 text-emerald-700',
+                        statusLabel(item.id, item.prescribe_quantity) === 'partial' && 'bg-amber-100 text-amber-700',
+                        statusLabel(item.id, item.prescribe_quantity) === 'low' && 'bg-rose-100 text-rose-700',
                       ]">
-                      {{ statusLabel(idx) }}
+                      {{ statusLabel(item.id, item.prescribe_quantity) }}
                     </span>
                   </div>
 
@@ -221,10 +317,10 @@ onMounted(() => {
                     </div>
 
                     <div class="grid gap-2 sm:grid-cols-4">
-                      <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribed" disabled />
-                      <Input placeholder="Initial"    type="number" min="0" bgColor="bg-cyan-50"    v-model="item.initial"/>
-                      <Input placeholder="Current"    type="number" min="0" bgColor="bg-blue-50"    v-model="item.current"/>
-                      <Input placeholder="Remarks"    v-model="item.remarks" />
+                      <Input placeholder="Prescribed" type="number" min="0" bgColor="bg-slate-100"  v-model="item.prescribe_quantity" disabled />
+                      <Input type="number" min="0" :ref="el => { if (el) initialRefs[item.id] = el }" v-model="checklist.initial[item.id]" />
+                      <Input type="number" min="0" :ref="el => { if (el) currentRefs[item.id] = el }" v-model="checklist.current[item.id]" />
+                      <Input v-model="checklist.remarks[item.id]" />
                     </div>
                   </div>
                 </div>
@@ -256,22 +352,22 @@ onMounted(() => {
     <footer class="fixed bottom-0 left-1/2 z-30 w-[calc(100%-2rem)] max-w-184 -translate-x-1/2 rounded-2xl border border-gray-500 bg-white/95 p-1.5 shadow-2xl shadow-slate-300/60 backdrop-blur-md">
       <div class="grid grid-cols-2 gap-1 text-center text-xs">
         <button
-          @click="activeTab = 'discover'"
+          @click="activeTab = 'checklist'"
           :class="[
             'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
-            activeTab === 'discover' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+            activeTab === 'checklist' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
           ]"
         >
           Checklist
         </button>
         <button
-          @click="activeTab = 'my-checklists'"
+          @click="activeTab = 'pendings'"
           :class="[
             'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
-            activeTab === 'my-checklists' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+            activeTab === 'pendings' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
           ]"
         >
-          Checklist History
+          Pendings
         </button>
       </div>
     </footer>
