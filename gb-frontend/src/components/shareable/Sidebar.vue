@@ -39,6 +39,8 @@
         <Drawer
             v-model:visible="sidebar.visible"
             :modal="isMobile"
+            :dismissable="isMobile"
+            :closeOnEscape="isMobile"
             position="left"
             :style="{ width: drawerWidth }"
             :pt="{
