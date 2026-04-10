@@ -46,12 +46,18 @@ import { useRoute } from 'vue-router';
 
 <template>
     <nav class="space-y-1">
-        <RouterLink :to="item.to || route.path" :class="{'bg-blue-300' : isActive}" class="cursor-pointer group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.05rem] font-medium text-(--brand-sidebar-text) transition-all duration-200 hover:translate-x-1 hover:bg-(--brand-sidebar-hover) hover:shadow-sm">
+        <RouterLink
+            :to="item.to || route.path"
+            :class="[
+                'cursor-pointer group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold tracking-[0.01em] text-(--brand-sidebar-text) transition-all duration-200 hover:bg-(--brand-sidebar-hover)',
+                isActive ? 'bg-(--brand-sidebar-hover) shadow-[inset_0_0_0_1px_var(--brand-sidebar-border)]' : ''
+            ]"
+        >
             <i :class="`pi ${getIconByLabel(item.label)} text-base text-(--brand-sidebar-muted) transition-colors duration-200 group-hover:text-(--brand-sidebar-text)`"></i>
             <span class="flex-1">{{ item.label }}</span>
             <span
                 v-if="item.badge"
-                class="inline-flex min-w-6 items-center justify-center rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white"
+                class="inline-flex min-w-6 items-center justify-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white"
             >
                 {{ item.badge }}
             </span>

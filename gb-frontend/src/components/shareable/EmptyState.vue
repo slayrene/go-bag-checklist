@@ -12,11 +12,11 @@
 </script>
 
 <template>
-    <div class="flex h-full min-h-[calc(100vh-10rem)] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-8 py-12 text-center">
+    <div class="flex h-full min-h-[calc(100vh-10rem)] flex-col items-center justify-center rounded-3xl border border-dashed border-(--line2) bg-(--panel2) px-8 py-12 text-center">
         <slot name="illustration">
             <svg viewBox="0 0 200 160" class="mb-6 w-82" xmlns="http://www.w3.org/2000/svg">
                 <!-- Soft blob -->
-                <ellipse cx="100" cy="80" rx="80" ry="60" fill="#EEF2FF" opacity="0.7"/>
+                <ellipse cx="100" cy="80" rx="80" ry="60" fill="#dbe9fb" opacity="0.7"/>
 
                 <!-- Clipboard -->
                 <rect x="55" y="25" width="90" height="110" rx="10" fill="#E2E8F0"/>
@@ -36,15 +36,15 @@
                 <line x1="139" y1="121" x2="148" y2="130" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
 
                 <!-- Dots -->
-                <circle cx="45" cy="55" r="4" fill="#A5B4FC" opacity="0.7"/>
-                <circle cx="162" cy="45" r="3" fill="#C4B5FD" opacity="0.6"/>
-                <circle cx="50" cy="115" r="3" fill="#93C5FD" opacity="0.6"/>
+                <circle cx="45" cy="55" r="4" fill="#9dbce0" opacity="0.7"/>
+                <circle cx="162" cy="45" r="3" fill="#6f97c4" opacity="0.6"/>
+                <circle cx="50" cy="115" r="3" fill="#64a4d1" opacity="0.6"/>
             </svg>
         </slot>
 
         <slot>
-            <p v-if="title" class="text-base font-semibold text-slate-700">{{ title }}</p>
-            <p v-if="description" class="mt-1 text-sm text-slate-400">{{ description }}</p>
+            <p v-if="title" class="text-base font-bold text-(--tx)">{{ title }}</p>
+            <p v-if="description" class="mt-1 text-sm text-(--tx3)">{{ description }}</p>
         </slot>
     </div>
 </template>
