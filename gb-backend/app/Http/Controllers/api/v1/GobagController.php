@@ -6,6 +6,7 @@ namespace App\Http\Controllers\api\v1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GobagRequest;
+use App\Http\Requests\ValidateChecklistRequest;
 use App\Services\GobagService;
 
 
@@ -46,6 +47,16 @@ class GobagController extends Controller
             'success' => true,
             'message' => 'Gobag Successfully Submitted'
         ]);
+    }
+
+    public function validateChecklist($id, ValidateChecklistRequest $request)
+    {
+        $this->gobagService->validateChecklist($id, $request);
+
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => 'Gobag Successfully Submitted'
+        // ]);
     }
 
     public function show(string $id)

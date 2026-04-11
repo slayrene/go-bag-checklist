@@ -56,6 +56,32 @@ class GobagImpl implements GobagService
     {
     }
 
+    // VALIDATE SUBMITTED CHECKLISTS
+    public function validateChecklist(int $id, FormRequest $request):void 
+    {
+        DB::transaction(function() use($id, $request) {
+            // FIND GOBAG AND GET ONLY THE ID
+            $gobag = Gobag::where('id', $id)->first(['id']);
+
+            // UPDATE GOBAG STATUS TO VALIDATED
+            $gobag->update(['status' => 'validated']);
+
+            /**
+             * PLUCK OR GET ALL THE ITEMS ID
+             * ITERATES WITH THE IDS AND MAPS EACH ITEM ID AS THE KEY
+             * WITH ITS CORRESPONDING is_checked VALUE FROM THE REQUEST
+             * BASED ON THE SAME INDEX POSITION, THEN CONVERTS TO ARRAY
+             **/
+            $updates = $gobag->items->pluck('id')
+                    ->mapWithKeys(fn($itemId, $index) => [
+                        $itemId => ['is_checked' => $request->is_checked[$index]]
+                    ])->toArray();
+            
+            // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
+            $gobag->items()->syncWithoutDetaching($updates);
+        });
+    }
+
     public function delete($id): void
     {
         DB::transaction(function () use ($id) {
@@ -80,16 +106,17 @@ class GobagImpl implements GobagService
     // CONVERT GOBAG OBJECT TO DTO
     private function convertToDTO(Gobag $gobag) {
         return [
-            'user'         => $gobag->user->only('name'),
-            'items'        => $gobag->items->map(fn($item) => [
-                'name'     => $item->name,
-                'initial'  => $item->pivot->initial,
-                'current'  => $item->pivot->current,
-                'quantity' => $item->pivot->quantity,
-                'remarks'  => $item->pivot->remarks,
+            'id'    => $gobag->id,
+            'user'  => $gobag->user->only('name'),
+            'items' => $gobag->items->map(fn($item) => [
+                'name'       => $item->name,
+                'initial'    => $item->pivot->initial,
+                'current'    => $item->pivot->current,
+                'is_checked' => $item->pivot->is_checked,
+                'remarks'    => $item->pivot->remarks,
             ]),
-            'semester'     => $gobag->semester->only('name'),
-            'created_at'   => $gobag->created_at,
+            'semester'   => $gobag->semester->only('name'),
+            'created_at' => $gobag->created_at,
         ];
     }
 }

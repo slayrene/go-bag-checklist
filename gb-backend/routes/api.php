@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/gobags', 'index');
         Route::get('/gobags/pending-count', 'getCount');
         Route::post('/gobags', 'store')->middleware('auth:sanctum');
+        Route::put('/gobags/validate/{id}', 'validateChecklist')->middleware('auth:sanctum');
     });
 
     Route::controller(ItemController::class)->group(function () {
