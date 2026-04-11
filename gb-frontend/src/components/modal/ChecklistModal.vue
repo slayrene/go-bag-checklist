@@ -22,11 +22,25 @@
     // STATE MANAGEMENT FOR MODAL
     const modal = useModalStore();
 
+    // CHECKS ALL THE ITEM
+    const checkAll = () => {
+        props.gobag.items.forEach((item, index) => {
+          checkItem(index);
+        });
+    }
+
     // HANDLE CHECK BUTTON
     const checkItem = (index) => {
         if (! props.gobag.items[index]) return;
         
         props.gobag.items[index].is_checked = true;
+    }
+
+    // X ALL THE ITEM
+    const xAll = () => {
+        props.gobag.items.forEach((item, index) => {
+           xItem(index);
+        });
     }
 
     // HANDLE X BUTTON
@@ -79,6 +93,18 @@
             </div>
 
             <div class="px-5 py-4 flex flex-col gap-3">
+                <div class="flex gap-2 justify-end">
+                    <button @click="checkAll"
+                            class="px-3 py-1.5 text-xs rounded-lg border border-green-400 text-green-500 cursor-pointer hover:bg-green-50">
+                        ✓ All
+                    </button>
+                    <button 
+                            @click="xAll"
+                            class="px-3 py-1.5 text-xs rounded-lg border border-red-400 text-red-500 cursor-pointer hover:bg-red-50">
+                        X All
+                    </button>
+                </div>
+
                 <div
                     v-for="(item, index) in gobag?.items"
                     :key="item.id"
