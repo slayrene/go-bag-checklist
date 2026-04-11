@@ -2,12 +2,18 @@
     import { useModalStore } from '@/stores/modal';
     import { useDateConverter } from '@/composables/dateConverter';
     import api from '@/axios/api';
+    import { computed } from 'vue';
 
     const props = defineProps({
         gobag: {
             type: Object,
             default: () => ({})
         }
+    });
+
+    // CHECKS IF ALL ITEMS HAVE BEEN CHECKED OR X'D
+    const isAllValidated = computed(() => {
+        return props.gobag?.items.every(item => item?.is_checked === true || item?.is_checked === false);
     });
 
     // COMPOSABLE
@@ -112,10 +118,17 @@
             </div>
 
             <div class="flex justify-end gap-2 px-5 py-4 border-t">
+                <p v-if="!isAllValidated" class="text-xs text-red-400 self-center">
+                    Please check or x all items before submitting.
+                </p>
                 <button @click="modal.onClose" class="cursor-pointer px-4 py-2 text-sm rounded-lg border border-stone-200 text-stone-500">
                     Cancel
                 </button>
-                <button @click="handleValidation" class="cursor-pointer px-4 py-2 text-sm rounded-lg bg-stone-900 text-white">
+                <button 
+                    @click="handleValidation" 
+                    :disabled="!isAllValidated"
+                    :class="!isAllValidated ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
+                    class="px-4 py-2 text-sm rounded-lg bg-stone-900 text-white">
                     Submit validation
                 </button>
             </div>
