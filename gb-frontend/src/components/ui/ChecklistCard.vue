@@ -3,7 +3,7 @@
     import { useDateConverter } from '@/composables/dateConverter';
 
     defineProps({
-        goBags: {
+        gobags: {
             type: Array,
             default: () => []
         }
@@ -25,34 +25,34 @@
 
 <template>
     <article
-        v-for="(goBag, index) in goBags"
+        v-for="(gobag, index) in gobags"
         :key="`pending-checklist-${index}`"
-        @click="modal.onOpen('checklist', goBag)"
+        @click="modal.onOpen('checklist', gobag)"
         class="cursor-pointer rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
         <!-- Header -->
         <header class="flex items-start justify-between gap-3 px-5 py-4 border-b border-stone-200">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="h-11 w-11 shrink-0 rounded-full bg-green-50 border border-green-200 flex items-center justify-center text-xs font-medium text-green-800 tracking-wide">
-                    {{ getInitial(goBag?.user?.name) }}
+                    {{ getInitial(gobag?.user?.name) }}
                 </div>
                 <div class="min-w-0">
                     <p class="truncate text-[15px] font-semibold text-stone-900 tracking-tight" style="font-family: Georgia, serif;">
-                        {{ goBag?.user?.name }}
+                        {{ gobag?.user?.name }}
                     </p>
                     <p class="mt-0.5 text-[10px] font-medium uppercase tracking-widest text-stone-400">
-                        {{ dateConverter(goBag?.created_at) }}
+                        {{ dateConverter(gobag?.created_at) }}
                     </p>
                 </div>
             </div>
 
             <span
                 class="shrink-0 mt-0.5 rounded px-2.5 py-1 text-[9px] font-semibold uppercase tracking-widest border"
-                :class="goBag?.semester?.name === 'First Semester'
+                :class="gobag?.semester?.name === 'First Semester'
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'"
             >
-                {{ goBag?.semester?.name }}
+                {{ gobag?.semester?.name }}
             </span>
         </header>
 
@@ -65,7 +65,7 @@
                     Pending Items
                 </span>
                 <span class="rounded px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100">
-                    {{ goBag?.items?.length ?? 0 }} total
+                    {{ gobag?.items?.length ?? 0 }} total
                 </span>
             </div>
 
@@ -80,7 +80,7 @@
             <!-- Item rows -->
             <div class="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
                 <div
-                    v-for="(item, itemIndex) in goBag?.items"
+                    v-for="(item, itemIndex) in gobag?.items"
                     :key="`pending-item-${index}-${itemIndex}`"
                     class="relative grid grid-cols-[1fr_56px_56px_56px] items-center pl-9 pr-3 py-3 transition-colors hover:bg-stone-50"
                 >

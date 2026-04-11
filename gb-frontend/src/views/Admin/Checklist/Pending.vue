@@ -50,7 +50,7 @@
         />
 
         <div v-else class="grid gap-4 md:grid-cols-3">
-            <ChecklistCard :go-bags="goBags" />
+            <ChecklistCard :gobags="goBags" />
         </div>
     </section>
 </template>
