@@ -131,7 +131,7 @@
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
                 <h1 class="text-2xl font-extrabold text-slate-900">Role Management</h1>
             </header>
-            <Button label="Add Role" icon="pi pi-plus" @click="openCreateDialog" class="!bg-black !text-white p-button-sm"/>
+            <Button label="Add Role" icon="pi pi-plus" @click="openCreateDialog" class="bg-black! text-white! p-button-sm"/>
         </div>
 
         <div class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
