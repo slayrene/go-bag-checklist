@@ -6,6 +6,7 @@ namespace App\Http\Controllers\api\v1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GobagRequest;
+use App\Http\Requests\ValidateChecklistRequest;
 use App\Services\GobagService;
 
 
@@ -28,6 +29,26 @@ class GobagController extends Controller
         ]);
     }
 
+    public function validatedGobags()
+    {
+        $gobags = $this->gobagService->validatedGobags();
+
+        return response()->json([
+            'success' => true,
+            'gobags' => $gobags
+        ]);
+    }
+
+    public function getCount()
+    {
+        $count = $this->gobagService->getCount();
+
+        return response()->json([
+            'success' => true,
+            'count'   => $count
+        ]);
+    }
+
     public function store(GobagRequest $request)
     {
         $this->gobagService->store($request);
@@ -35,6 +56,16 @@ class GobagController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Gobag Successfully Submitted'
+        ]);
+    }
+
+    public function validateGobag($id, ValidateChecklistRequest $request)
+    {
+        $this->gobagService->validateGobag($id, $request);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Gobag Successfully Validated'
         ]);
     }
 
