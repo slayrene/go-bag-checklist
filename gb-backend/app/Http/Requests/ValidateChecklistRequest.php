@@ -25,8 +25,10 @@ class ValidateChecklistRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'is_checked'   => 'required|array',
-            'is_checked.*' => 'required|boolean',
+            'is_checked'        => 'required|array',
+            'is_checked.*'      => 'required|boolean',
+            'div_rep_remarks'   => 'array',
+            'div_rep_remarks.*' => 'string|min:2|max:100',
         ];
     }
 
@@ -38,8 +40,10 @@ class ValidateChecklistRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required' => ':attribute is required.',
+            'min'      => ':attribute must have at least :min character.',
+            'max'      => ':attribute must not exceed :max characters.',
             'array'    => ':attribute must be a valid list.',
+            'required' => ':attribute is required.',
         ];
     }
 
@@ -51,7 +55,8 @@ class ValidateChecklistRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'is_checked' => 'Checked or X marked',
+            'is_checked'      => 'Checked or X marked',
+            'div_rep_remarks' => 'Divison Rep. Remarks',
         ];
     }
 }

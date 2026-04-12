@@ -66,16 +66,8 @@ class GobagImpl implements GobagService
             // UPDATE GOBAG STATUS TO VALIDATED
             $gobag->update(['status' => 'validated']);
 
-            /**
-             * PLUCK OR GET ALL THE ITEMS ID
-             * ITERATES WITH THE IDS AND MAPS EACH ITEM ID AS THE KEY
-             * WITH ITS CORRESPONDING is_checked VALUE FROM THE REQUEST
-             * BASED ON THE SAME INDEX POSITION, THEN CONVERTS TO ARRAY
-             **/
-            $updates = $gobag->items->pluck('id')
-                    ->mapWithKeys(fn($itemId, $index) => [
-                        $itemId => ['is_checked' => $request->is_checked[$index]]
-                    ])->toArray();
+            // mapUpdates() RETURNS A CLEAN ARRAY FOR VALIDATION UPDATES 
+            $updates = $this->mapUpdates($gobag, $request);
             
             // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
             $gobag->items()->syncWithoutDetaching($updates);
@@ -101,6 +93,25 @@ class GobagImpl implements GobagService
         ])->toArray();
 
         return $items;
+    }
+
+    /**
+     * PLUCK OR GET ALL THE ITEMS ID THEN
+     * ITERATES THE IDS AND MAPS EACH ITEM ID AS THE KEY
+     * WITH ITS CORRESPONDING is_checked and div_rep_remarks
+     * VALUE FROM THE REQUEST BASED ON THE SAME INDEX POSITION,
+     * THEN CONVERTS TO ARRAY
+     **/
+    private function mapUpdates($gobag, $request) {
+        $updates = $gobag->items->pluck('id')
+                ->mapWithKeys(fn($itemId, $index) => [
+                    $itemId => [
+                        'is_checked'      => $request->is_checked[$index],
+                        'div_rep_remarks' => $request->div_rep_remarks[$index] ?? null,
+                    ]
+                ])->toArray();
+        
+        return $updates;
     }
 
     // CONVERT GOBAG OBJECT TO DTO

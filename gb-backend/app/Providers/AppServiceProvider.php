@@ -46,5 +46,6 @@ class AppServiceProvider extends ServiceProvider
         
         Model::automaticallyEagerLoadRelationships();
         Model::preventLazyLoading(true);
+        Model::unguard();
     }
 }
