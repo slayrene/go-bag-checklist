@@ -28,10 +28,7 @@ class RoleController extends Controller
 
     // ACCEPT REQUEST TO GET ALL PERMISSIONS
     public function permissions() {
-        $permissions = Permission::query()
-                                ->select(['id', 'name'])
-                                ->orderBy('name')
-                                ->get();
+        $permissions = $this->roleService->permissions();
 
         return response()->json([
             'success' => true,
