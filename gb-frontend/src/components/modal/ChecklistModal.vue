@@ -132,12 +132,12 @@
                         <div class="flex gap-2">
                             <button @click="checkItem(index)" 
                                     :class="item?.is_checked === true ? 'border-green-400': ''"
-                                    class="w-8 h-8 rounded-lg border border-gray-300 cursor-pointer text-sm">
+                                    class="w-8 h-8 rounded-lg border-2 border-gray-300 cursor-pointer text-sm">
                                 ✓
                             </button>
                             <button @click="xItem(index)" 
                                     :class="item?.is_checked === false ? 'border-red-400': ''"
-                                    class="w-8 h-8 rounded-lg border border-gray-300 cursor-pointer text-sm">
+                                    class="w-8 h-8 rounded-lg border-2 border-gray-300 cursor-pointer text-sm">
                                 ✕
                             </button>
                         </div>
