@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\api\v1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +15,43 @@ use Laravel\Socialite\Two\AbstractProvider;
 
 class UserController extends Controller
 {
+    protected final $userService;
+
+    public function __construct(UserService $service)
+    {
+        $this->userService = $service;
+    }
+
+    public function index()
+    {
+        $users = $this->userService->index();
+
+        return response()->json([
+            'success' => true,
+            'users' => $users
+        ]);
+    }
+
+    public function show(string $id)
+    {
+        $user = $this->userService->show($id);
+
+        return response()->json([
+            'success' => true,
+            'user' => $user
+        ]);
+    }
+
+    public function delete(string $id)
+    {
+        $this->userService->delete($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User deleted successfully'
+        ]);
+    }    
+    
     public function redirectToAzure()
     {
         /** @var mixed $azureDriver */
