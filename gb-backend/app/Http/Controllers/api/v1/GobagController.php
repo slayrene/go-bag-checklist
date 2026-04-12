@@ -29,6 +29,16 @@ class GobagController extends Controller
         ]);
     }
 
+    public function validatedGobags()
+    {
+        $gobags = $this->gobagService->validatedGobags();
+
+        return response()->json([
+            'success' => true,
+            'gobags' => $gobags
+        ]);
+    }
+
     public function getCount()
     {
         $count = $this->gobagService->getCount();
@@ -49,9 +59,9 @@ class GobagController extends Controller
         ]);
     }
 
-    public function validateChecklist($id, ValidateChecklistRequest $request)
+    public function validateGobag($id, ValidateChecklistRequest $request)
     {
-        $this->gobagService->validateChecklist($id, $request);
+        $this->gobagService->validateGobag($id, $request);
 
         return response()->json([
             'success' => true,

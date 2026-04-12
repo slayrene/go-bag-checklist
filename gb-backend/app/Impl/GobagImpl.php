@@ -5,6 +5,7 @@ namespace App\Impl;
 use App\DTOs\GobagDTO;
 use App\Models\Gobag;
 use App\Services\GobagService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -14,6 +15,17 @@ class GobagImpl implements GobagService
     public function index()
     {
         return Gobag::where('status', 'submitted')->paginate(10, [
+            'id',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
+    }
+
+    // RETURNS PAGINATED VALIDATED GOBAG
+    public function validatedGobags(): LengthAwarePaginator
+    {
+        return Gobag::where('status', 'validated')->paginate(10, [
             'id',
             'user_id',
             'semester_id',
@@ -56,8 +68,8 @@ class GobagImpl implements GobagService
     {
     }
 
-    // VALIDATE SUBMITTED CHECKLISTS
-    public function validateChecklist(int $id, FormRequest $request):void 
+    // VALIDATE SUBMITTED GOBAG
+    public function validateGobag(int $id, FormRequest $request):void 
     {
         DB::transaction(function() use($id, $request) {
             // FIND GOBAG AND GET ONLY THE ID
