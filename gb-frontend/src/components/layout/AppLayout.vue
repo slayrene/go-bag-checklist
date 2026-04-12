@@ -13,7 +13,7 @@
         <main
             class="transition-[margin,padding] duration-300"
             :class="{
-                'lg:ml-20': sidebar.visible,
+                'lg:ml-80': sidebar.visible,
                 'lg:ml-0': !sidebar.visible,
                 'px-4 pb-6 pt-10 lg:px-6 lg:pb-8': sidebar.visible,
                 'px-4 pb-6 pt-20 lg:px-8 lg:pb-8 lg:pt-16': !sidebar.visible,
