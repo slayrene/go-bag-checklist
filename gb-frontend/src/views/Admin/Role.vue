@@ -61,7 +61,7 @@
 
     const saveRole = async () => {
         if (!form.value.name.trim()) {
-            formError.value = 'Role name is required.';
+            showToast('error', 'Role name is required.');
             return;
         }
 
@@ -76,13 +76,17 @@
         try {
             if (dialogMode.value === 'create') {
                 await api.post('/v1/roles', payload);
+                showToast('success', `Role "${form.value.name}" created successfully.`);
             } else {
                 await api.put(`/v1/roles/${editingRoleId.value}`, payload);
+                showToast('success', `Role "${form.value.name}" updated successfully.`);
             }
             closeDialog();
             await fetchRoles();
         } catch (error) {
             formError.value = error.response?.data?.message || 'Failed to save role.';
+            showToast('error', formError.value);
+
         } finally {
             isSubmitting.value = false;
         }
