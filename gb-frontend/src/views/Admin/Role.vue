@@ -1,16 +1,22 @@
 <script setup>
     import api from '@/axios/api';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, computed } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import Button from 'primevue/button';
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
     import Tag from 'primevue/tag';
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    const confirmationDialog = ref(null);
 
     import { useRolesPermission } from '@/composables/rolespermission';
     const { roles, permissions, loading, fetchRoles, fetchPermissions } = useRolesPermission();
 
+    import { useShowToast } from '@/composables/toast';
+    const showToast = useShowToast();
+
+    const currentRoleToDelete = ref(null);
     const isSubmitting = ref(false);
     const formError = ref('');
     const isDialogVisible = ref(false);
@@ -82,12 +88,26 @@
         }
     };
 
-    const deleteRole = async (role) => {
+    const deleteRole = (role) => {
+        currentRoleToDelete.value = role;
+        confirmationDialog.value.showConfirm(`Are you sure you want to delete the role "${role.name}"?`);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!currentRoleToDelete.value) {
+            showToast('error', 'No role selected for deletion.');
+            return false; 
+        }
+        
         try {
-            await api.delete(`/v1/roles/${role.id}`);
+            await api.delete(`/v1/roles/${currentRoleToDelete.value.id}`);
             await fetchRoles();
+            showToast('success', `Role "${currentRoleToDelete.value.name}" deleted successfully.`);
         } catch (error) {
             console.error('Error deleting role:', error);
+            showToast('error', error.response?.data?.message || 'Failed to delete role.');
+        } finally {
+            currentRoleToDelete.value = null;
         }
     };
 
@@ -96,8 +116,8 @@
         await fetchPermissions();
     });
 
-    const tableHeaderClass = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
-    const tableBodyClass = 'px-3 py-3 align-middle text-slate-800 md:px-4';
+    const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
 </script>
 
 <template> 
@@ -107,7 +127,7 @@
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
                 <h1 class="text-2xl font-extrabold text-slate-900">Role Management</h1>
             </header>
-            <Button label="Add Role" icon="pi pi-plus" @click="openCreateDialog" raised/>
+            <Button label="Add Role" icon="pi pi-plus" @click="openCreateDialog" class="!bg-black !text-white p-button-sm"/>
         </div>
 
         <div class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
@@ -150,13 +170,14 @@
 
         <Dialog v-model:visible="isDialogVisible" modal
                 :style="{ width: '32rem' }"
+                contentClass="bg-white rounded-2xl"
                 @hide="closeDialog">
             <template #header>
-                <div class="px-4 pt-4 font-bold text-lg">
+                <div class="text-lg font-bold text-slate-900">
                     {{ dialogMode === 'create' ? 'Create New Role' : 'Edit Role' }}
                 </div>
             </template>
-            <div class="flex flex-col gap-6 p-4">
+            <div class="flex flex-col gap-6 pt-2">
                 <div class="flex flex-col gap-2">
                     <label for="role_name" class="text-sm font-bold text-slate-700">Role Name</label>
                     <InputText id="role_name" type="text"
@@ -200,15 +221,23 @@
             </div>
 
             <template #footer>
-                <div class="flex justify-end gap-3 py-4 border-t border-slate-100">
-                    <Button label="Cancel" text severity="secondary" @click="closeDialog"
-                        class="p-button-sm px-4"/>
+                <div class="flex justify-end gap-3">
+                    <Button label="Cancel" severity="secondary" outlined @click="closeDialog"
+                        class="p-button-sm px-6 py-2"/>
                     <Button :label="dialogMode === 'create' ? 'Create Role' : 'Update Role'"
                         :loading="isSubmitting"
                         @click="saveRole"
-                        class="p-button-sm px-6"/>
+                        severity="primary"
+                        class="p-button-sm px-6 py-2"/>
                 </div>
             </template>
         </Dialog>
+
+        <ConfirmationDialog 
+            ref="confirmationDialog"
+            message="Are you sure you want to delete this role?"
+            header="Confirm Delete"
+            @accept="handleDeleteConfirm"
+        />
     </section>
 </template>
