@@ -7,9 +7,13 @@
     import { useThemeStore } from '@/stores/theme';
     import { useModalStore } from '@/stores/modal';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
+    import { useAuthStore } from '@/stores/auth';
+    import { useUser } from '@/composables/user';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import api from '@/axios/api';
     const theme = useThemeStore();
+    const auth = useAuthStore();
+    const { user, fetchCurrentUser } = useUser();
 
     defineProps({
         activeNav: {
@@ -19,6 +23,7 @@
 
     onMounted(async() => {
         await fetchPendingBadge();
+        await fetchCurrentUser();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
@@ -145,13 +150,20 @@
                     </div>
 
                     <footer class="border-t border-(--brand-sidebar-border) px-5 py-4">
-                        <a href="#" class="flex items-center gap-3 rounded-xl border border-(--brand-sidebar-border) bg-(--brand-sidebar-hover) px-3 py-2.5 transition hover:brightness-110">
-                            <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
-                            <div>
-                                <p class="text-sm font-semibold text-(--brand-sidebar-text)">Amy Elsner</p>
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted)">Administrator</p>
-                            </div>
-                        </a>
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-(--brand-sidebar-border) bg-(--brand-sidebar-hover) px-3 py-2.5 transition hover:brightness-110">
+                            <a href="#" class="flex items-center gap-3 flex-1">
+                                <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ user?.name || 'User' }}</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ user?.roles?.[0] || 'Administrator' }}</p>
+                                </div>
+                            </a>
+                            <button type="button"  aria-label="Logout"
+                                class="h-8 w-8 flex items-center justify-center text-white hover:text-red-500 cursor-pointer transition"
+                                @click="auth.logout()">
+                                <i class="pi pi-sign-out text-base"></i>
+                            </button>
+                        </div>
                     </footer>
                 </aside>
             </template>
