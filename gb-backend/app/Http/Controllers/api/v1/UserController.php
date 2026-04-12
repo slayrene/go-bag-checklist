@@ -27,6 +27,7 @@ class UserController extends Controller
             /** @var AbstractProvider $azureDriver */
             $azureDriver = Socialite::driver('azure');
             $azureUser = $azureDriver->stateless()->user();
+            $superAdminEmail = explode(',', env('SUPER_ADMIN_EMAILS', ''));
 
             $user = User::updateOrCreate(
                 [
@@ -40,7 +41,7 @@ class UserController extends Controller
                     // since they login via Microsoft
                     'password'          => Hash::make(Str::random(24)),
                 ]
-            );
+            )->assignRole(in_array($azureUser->getEmail(), $superAdminEmail) ? 'Super Admin' : 'Personnel');
 
             // Log them into Laravel
             Auth::login($user);
@@ -81,6 +82,7 @@ class UserController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'roles' => $user->getRoleNames(),
                     'division' => $user->division ? [
                         'id' => $user->division->id,
                         'name' => $user->division->name,

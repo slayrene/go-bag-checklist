@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoleRequest;
 use App\Services\RoleService;
+use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
