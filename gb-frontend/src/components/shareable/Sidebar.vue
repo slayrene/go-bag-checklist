@@ -3,8 +3,9 @@
     import Button from 'primevue/button';
     import Drawer from 'primevue/drawer';
     import NavItem from './NavItem.vue';
+    import { useModalStore } from '@/stores/modal';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
-    import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import api from '@/axios/api';
 
     defineProps({
@@ -13,18 +14,23 @@
         }
     })
 
-    const isMobile = ref(false);
-    const pendingBadge = ref(0);
-
-    const updateViewport = () => {
-        isMobile.value = window.innerWidth < 1024;
-    };
-
     onMounted(async() => {
         await fetchPendingBadge();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
+
+    const modal = useModalStore();
+    const isMobile = ref(false);
+    const pendingBadge = ref(0);
+
+    watch(() => modal.refetch, () => {
+        fetchPendingBadge();
+    });
+
+    const updateViewport = () => {
+        isMobile.value = window.innerWidth < 1024;
+    };
 
     onBeforeUnmount(() => {
         window.removeEventListener('resize', updateViewport);
