@@ -5,6 +5,7 @@ namespace App\Impl;
 use App\DTOs\GobagDTO;
 use App\Models\Gobag;
 use App\Services\GobagService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,18 @@ class GobagImpl implements GobagService
     // RETURNS PAGINATED GOBAG
     public function index()
     {
-        return Gobag::paginate(10, [
+        return Gobag::where('status', 'submitted')->paginate(10, [
+            'id',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
+    }
+
+    // RETURNS PAGINATED VALIDATED GOBAG
+    public function validatedGobags(): LengthAwarePaginator
+    {
+        return Gobag::where('status', 'validated')->paginate(10, [
             'id',
             'user_id',
             'semester_id',
@@ -26,6 +38,11 @@ class GobagImpl implements GobagService
         $gobag = Gobag::with(['user', 'semester', 'items'])->findOrFail($id);
 
         return $gobag->toArray();
+    }
+
+    public function getCount(): int
+    {   
+        return Gobag::whereNot('status', 'validated')->count();
     }
 
     // STORE GOBAG TO DATABASE
@@ -51,6 +68,24 @@ class GobagImpl implements GobagService
     {
     }
 
+    // VALIDATE SUBMITTED GOBAG
+    public function validateGobag(int $id, FormRequest $request):void 
+    {
+        DB::transaction(function() use($id, $request) {
+            // FIND GOBAG AND GET ONLY THE ID
+            $gobag = Gobag::where('id', $id)->first(['id']);
+
+            // UPDATE GOBAG STATUS TO VALIDATED
+            $gobag->update(['status' => 'validated']);
+
+            // mapUpdates() RETURNS A CLEAN ARRAY FOR VALIDATION UPDATES 
+            $updates = $this->mapUpdates($gobag, $request);
+            
+            // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
+            $gobag->items()->syncWithoutDetaching($updates);
+        });
+    }
+
     public function delete($id): void
     {
         DB::transaction(function () use ($id) {
@@ -72,18 +107,39 @@ class GobagImpl implements GobagService
         return $items;
     }
 
+    /**
+     * PLUCK OR GET ALL THE ITEMS ID THEN
+     * ITERATES THE IDS AND MAPS EACH ITEM ID AS THE KEY
+     * WITH ITS CORRESPONDING is_checked and div_rep_remarks
+     * VALUE FROM THE REQUEST BASED ON THE SAME INDEX POSITION,
+     * THEN CONVERTS TO ARRAY
+     **/
+    private function mapUpdates($gobag, $request) {
+        $updates = $gobag->items->pluck('id')
+                ->mapWithKeys(fn($itemId, $index) => [
+                    $itemId => [
+                        'is_checked'      => $request->is_checked[$index],
+                        'div_rep_remarks' => $request->div_rep_remarks[$index] ?? null,
+                    ]
+                ])->toArray();
+        
+        return $updates;
+    }
+
     // CONVERT GOBAG OBJECT TO DTO
     private function convertToDTO(Gobag $gobag) {
         return [
-            'user'         => $gobag->user->only('name'),
-            'items'        => $gobag->items->map(fn($item) => [
-                'name'     => $item->name,
-                'initial'  => $item->pivot->initial,
-                'current'  => $item->pivot->current,
-                'quantity' => $item->pivot->quantity
+            'id'    => $gobag->id,
+            'user'  => $gobag->user->only('name'),
+            'items' => $gobag->items->map(fn($item) => [
+                'name'       => $item->name,
+                'initial'    => $item->pivot->initial,
+                'current'    => $item->pivot->current,
+                'is_checked' => $item->pivot->is_checked,
+                'remarks'    => $item->pivot->remarks,
             ]),
-            'semester'     => $gobag->semester->only('name'),
-            'created_at'   => $gobag->created_at,
+            'semester'   => $gobag->semester->only('name'),
+            'created_at' => $gobag->created_at,
         ];
     }
 }

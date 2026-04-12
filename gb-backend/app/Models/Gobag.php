@@ -51,7 +51,7 @@ class Gobag extends Model
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class)
-                    ->withPivot(['initial', 'current', 'quantity'])
+                    ->withPivot(['initial', 'current', 'is_checked', 'remarks', 'div_rep_remarks'])
                     ->using(GobagItem::class);
     }
 }

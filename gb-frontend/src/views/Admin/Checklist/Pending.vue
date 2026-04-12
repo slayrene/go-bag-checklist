@@ -2,16 +2,33 @@
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, watch } from 'vue';
 
-    const goBags = ref([]);
-    const isLoading = ref(true);
+    onMounted(async () => {
+        await fetchGobag();
+    });
+
+    // MODAL STORE
+    const modal = useModalStore();
     
-    onMounted(() => {
+    // GOBAG LIST
+    const goBags = ref([]);
+
+    // LOADING STATE
+    const isLoading = ref(true);
+
+    /**
+     * THIS LISTENS TO EVERY CHANGES 
+     * OF MODAL STATE/PROPERTY "refetch"
+     * IF IT CHANGED, THEN CALL fetchGobag()
+     * TO REFETCH THE DATA (REFRESH THE PAGE)
+     **/ 
+    watch(() => modal.refetch, () => {
         fetchGobag();
     });
-    
+
     const fetchGobag = async () => {
         try {
             const response = await api.get('/v1/gobags');
@@ -23,7 +40,7 @@
         finally {
             isLoading.value = false;
         }
-    }
+    };
 
     const processResponse = (response) => {
         if (response.data?.success) {
@@ -31,7 +48,7 @@
                 ? response.data.gobags.data
                 : [];
         }
-    }
+    };
 </script>
 
 <template>
@@ -50,7 +67,7 @@
         />
 
         <div v-else class="grid gap-4 md:grid-cols-3">
-            <ChecklistCard :goBags="goBags"/>
+            <ChecklistCard :gobags="goBags" />
         </div>
     </section>
 </template>

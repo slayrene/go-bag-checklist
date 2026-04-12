@@ -63,6 +63,7 @@ All endpoints are prefixed with `/api/v1`.
 |--------|----------|-------------|
 | GET | `/auth/azure/redirect` | Returns Azure sign-in redirect response |
 | GET | `/auth/azure/callback` | Handles Azure callback, creates/updates user, issues Sanctum token, then redirects to frontend URL with token query params |
+| GET | `/auth/me` | Returns authenticated user profile (requires `auth:sanctum`) |
 | POST | `/auth/logout` | Revokes current token (requires `auth:sanctum`) |
 
 ### Categories
@@ -114,7 +115,10 @@ All endpoints are prefixed with `/api/v1`.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/gobags` | List gobag records |
-| POST | `/gobags` | Submit gobag checklist |
+| GET | `/gobags/validated` | List validated gobag records (requires `auth:sanctum`) |
+| GET | `/gobags/pending-count` | Get total pending gobag count |
+| POST | `/gobags` | Submit gobag checklist (requires `auth:sanctum`) |
+| PUT | `/gobags/validate/{id}` | Validate a gobag checklist record (requires `auth:sanctum`) |
 
 ---
 

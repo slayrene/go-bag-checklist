@@ -3,8 +3,10 @@
     import Button from 'primevue/button';
     import Drawer from 'primevue/drawer';
     import NavItem from './NavItem.vue';
+    import { useModalStore } from '@/stores/modal';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
-    import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+    import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import api from '@/axios/api';
 
     defineProps({
         activeNav: {
@@ -12,16 +14,23 @@
         }
     })
 
+    onMounted(async() => {
+        await fetchPendingBadge();
+        updateViewport();
+        window.addEventListener('resize', updateViewport);
+    });
+
+    const modal = useModalStore();
     const isMobile = ref(false);
+    const pendingBadge = ref(0);
+
+    watch(() => modal.refetch, () => {
+        fetchPendingBadge();
+    });
 
     const updateViewport = () => {
         isMobile.value = window.innerWidth < 1024;
     };
-
-    onMounted(() => {
-        updateViewport();
-        window.addEventListener('resize', updateViewport);
-    });
 
     onBeforeUnmount(() => {
         window.removeEventListener('resize', updateViewport);
@@ -31,6 +40,19 @@
 
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
+
+    const fetchPendingBadge = async () => {
+        try {
+            const response = await api.get('/v1/gobags/pending-count');
+
+            if (response.data?.success) {
+                pendingBadge.value = response.data?.count;
+            }
+        }
+        catch (error) {
+            console.log(error);
+        }
+    }
 
 </script>
 
@@ -72,7 +94,7 @@
                     <div class="flex-1 overflow-y-auto px-4 py-4">
                         <section class="mb-7 space-y-1">
                             <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard', to: 'dashboard'}"/>
-                            <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist', badge: 3, to: 'pending-checklist'}"/>
+                            <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist', badge: pendingBadge, to: 'pending-checklist'}"/>
                             <NavItem :is-active="activeNav === 'validated Ccecklist'"   :item="{label: 'Validated Checklist'}"/>
                             <NavItem :is-active="activeNav === 'reports'"               :item="{label: 'Reports'}"/>
                         </section>

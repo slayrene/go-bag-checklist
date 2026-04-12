@@ -2,8 +2,15 @@
 
 namespace App\Services;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Foundation\Http\FormRequest;
+
 interface GobagService extends ModelService
-{ }
+{ 
+    public function validatedGobags(): LengthAwarePaginator;
+    public function getCount(): int;
+    public function validateGobag(int $id, FormRequest $request): void;
+}
 
 
 
