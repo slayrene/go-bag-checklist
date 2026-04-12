@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUser } from '@/composables/user'
 
 import LandingPage from '@/views/LandingPage.vue'
 import URLNotFound from '@/views/errors/URLNotFound.vue'
@@ -23,6 +24,9 @@ const router = createRouter({
         {
             path: '/admin',
             component: AppLayout,
+            meta: { 
+                requiresRole: 'Super Admin' 
+            },
             children: [
                 { 
                     path: 'dashboard', 
@@ -72,6 +76,24 @@ const router = createRouter({
             component: URLNotFound
         }
     ],
+})
+
+router.beforeEach(async (to, from) => {
+    const requiredRole = to.meta?.requiresRole
+    
+    if (requiredRole) {
+        const { user, fetchCurrentUser } = useUser()
+        
+        // Fetch user if not already loaded
+        if (!user.value) {
+            await fetchCurrentUser()
+        }
+        
+        // Check if user has the required role
+        if (!user.value || !user.value.roles?.includes(requiredRole)) {
+            return { name: 'home' }
+        }
+    }
 })
 
 export default router
