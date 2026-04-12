@@ -70,11 +70,13 @@
      **/ 
     const processPayload = () => {
         const payload = {
-            is_checked: []
+            is_checked: [],
+            div_rep_remarks: []
         };
         
         props.gobag.items.forEach((item, index) => {
             payload.is_checked[index] = item.is_checked;
+            payload.div_rep_remarks[index] = item.div_rep_remarks;
         });
 
         return payload;
@@ -122,6 +124,7 @@
                     </div>
                     <div class="flex gap-4">
                         <input
+                            v-model="item.div_rep_remarks"
                             type="text"
                             placeholder="Remarks..."
                             class="w-full text-xs border border-stone-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-stone-300"
