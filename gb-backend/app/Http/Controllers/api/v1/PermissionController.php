@@ -12,7 +12,7 @@ class PermissionController extends Controller
      */
     public function index()
     {
-        $permissions = Permission::all();
+        $permissions = Permission::select('id', 'name')->orderBy('name')->get();
 
         return response()->json([
             'success' => true,
