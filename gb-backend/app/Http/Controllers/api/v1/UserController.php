@@ -40,7 +40,7 @@ class UserController extends Controller
                     // since they login via Microsoft
                     'password'          => Hash::make(Str::random(24)),
                 ]
-            );
+            )->assignRole('personnel'); 
 
             // Log them into Laravel
             Auth::login($user);
@@ -81,6 +81,7 @@ class UserController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'roles' => $user->getRoleNames(),
                     'division' => $user->division ? [
                         'id' => $user->division->id,
                         'name' => $user->division->name,
