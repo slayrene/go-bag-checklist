@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoleRequest;
 use App\Services\RoleService;
+use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
@@ -22,6 +23,19 @@ class RoleController extends Controller
         return response()->json([
             'success' => true,
             'roles'   => $roles
+        ]);
+    }
+
+    // ACCEPT REQUEST TO GET ALL PERMISSIONS
+    public function permissions() {
+        $permissions = Permission::query()
+                                ->select(['id', 'name'])
+                                ->orderBy('name')
+                                ->get();
+
+        return response()->json([
+            'success' => true,
+            'permissions' => $permissions,
         ]);
     }
 

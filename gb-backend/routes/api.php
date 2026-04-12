@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
 
     Route::controller(RoleController::class)->group(function () {
         Route::get('/roles', 'index');
+        Route::get('/permissions', 'permissions');
         Route::post('/roles', 'store');
         Route::get('/roles/{id}', 'show');
         Route::put('/roles/{id}', 'update');
