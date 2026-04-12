@@ -2,16 +2,33 @@
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, watch } from 'vue';
 
     onMounted(async () => {
         await fetchGobag();
     });
 
-    const goBags = ref([]);
-    const isLoading = ref(true);
+    // MODAL STORE
+    const modal = useModalStore();
     
+    // GOBAG LIST
+    const goBags = ref([]);
+
+    // LOADING STATE
+    const isLoading = ref(true);
+
+    /**
+     * THIS LISTENS TO EVERY CHANGES 
+     * OF MODAL STATE/PROPERTY "refetch"
+     * IF IT CHANGED, THEN CALL fetchGobag()
+     * TO REFETCH THE DATA (REFRESH THE PAGE)
+     **/ 
+    watch(() => modal.refetch, () => {
+        fetchGobag();
+    });
+
     const fetchGobag = async () => {
         try {
             const response = await api.get('/v1/gobags');

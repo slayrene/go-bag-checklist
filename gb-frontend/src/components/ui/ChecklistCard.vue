@@ -91,7 +91,7 @@
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.initial ?? '—' }}</span>
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.current ?? '—' }}</span>
                     <div class="flex justify-center">
-                        <span class="inline-flex items-center px-6 py-4 justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
+                        <span :class="!item?.remarks ? 'italic': ''" class="inline-flex items-center px-6 py-4 justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
                             {{ item?.remarks ?? 'None' }}
                         </span>
                     </div>

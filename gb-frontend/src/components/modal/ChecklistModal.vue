@@ -1,6 +1,7 @@
 <script setup>
     import { useModalStore } from '@/stores/modal';
     import { useDateConverter } from '@/composables/dateConverter';
+    import { useShowToast } from '@/composables/toast'
     import api from '@/axios/api';
     import { computed } from 'vue';
 
@@ -11,15 +12,16 @@
         }
     });
 
-    // CHECKS IF ALL ITEMS HAVE BEEN CHECKED OR X'D
+    // CHECKS IF ALL ITEMS HAVE BEEN CHECKED OR X
     const isAllValidated = computed(() => {
         return props.gobag?.items.every(item => item?.is_checked === true || item?.is_checked === false);
     });
 
     // COMPOSABLE
     const dateConverter = useDateConverter();
+    const showToast = useShowToast();
 
-    // STATE MANAGEMENT FOR MODAL
+    // MODAL STORE
     const modal = useModalStore();
 
     // CHECKS ALL THE ITEM
@@ -57,10 +59,14 @@
     const handleValidation = async() => {
         try {
             const payload = processPayload();
-            await api.put(`/v1/gobags/validate/${props.gobag?.id}`, payload);
+            const response = await api.put(`/v1/gobags/validate/${props.gobag?.id}`, payload);
+
+            validateResponse(response);
         }
         catch (error) {
-            console.log(error.response);
+            const err = error.response?.data;
+
+            showToast('error', err?.message || error.message || 'Request failed.');
         }
     }
 
@@ -76,10 +82,18 @@
         
         props.gobag.items.forEach((item, index) => {
             payload.is_checked[index] = item.is_checked;
-            payload.div_rep_remarks[index] = item.div_rep_remarks;
+            payload.div_rep_remarks[index] = item.div_rep_remarks ?? null;
         });
 
         return payload;
+    }
+
+    const validateResponse = (response) => {
+        if (response.data?.success) {
+            showToast('success', response.data?.message);
+            modal.refetch++;
+            modal.onClose();
+        }
     }
 </script>
 
@@ -158,7 +172,7 @@
                     :disabled="!isAllValidated"
                     :class="!isAllValidated ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
                     class="px-4 py-2 text-sm rounded-lg bg-stone-900 text-white">
-                    Submit validation
+                    Submit
                 </button>
             </div>
         </div>
