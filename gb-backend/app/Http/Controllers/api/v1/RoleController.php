@@ -26,16 +26,6 @@ class RoleController extends Controller
         ]);
     }
 
-    // ACCEPT REQUEST TO GET ALL PERMISSIONS
-    public function permissions() {
-        $permissions = $this->roleService->permissions();
-
-        return response()->json([
-            'success' => true,
-            'permissions' => $permissions,
-        ]);
-    }
-
     // ACCEPT REQUEST TO GET SINGLE ROLE
     public function show($id) {
         $role = $this->roleService->show($id);

@@ -27,15 +27,6 @@ class RoleImpl implements RoleService
         ])->through(fn($role) => $this->convertToDTO($role));
     }
 
-    // FETCH PERMISSIONS
-    public function permissions(): array 
-    {
-        /**
-         * GET ALL PERMISSIONS AND RETURN AS ARRAY
-         */
-        return Permission::select('id', 'name')->orderBy('name')->get()->toArray();
-    }
-
     // FETCH SINGLE ROLE
     public function show($id): array 
     {
