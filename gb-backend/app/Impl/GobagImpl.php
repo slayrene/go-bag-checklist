@@ -13,7 +13,7 @@ class GobagImpl implements GobagService
     // RETURNS PAGINATED GOBAG
     public function index()
     {
-        return Gobag::paginate(10, [
+        return Gobag::where('status', 'submitted')->paginate(10, [
             'id',
             'user_id',
             'semester_id',
@@ -30,7 +30,7 @@ class GobagImpl implements GobagService
 
     public function getCount(): int
     {   
-        return Gobag::count();
+        return Gobag::whereNot('status', 'validated')->count();
     }
 
     // STORE GOBAG TO DATABASE

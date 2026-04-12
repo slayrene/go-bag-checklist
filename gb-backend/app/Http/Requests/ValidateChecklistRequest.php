@@ -28,7 +28,7 @@ class ValidateChecklistRequest extends FormRequest
             'is_checked'        => 'required|array',
             'is_checked.*'      => 'required|boolean',
             'div_rep_remarks'   => 'array',
-            'div_rep_remarks.*' => 'string|min:2|max:100',
+            'div_rep_remarks.*' => 'nullable|string|min:2|max:100',
         ];
     }
 

@@ -53,10 +53,10 @@ class GobagController extends Controller
     {
         $this->gobagService->validateChecklist($id, $request);
 
-        // return response()->json([
-        //     'success' => true,
-        //     'message' => 'Gobag Successfully Submitted'
-        // ]);
+        return response()->json([
+            'success' => true,
+            'message' => 'Gobag Successfully Validated'
+        ]);
     }
 
     public function show(string $id)
