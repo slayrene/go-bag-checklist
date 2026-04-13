@@ -3,11 +3,11 @@
     import Button from 'primevue/button';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import Skeleton from 'primevue/skeleton';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import { useShowToast } from '@/composables/toast';
     import { useCategories } from '@/composables/categories';
-    const { categories, fetchCategories } = useCategories();
+    const { categories, fetchCategories, loading} = useCategories();
     const showToast = useShowToast();
 
     onMounted(async () => {
@@ -25,18 +25,13 @@
                     {{ categories.length }} categories
                 </p>
             </header>
-            <Button label="Add Category" icon="pi pi-plus" class="bg-black! text-white! p-button-sm" />
+            <Button v-if="!loading" label="Add Category" icon="pi pi-plus" class="bg-black! text-white! p-button-sm" />
         </div>
 
-        <div v-if="loading" class="space-y-4">
-            <Skeleton height="4rem" />
-            <Skeleton height="4rem" count="4" />
-        </div>
-
-        <EmptyState 
-            v-else-if="categories.length === 0"
-            title="No categories yet."
-            description="Create categories to organize items."
+        <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
+        <EmptyState v-else-if="categories.length === 0"
+                    title="No categories yet."
+                    description="Create categories to organize items."
         />
 
         <div v-else class="surface-card rounded-lg border border-slate-200">

@@ -6,8 +6,8 @@
     import Tab from 'primevue/tab';
     import TabPanels from 'primevue/tabpanels';
     import TabPanel from 'primevue/tabpanel';
-    import Skeleton from 'primevue/skeleton';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import { useShowToast } from '@/composables/toast';
     import { useCategories } from '@/composables/categories';
 
@@ -36,20 +36,15 @@
                     {{ categories.length }} categories • {{ totalItems }} total items
                 </p>
             </header>
-            <Button label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  />
+            <Button v-if="!loading" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  />
         </div>
-
-        <div v-if="loading" class="space-y-4">
-            <Skeleton height="2rem" class="mb-4" />
-            <Skeleton height="14rem" count="3" />
-        </div>
-
-        <EmptyState v-else-if="categories.length === 0"
+        <LoadingSkeleton :loading="loading" />
+        <EmptyState v-if="!loading && categories.length === 0"
                     title="No items yet."
                     description="Add items to get started."
         />
 
-        <Tabs v-else value="0" scrollable>
+        <Tabs v-if="!loading && categories.length > 0" value="0" scrollable>
             <TabList>
                 <Tab v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
                     {{ category.name }} ({{ category.items?.length || 0 }})

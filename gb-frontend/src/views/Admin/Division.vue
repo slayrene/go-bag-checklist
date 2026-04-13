@@ -3,12 +3,14 @@
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import Button from 'primevue/button';
-    import Tag from 'primevue/tag';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import EmptyState from '@/components/shareable/EmptyState.vue';
 
     import { useDivisions } from '@/composables/division';
     const { divisions, loading, fetchDivisions } = useDivisions();
 
     import { useShowToast } from '@/composables/toast';
+
     const showToast = useShowToast();
 
     onMounted(async () => {
@@ -26,11 +28,17 @@
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
                 <h1 class="text-2xl font-extrabold text-slate-900">Division Management</h1>
             </header>
-            <Button label="Add Divisions" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+            <Button v-if="!loading" label="Add Divisions" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
         </div>
 
-        <div class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
-            <DataTable :value="divisions" :loading="loading" stripedRows tableStyle="min-width: 50rem">
+        <LoadingSkeleton v-if="loading" :loading="loading" :rows="10" />
+        <EmptyState v-else-if="divisions.length === 0"
+                    title="No divisions yet."
+                    description="Create your first division to organize your data."
+        />
+        
+        <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
+            <DataTable :value="divisions" stripedRows tableStyle="min-width: 50rem">
                 <Column field="id"      header="ID"         :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 5rem"/>
                 <Column field="name"    header="Name"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                     <template #body="slotProps">

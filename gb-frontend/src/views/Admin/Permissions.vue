@@ -3,6 +3,10 @@
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { useRolesPermission } from '@/composables/rolespermission';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import EmptyState from '@/components/shareable/EmptyState.vue';
+import ContentHeader from '@/components/shareable/ContentHeader.vue';
+    
     const { permissions, loading, fetchPermissions } = useRolesPermission();
 
     onMounted(async () => {
@@ -15,15 +19,15 @@
 
 <template>
     <section class="app-page mx-auto w-full max-w-7xl px-8 py-8">
-        <div class="mb-6">
-            <header class="space-y-1">
-                <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
-                <h1 class="text-2xl font-extrabold text-slate-900">Permissions</h1>
-            </header>
-        </div>
+        <ContentHeader title="Admin" description="Permissions" />
+        <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
+        <EmptyState v-else-if="permissions.length === 0"
+                    title="No permissions yet."
+                    description="Create your first permission to manage access."
+        />
 
-        <div class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
-            <DataTable :value="permissions" :loading="loading" stripedRows tableStyle="min-width: 50rem">
+        <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
+            <DataTable :value="permissions" stripedRows tableStyle="min-width: 50rem">
                 <Column field="id" header="ID" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" :style="{ width: '5rem' }"/>
                 <Column field="name" header="Permission Name" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                     <template #body="slotProps">

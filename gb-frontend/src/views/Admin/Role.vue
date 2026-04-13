@@ -8,6 +8,8 @@
     import InputText from 'primevue/inputtext';
     import Tag from 'primevue/tag';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import EmptyState from '@/components/shareable/EmptyState.vue';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     const confirmationDialog = ref(null);
 
     import { useRolesPermission } from '@/composables/rolespermission';
@@ -126,23 +128,31 @@
 
 <template> 
     <section class="app-page mx-auto w-full max-w-7xl px-8 py-8">
-        <div class="mb-6 flex items-center justify-between">
-            <header class="space-y-1">
+        <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <header class="space-y-2">
                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
                 <h1 class="text-2xl font-extrabold text-slate-900">Role Management</h1>
+                <p v-if="!loading" class="text-sm text-slate-600">
+                    {{ roles.length }} role<span v-if="roles.length !== 1">s</span>
+                </p>
             </header>
-            <Button label="Add Role" icon="pi pi-plus" @click="openCreateDialog" class="bg-black! text-white! p-button-sm"/>
+            <Button v-if="!loading" label="Add Role" icon="pi pi-plus" @click="openCreateDialog" class="bg-black! text-white! p-button-sm"/>
         </div>
 
-        <div class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
-            <DataTable :value="roles" :loading="loading" stripedRows tableStyle="min-width: 50rem">
+        <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
+        <EmptyState v-else-if="roles.length === 0"
+                    title="No roles yet."
+                    description="Create your first role to manage permissions."
+        />
+
+        <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
+            <DataTable :value="roles"   stripedRows tableStyle="min-width: 50rem">
                 <Column field="id"      header="ID"         :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 5rem"/>
                 <Column field="name"    header="Role Name"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
                     <template #body="slotProps">
                         <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
                     </template>
                 </Column>
-
                 <Column header="Permissions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                     <template #body="slotProps">
                         <div class="flex flex-wrap gap-1.5">
