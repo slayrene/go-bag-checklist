@@ -5,6 +5,7 @@ use App\Http\Controllers\api\v1\DivisionController;
 use App\Http\Controllers\api\v1\GobagController;
 use App\Http\Controllers\api\v1\ItemController;
 use App\Http\Controllers\api\v1\PermissionController;
+use App\Http\Controllers\api\v1\PositionController;
 use App\Http\Controllers\api\v1\RoleController;
 use App\Http\Controllers\api\v1\SemesterController;
 use App\Http\Controllers\api\v1\UserController;
@@ -80,6 +81,14 @@ Route::prefix('v1')->group(function () {
 
         Route::controller(PermissionController::class)->group(function () {
             Route::get('/permissions', 'index');
+        });
+
+        Route::controller(PositionController::class)->group(function () {
+            Route::get('/positions', 'index');
+            Route::post('/positions', 'store');
+            Route::get('/positions/{id}', 'show');
+            Route::put('/positions/{id}', 'update');
+            Route::delete('/positions/{id}', 'delete');
         });
     });
 });

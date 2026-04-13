@@ -6,6 +6,7 @@ use App\Impl\CategoryImpl;
 use App\Impl\DivisionImpl;
 use App\Impl\GobagImpl;
 use App\Impl\ItemImpl;
+use App\Impl\PositionImpl;
 use App\Impl\RoleImpl;
 use App\Impl\SemesterImpl;
 use App\Impl\UserImpl;
@@ -13,6 +14,7 @@ use App\Services\CategoryService;
 use App\Services\DivisionService;
 use App\Services\GobagService;
 use App\Services\ItemService;
+use App\Services\PositionService;
 use App\Services\RoleService;
 use App\Services\SemesterService;
 use App\Services\UserService;
@@ -36,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(GobagService::class, GobagImpl::class);
         $this->app->bind(RoleService::class, RoleImpl::class);
         $this->app->bind(UserService::class, UserImpl::class);
+        $this->app->bind(PositionService::class, PositionImpl::class);
     }
 
     /**
