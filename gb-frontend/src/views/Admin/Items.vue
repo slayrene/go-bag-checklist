@@ -8,11 +8,10 @@
     import TabPanel from 'primevue/tabpanel';
     import Skeleton from 'primevue/skeleton';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import api from '@/axios/api';
     import { useShowToast } from '@/composables/toast';
     import { useCategories } from '@/composables/categories';
 
-    const { categories, fetchCategories } = useCategories();
+    const { categories, fetchCategories, loading } = useCategories();
     const showToast = useShowToast();
 
     // Computed total items count
