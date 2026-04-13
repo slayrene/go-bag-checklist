@@ -68,6 +68,11 @@ const router = createRouter({
                     name: 'pendingChecklist', 
                     component: () => import('@/views/Admin/Checklist/Pending.vue') 
                 },
+                { 
+                    path: 'validated-checklist', 
+                    name: 'validatedChecklist', 
+                    component: () => import('@/views/Admin/Checklist/Validated.vue') 
+                },
             ]
         },
         {
