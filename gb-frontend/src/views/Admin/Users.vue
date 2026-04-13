@@ -13,6 +13,7 @@
 
     onMounted(async () => {
         await fetchUsers();
+        console.log(users.value)
     });
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -34,7 +35,10 @@
                 <Column field="id"      header="ID"         :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 5rem"/>
                 <Column field="name"    header="Name"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
                     <template #body="slotProps">
-                        <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
+                        <div>
+                            <span class="font-semibold text-slate-700 block">{{ slotProps.data.name }}</span>
+                            <span class="text-xs text-slate-500">{{ slotProps.data.position?.name || 'No position' }}</span>
+                        </div>
                     </template>
                 </Column>
 

@@ -61,4 +61,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Gobag::class);
     }
+
+    public function position(): BelongsTo
+    {
+        return $this->belongsTo(Position::class);
+    }
 }

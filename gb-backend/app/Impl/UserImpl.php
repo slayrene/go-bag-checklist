@@ -17,6 +17,10 @@ class UserImpl implements UserService
                 'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),
+                'position' => $user->position ? [
+                    'id' => $user->position->id,
+                    'name' => $user->position->name,
+                ] : null,
                 'division' => $user->division ? [
                     'id' => $user->division->id,
                     'name' => $user->division->name,
