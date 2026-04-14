@@ -122,6 +122,7 @@
                                 <NavItem :is-active="activeNav === 'roles'"         :item="{label: 'Roles',     to: 'roles'}"/>
                                 <NavItem :is-active="activeNav === 'permissions'"   :item="{label: 'Permissions', to: 'permissions'}"/>
                                 <NavItem :is-active="activeNav === 'categories'"    :item="{label: 'Categories', to: 'categories'}"/>
+                                <NavItem :is-active="activeNav === 'semester'"      :item="{label: 'Semester', to: 'semester'}"/>
                             </nav>
                         </section>
                         <section>
