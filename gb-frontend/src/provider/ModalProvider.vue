@@ -6,6 +6,7 @@
     import ValidatedGobag from '@/components/modal/ValidatedGobag.vue';
     import SemesterModal from '@/components/modal/SemesterModal.vue';
     import CategoryModal from '@/components/modal/CategoryModal.vue';
+    import UserGobagsModal from '@/components/modal/UserGobagsModal.vue';
 
     const modalStore = useModalStore();
     const { type, data } = storeToRefs(modalStore)
@@ -19,5 +20,6 @@
         <ValidatedGobag v-if="type === 'validatedGobag'"    :gobag="data"/>
         <SemesterModal  v-if="type === 'semester'"          :semester="data"/>
         <CategoryModal  v-if="type === 'category'"          :category="data"/>
+        <UserGobagsModal v-if="type === 'userGobags'" :gobags="data"/>
     </Teleport>
 </template>

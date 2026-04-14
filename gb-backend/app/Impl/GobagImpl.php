@@ -3,6 +3,7 @@
 namespace App\Impl;
 
 use App\DTOs\GobagDTO;
+use App\DTOs\ValidateGobagDTO;
 use App\Models\Gobag;
 use App\Services\GobagService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -71,7 +72,10 @@ class GobagImpl implements GobagService
     // VALIDATE SUBMITTED GOBAG
     public function validateGobag(int $id, FormRequest $request):void 
     {
-        DB::transaction(function() use($id, $request) {
+        // CONVERT VALIDATED REQUEST INTO A DTO
+        $dto = ValidateGobagDTO::formRequest($request->validated());
+
+        DB::transaction(function() use($id, $dto) {
             // FIND GOBAG AND GET ONLY THE ID
             $gobag = Gobag::where('id', $id)->first(['id']);
 
@@ -79,7 +83,7 @@ class GobagImpl implements GobagService
             $gobag->update(['status' => 'validated']);
 
             // mapUpdates() RETURNS A CLEAN ARRAY FOR VALIDATION UPDATES 
-            $updates = $this->mapUpdates($gobag, $request);
+            $updates = $this->mapUpdates($gobag, $dto);
             
             // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
             $gobag->items()->syncWithoutDetaching($updates);
@@ -114,12 +118,12 @@ class GobagImpl implements GobagService
      * VALUE FROM THE REQUEST BASED ON THE SAME INDEX POSITION,
      * THEN CONVERTS TO ARRAY
      **/
-    private function mapUpdates($gobag, $request) {
+    private function mapUpdates(Gobag $gobag, ValidateGobagDTO $dto) {
         $updates = $gobag->items->pluck('id')
                 ->mapWithKeys(fn($itemId, $index) => [
                     $itemId => [
-                        'is_checked'      => $request->is_checked[$index],
-                        'div_rep_remarks' => $request->div_rep_remarks[$index] ?? null,
+                        'is_checked'      => $dto->is_checked[$index],
+                        'div_rep_remarks' => $dto->div_rep_remarks[$index] ?? null,
                     ]
                 ])->toArray();
         
