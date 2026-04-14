@@ -15,7 +15,8 @@
 <template>
     <article v-for="(gobag, index) in validatedGobags"
             :key="`validated-checklist-${index}`"
-            class="rounded-xl border border-stone-200 bg-white overflow-hidden shadow-sm">
+            @click="modal.onOpen('validatedGobag', gobag)"
+            class="cursor-pointer hover:scale-102 rounded-xl border border-stone-200 bg-white overflow-hidden shadow-sm">
         <header class="flex items-center justify-between gap-3 px-4 py-3 bg-stone-50 border-b border-stone-200">
             <div class="min-w-0">
                 <p class="truncate text-[13px] font-semibold text-stone-900">
