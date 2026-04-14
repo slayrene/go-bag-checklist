@@ -42,6 +42,16 @@ class UserController extends Controller
         ]);
     }
 
+    public function gobags(string $id)
+    {
+        $gobags = $this->userService->gobags($id);
+
+        return response()->json([
+            'success' => true,
+            'gobags'  => $gobags
+        ]);
+    }
+
     public function delete(string $id)
     {
         $this->userService->delete($id);

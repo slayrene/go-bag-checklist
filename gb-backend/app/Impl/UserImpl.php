@@ -2,6 +2,7 @@
 
 namespace App\Impl;
 
+use App\Models\Gobag;
 use App\Services\UserService;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +15,7 @@ class UserImpl implements UserService
         return User::orderBy('name')->get()->map(function ($user) {
             return [
                 'id' => $user->id,
+                'gobags' => $user->gobags()->count(),
                 'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),
@@ -41,6 +43,15 @@ class UserImpl implements UserService
         ];
     }
 
+    // GET USER'S GOBAGS
+    public function gobags($id) 
+    {
+        return Gobag::where('user_id', $id)
+                    ->get(['id', 'semester_id'])
+                    ->map(fn($gobag) => $this->gobagsDTO($gobag));
+                    
+    }
+
     public function store(FormRequest $request): void
     {
 
@@ -56,5 +67,16 @@ class UserImpl implements UserService
         DB::transaction(function () use ($id) {
             User::findOrFail($id)->delete();
         });
+    }
+
+    // CONVERT GOBAG OBJECT TO DTO
+    private function gobagsDTO(Gobag $gobag): array {
+        return [
+            'semester' => $gobag->semester->name,
+            'item_count' => $gobag->items()->count(),
+            'items'    => $gobag->items->map(fn($item) => [
+                'name' => $item->name
+            ])
+        ];
     }
 }

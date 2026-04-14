@@ -26,6 +26,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/auth/me', 'me');
             Route::get('/users', 'index');
             Route::get('/users/{id}', 'show');
+            Route::get('/users/gobags/{id}', 'gobags');
             Route::delete('/users/{id}', 'delete');
         });
 

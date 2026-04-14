@@ -2,4 +2,6 @@
 
 namespace App\Services;
 
-interface UserService extends ModelService {}
+interface UserService extends ModelService {
+    public function gobags($id);
+}
