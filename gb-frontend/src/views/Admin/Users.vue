@@ -1,9 +1,11 @@
 <script setup>
+    import { useModalStore } from '@/stores/modal';
     import { onMounted, ref, computed } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import Button from 'primevue/button';
     import Tag from 'primevue/tag';
+    import api from '@/axios/api';
 
     import { useUser } from '@/composables/user';
     const { users, loading, fetchUsers } = useUser();
@@ -14,6 +16,28 @@
     onMounted(async () => {
         await fetchUsers();
     });
+
+    const userGobags = ref({});
+    const modal = useModalStore();
+
+    // FETCH USER'S GO BAG
+    const showUserGobags = async (userId) => {
+        try {
+            const response = await api.get(`/v1/users/gobags/${userId}`);
+            
+            validateResponse(response);
+        }
+        catch (error) {
+            console.log('Error fetching gobags');
+        }
+    }
+
+    const validateResponse = (response) => {
+        if (response.data?.success) {
+            userGobags.value = response.data?.gobags;
+            modal.onOpen('userGobags', response.data?.gobags);
+        }
+    }
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -41,6 +65,27 @@
                 <Column field="email"   header="Email"      :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
                     <template #body="slotProps">
                         <span class="text-slate-600">{{ slotProps.data.email }}</span>
+                    </template>
+                </Column>   
+
+                <Column field="history" header="Gobag History" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                    <template #body="slotProps">
+                        <button
+                            v-if="slotProps.data.gobags"
+                            @click="showUserGobags(slotProps.data?.id)"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
+                        >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                            View History
+                        </button>
+                        <span v-else class="inline-flex items-center gap-1 text-[11px] text-slate-400 italic">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+                            </svg>
+                            No gobag submitted
+                        </span>
                     </template>
                 </Column>
 
