@@ -8,12 +8,14 @@ use App\Impl\GobagImpl;
 use App\Impl\ItemImpl;
 use App\Impl\RoleImpl;
 use App\Impl\SemesterImpl;
+use App\Impl\UserImpl;
 use App\Services\CategoryService;
 use App\Services\DivisionService;
 use App\Services\GobagService;
 use App\Services\ItemService;
 use App\Services\RoleService;
 use App\Services\SemesterService;
+use App\Services\UserService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SemesterService::class, SemesterImpl::class);
         $this->app->bind(GobagService::class, GobagImpl::class);
         $this->app->bind(RoleService::class, RoleImpl::class);
+        $this->app->bind(UserService::class, UserImpl::class);
     }
 
     /**

@@ -12,12 +12,12 @@ class DivisionImpl implements DivisionService
 {
 	public function index(): array
 	{
-		return Division::orderBy('name')->get()->toArray();
+		return Division::with('representative')->orderBy('name')->get()->toArray();
 	}
 
 	public function show($id): array
 	{
-		$division = Division::findOrFail($id);
+		$division = Division::with('representative')->findOrFail($id);
 
 		return $division->toArray();
 	}

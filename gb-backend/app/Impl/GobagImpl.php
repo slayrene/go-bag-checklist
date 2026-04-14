@@ -73,7 +73,7 @@ class GobagImpl implements GobagService
     public function validateGobag(int $id, FormRequest $request):void 
     {
         // CONVERT VALIDATED REQUEST INTO A DTO
-        $dto = ValidateGobagDTO::fromRequest($request->validated());
+        $dto = ValidateGobagDTO::formRequest($request->validated());
 
         DB::transaction(function() use($id, $dto) {
             // FIND GOBAG AND GET ONLY THE ID

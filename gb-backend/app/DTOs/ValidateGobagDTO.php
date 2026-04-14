@@ -9,7 +9,7 @@ class ValidateGobagDTO
         public readonly array $div_rep_remarks,
     ) {}
 
-    public static function fromRequest(array $data): self
+    public static function formRequest(array $data): self
     {
         return new self(
             is_checked:      $data['is_checked'],
