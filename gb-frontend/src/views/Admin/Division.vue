@@ -17,6 +17,7 @@
     const showToast = useShowToast();
     const confirmationDialog = ref(null);
     const currentDivisionToDelete = ref(null);
+    
     onMounted(async () => {
         await fetchDivisions();
     });
@@ -71,7 +72,7 @@
                 </template>
             </Column>
 
-            <Column field="division_rep" header="Division Representative" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+            <Column field="representative" header="Division Representative" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                 <template #body="slotProps">
                     <span class="font-semibold text-slate-700">{{ slotProps.data.representative?.name || 'N/A' }}</span>
                 </template>

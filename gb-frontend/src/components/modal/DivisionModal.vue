@@ -16,9 +16,17 @@
 
     onMounted(async () => {
         await fetchDivisions();
-        await fetchDivisionReps();
-        initializeForm();
     });
+
+    const loadDivisionReps = async () => {
+        await fetchDivisionReps();
+        // Filter division reps to only show those in the selected division
+        const filteredReps = divisionReps.value.filter(rep => 
+            rep.division?.id === props.division?.id
+        );
+        divisionReps.value = filteredReps;
+        initializeForm();
+    };
 
     const props = defineProps({
         division: {
@@ -92,7 +100,7 @@
 
 <template>
    <Dialog v-model:visible="isDialogVisible" modal :style="{ width: '32rem' }"
-            contentClass="bg-white rounded-2xl" @hide="modal.onClose" @show="initializeForm">
+            contentClass="bg-white rounded-2xl" @hide="modal.onClose" @show="loadDivisionReps">
         <template #header>
             <div class="text-lg font-bold text-slate-900">
                 {{ dialogMode === 'Create' ? 'Create New Division' : 'Edit Division' }}
@@ -116,7 +124,7 @@
                          :options="divisionReps" 
                          optionLabel="name" 
                          optionValue="id"
-                         placeholder="Select a representative"
+                         placeholder="Select a representative from this division"
                          class="w-full"/>
             </div>
         </div>
