@@ -65,7 +65,7 @@
     
     <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
         <DataTable :value="divisions" stripedRows tableStyle="min-width: 50rem">
-            <Column field="id"      header="ID"         :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 5rem"/>
+            <Column field="code"    header="Code"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem"/>
             <Column field="name"    header="Name"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                 <template #body="slotProps">
                     <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
