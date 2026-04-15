@@ -18,7 +18,7 @@ class PositionFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->randomElement([
+            'name' => fake()->unique()->randomElement([
                 'Director', 
                 'Deputy Director',
                 'Executive Director', 
@@ -26,6 +26,13 @@ class PositionFactory extends Factory
                 'Project Officer', 
                 'Systems Analyst',
                 'Project Manager',
+                'Senior Project Manager',
+                'Business Analyst',
+                'Quality Assurance Lead',
+                'Database Administrator',
+                'Network Administrator',
+                'IT Support Specialist',
+                'Technical Lead',
             ]),
         ];
     }

@@ -99,7 +99,7 @@
                         <section class="mb-7 space-y-1">
                             <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard', to: 'dashboard'}"/>
                             <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist', badge: pendingBadge, to: 'pending-checklist'}"/>
-                            <NavItem :is-active="activeNav === 'validated Ccecklist'"   :item="{label: 'Validated Checklist', to: 'validated-checklist'}"/>
+                            <NavItem :is-active="activeNav === 'validated Checklist'"   :item="{label: 'Validated Checklist', to: 'validated-checklist'}"/>
                             <NavItem :is-active="activeNav === 'reports'"               :item="{label: 'Reports'}"/>
                         </section>
 
@@ -116,13 +116,14 @@
                             </button>
 
                             <nav v-show="isMasterDataOpen" class="space-y-1 pb-2">
-                                <NavItem :is-active="activeNav === 'users'"         :item="{label: 'Users',     to: 'users'}"/>
-                                <NavItem :is-active="activeNav === 'divisions'"     :item="{label: 'Divisions', to: 'divisions'}"/>
-                                <NavItem :is-active="activeNav === 'items'"         :item="{label: 'Items',     to: 'items'}"/>
-                                <NavItem :is-active="activeNav === 'roles'"         :item="{label: 'Roles',     to: 'roles'}"/>
-                                <NavItem :is-active="activeNav === 'permissions'"   :item="{label: 'Permissions', to: 'permissions'}"/>
-                                <NavItem :is-active="activeNav === 'categories'"    :item="{label: 'Categories', to: 'categories'}"/>
-                                <NavItem :is-active="activeNav === 'semester'"      :item="{label: 'Semester', to: 'semester'}"/>
+                                <NavItem :is-active="activeNav === 'users'"         :item="{label: 'Users',         to: 'users'}"/>
+                                <NavItem :is-active="activeNav === 'divisions'"     :item="{label: 'Divisions',     to: 'divisions'}"/>
+                                <NavItem :is-active="activeNav === 'items'"         :item="{label: 'Items',         to: 'items'}"/>
+                                <NavItem :is-active="activeNav === 'roles'"         :item="{label: 'Roles',         to: 'roles'}"/>
+                                <NavItem :is-active="activeNav === 'permissions'"   :item="{label: 'Permissions',   to: 'permissions'}"/>
+                                <NavItem :is-active="activeNav === 'categories'"    :item="{label: 'Categories',    to: 'categories'}"/>
+                                <NavItem :is-active="activeNav === 'semester'"      :item="{label: 'Semester',      to: 'semester'}"/>
+                                <NavItem :is-active="activeNav === 'positions'"     :item="{label: 'Positions',     to: 'positions'}"/>
                             </nav>
                         </section>
                         <section>
