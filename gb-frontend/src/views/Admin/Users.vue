@@ -12,6 +12,7 @@
     import { useModalStore } from '@/stores/modal';
     import { useShowToast } from '@/composables/toast';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+import EmptyField from '@/components/shareable/EmptyField.vue';
 
     const { users, loading, fetchUsers } = useUser();
     const modal = useModalStore();
@@ -111,12 +112,7 @@
                             severity="info" 
                             class="bg-blue-50 text-blue-600 font-medium px-2 py-0.5 text-xs"
                         />
-                        <span v-else class="text-xs text-slate-400 italic flex items-center gap-1">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
-                            </svg>
-                            No division assigned
-                        </span>
+                        <EmptyField v-else>No division assigned</EmptyField>
                     </div>
                 </template>
             </Column>
@@ -133,12 +129,7 @@
                         </svg>
                         View History
                     </button>
-                    <span v-else class="inline-flex items-center gap-1 text-[11px] text-slate-400 italic">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
-                        </svg>
-                        No gobag submitted
-                    </span>
+                    <EmptyField v-else>No gobag submitted</EmptyField>
                 </template>
             </Column>
 
@@ -151,12 +142,7 @@
                             severity="secondary" 
                             class="bg-slate-100 text-slate-600 font-medium px-2 py-0.5 text-xs"
                         />
-                        <span v-if="!slotProps.data.roles?.length" class="text-xs text-slate-400 italic flex items-center gap-1">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
-                            </svg>
-                            No roles assigned
-                        </span>
+                        <EmptyField v-if="!slotProps.data.roles?.length">No roles assigned</EmptyField>
                     </div>
                 </template>
             </Column>

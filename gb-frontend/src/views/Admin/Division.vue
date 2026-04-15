@@ -6,6 +6,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import EmptyField from '@/components/shareable/EmptyField.vue';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import { useDivisions } from '@/composables/division';
     import { useModalStore } from '@/stores/modal';
@@ -74,7 +75,8 @@
 
             <Column field="representative" header="Division Representative" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                 <template #body="slotProps">
-                    <span class="font-semibold text-slate-700">{{ slotProps.data.representative?.name || 'N/A' }}</span>
+                    <span v-if="slotProps.data.representative?.name" class="font-semibold text-slate-700">{{ slotProps.data.representative.name }}</span>
+                    <EmptyField v-else> No representative assigned</EmptyField>
                 </template>
             </Column>
 
