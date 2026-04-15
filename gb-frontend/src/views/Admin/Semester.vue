@@ -6,7 +6,7 @@
     import { Button } from 'primevue';
     import Column from 'primevue/column';
     import { useSemester } from '@/composables/semester';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, watch } from 'vue';
     const { semesters, loading, fetchSemesters } = useSemester();
     import { useModalStore } from '@/stores/modal';
     const modal = useModalStore();
@@ -20,6 +20,10 @@
     const currentSemesterToDelete = ref(null);
 
     onMounted(async () => {
+        await fetchSemesters();
+    });
+
+    watch(() => modal.refetch, async () => {
         await fetchSemesters();
     });
 

@@ -56,28 +56,7 @@
             resetForm();
         }
     };
-
-    const validateForm = () => {
-        const validations = [
-            { condition: !form.value.name.trim(), message: 'Semester name is required.' },
-            { condition: !form.value.year, message: 'Year is required.' },
-            { condition: !form.value.start_date, message: 'Start date is required.' },
-            { condition: !form.value.end_date, message: 'End date is required.' },
-            { condition: form.value.end_date < form.value.start_date, message: 'End date must be after or equal to start date.' },
-        ];
-
-        for (const validation of validations) {
-            if (validation.condition) {
-                showToast('error', validation.message);
-                return false;
-            }
-        }
-        return true;
-    };
-
     const saveSemester = async () => {
-        if (!validateForm()) return;
-
         isSubmitting.value = true;
 
         try {
@@ -95,6 +74,7 @@
                 await api.put(`/v1/semesters/${props.semester.id}`, payload);
                 showToast('success', 'Semester updated successfully.');
             }
+            modal.refetch++;
             modal.onClose();
         } catch (error) {
             showToast('error', error.response?.data?.message || `Failed to ${dialogMode.value.toLowerCase()} semester.`);
