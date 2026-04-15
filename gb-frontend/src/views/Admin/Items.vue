@@ -6,12 +6,14 @@
     import Tab from 'primevue/tab';
     import TabPanels from 'primevue/tabpanels';
     import TabPanel from 'primevue/tabpanel';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import { useShowToast } from '@/composables/toast';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import api from '@/axios/api';
 
     const { categories, fetchCategories, loading } = useCategories();
@@ -92,10 +94,11 @@
                             <div class="flex-1">
                                 <h4 class="font-medium text-slate-900">{{ item.name }}</h4>
                             </div>
-                            <div class="flex gap-2 ml-4">
-                                <Button @click="modal.onOpen('item', item)" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm" />
-                                <Button @click="deleteItem(item)" icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger p-button-sm" />
-                            </div>
+                            <ActionButtons
+                                :data="item"
+                                @edit="modal.onOpen('item', item)"
+                                @delete="deleteItem(item)"
+                            />
                         </div>
                     </div>
                 </TabPanel>

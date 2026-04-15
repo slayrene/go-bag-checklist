@@ -6,6 +6,7 @@
     import Button from 'primevue/button';
     import Tag from 'primevue/tag';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     const confirmationDialog = ref(null);
@@ -100,16 +101,11 @@
 
                 <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                     <template #body="slotProps">
-                        <div class="flex items-center gap-3">
-                            <button @click="modal.onOpen('role', slotProps.data)" class="text-slate-400 hover:text-teal-600 transition-colors cursor-pointer" 
-                                    title="Edit Role">
-                                <i class="pi pi-pencil text-sm"></i>
-                            </button>
-                            <button @click="deleteRole(slotProps.data)" class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer" 
-                                    title="Delete Role">
-                                <i class="pi pi-trash text-sm"></i>
-                            </button>
-                        </div>
+                        <ActionButtons
+                            :data="slotProps.data"
+                            @edit="modal.onOpen('role', slotProps.data)"
+                            @delete="deleteRole(slotProps.data)"
+                        />
                     </template>
                 </Column>
             </DataTable>

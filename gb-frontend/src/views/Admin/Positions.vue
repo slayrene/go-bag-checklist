@@ -10,6 +10,7 @@
     import { useModalStore } from '@/stores/modal';
     import { useShowToast } from '@/composables/toast';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import PositionModal from '@/components/modal/PositionModal.vue';
     import api from '@/axios/api';
 
@@ -76,16 +77,11 @@
             </Column>
             <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                 <template #body="slotProps">
-                    <div class="flex items-center gap-3">
-                        <button @click="modal.onOpen('position', slotProps.data)" class="text-slate-400 hover:text-teal-600 transition-colors cursor-pointer" 
-                                title="Edit Position">
-                            <i class="pi pi-pencil text-sm"></i>
-                        </button>
-                        <button @click="deletePosition(slotProps.data)" class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer" 
-                                title="Delete Position">
-                            <i class="pi pi-trash text-sm"></i>
-                        </button>
-                    </div>
+                    <ActionButtons
+                        :data="slotProps.data"
+                        @edit="modal.onOpen('position', slotProps.data)"
+                        @delete="deletePosition(slotProps.data)"
+                    />
                 </template>
             </Column>
         </DataTable>

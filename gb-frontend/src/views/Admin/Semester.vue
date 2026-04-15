@@ -12,6 +12,7 @@
     const modal = useModalStore();
     import { useShowToast } from '@/composables/toast';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import api from '@/axios/api';
 
     const showToast = useShowToast();
@@ -70,16 +71,11 @@
             </Column>
             <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                 <template #body="slotProps">
-                    <div class="flex items-center gap-3">
-                        <button @click="modal.onOpen('semester', slotProps.data)" class="text-slate-400 hover:text-teal-600 transition-colors cursor-pointer" 
-                                title="Edit Semester">
-                            <i class="pi pi-pencil text-sm"></i>
-                        </button>
-                        <button @click="deleteSemester(slotProps.data)" class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer" 
-                                title="Delete Semester">
-                            <i class="pi pi-trash text-sm"></i>
-                        </button>
-                    </div>
+                    <ActionButtons
+                        :data="slotProps.data"
+                        @edit="modal.onOpen('semester', slotProps.data)"
+                        @delete="deleteSemester(slotProps.data)"
+                    />
                 </template>
             </Column>
         </DataTable>
