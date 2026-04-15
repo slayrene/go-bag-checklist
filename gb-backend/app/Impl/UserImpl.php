@@ -2,6 +2,7 @@
 
 namespace App\Impl;
 
+use App\DTOs\UserDTO;
 use App\Models\Gobag;
 use App\Services\UserService;
 use App\Models\User;
@@ -12,7 +13,7 @@ class UserImpl implements UserService
 {
     public function index(): array
     {
-        return User::orderBy('name')->get()->map(function ($user) {
+        return User::orderBy('created_at', 'desc')->get()->map(function ($user) {
             return [
                 'id' => $user->id,
                 'gobags' => $user->gobags()->count(),
@@ -23,9 +24,9 @@ class UserImpl implements UserService
                     'id' => $user->position->id,
                     'name' => $user->position->name,
                 ] : null,
-                'division' => $user->division ? [
-                    'id' => $user->division->id,
-                    'name' => $user->division->name,
+                'division' => $user->divisions->isNotEmpty() ? [
+                    'id' => $user->divisions->first()->id,
+                    'name' => $user->divisions->first()->name,
                 ] : null,
             ];
         })->toArray();
@@ -40,9 +41,9 @@ class UserImpl implements UserService
             'name' => $user->name,
             'email' => $user->email,
             'roles' => $user->getRoleNames(),
-            'division' => $user->division ? [
-                'id' => $user->division->id,
-                'name' => $user->division->name,
+            'division' => $user->divisions->isNotEmpty() ? [
+                'id' => $user->divisions->first()->id,
+                'name' => $user->divisions->first()->name,
             ] : null,
         ];
     }
@@ -58,12 +59,45 @@ class UserImpl implements UserService
 
     public function store(FormRequest $request): void
     {
+        DB::transaction(function () use ($request) {
+            $dto = UserDTO::fromRequest($request->validated());
+            
+            // Create user with validated data
+            $user = User::create($dto->toArray());
 
+            // Assign division if provided
+            if (!empty($dto->division_id)) {
+                $user->divisions()->attach($dto->division_id);
+            }
+
+            // Assign roles if provided
+            if (!empty($dto->roles)) {
+                $user->syncRoles($dto->roles);
+            }
+        });
     }
 
     public function update(FormRequest $request, $id): void
     {
+        DB::transaction(function () use ($request, $id) {
+            $dto = UserDTO::fromRequest($request->validated());
+            $user = User::findOrFail($id);
 
+            // Prepare update data
+            $updateData = $dto->toArray();
+
+            $user->update($updateData);
+
+            // Sync division if provided
+            if (!empty($dto->division_id)) {
+                $user->divisions()->sync([$dto->division_id]);
+            }
+
+            // Sync roles if provided
+            if (!empty($dto->roles)) {
+                $user->syncRoles($dto->roles);
+            }
+        });
     }
 
     public function delete($id): void

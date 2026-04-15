@@ -42,6 +42,26 @@ class UserController extends Controller
         ]);
     }
 
+    public function store(UserRequest $request)
+    {
+        $this->userService->store($request);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User created successfully',
+        ], 201);
+    }
+
+    public function update(UserRequest $request, string $id)
+    {
+        $this->userService->update($request, $id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User updated successfully',
+        ]);
+    }
+
     public function gobags(string $id)
     {
         $gobags = $this->userService->gobags($id);

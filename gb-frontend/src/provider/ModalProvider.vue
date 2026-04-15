@@ -8,6 +8,7 @@
     import CategoryModal from '@/components/modal/CategoryModal.vue';
     import ItemModal from '@/components/modal/ItemModal.vue';
     import UserGobagsModal from '@/components/modal/UserGobagsModal.vue';
+    import UserModal from '@/components/modal/UserModal.vue';
 
     const modalStore = useModalStore();
     const { type, data } = storeToRefs(modalStore)
@@ -22,6 +23,7 @@
         <SemesterModal  v-if="type === 'semester'"          :semester="data"/>
         <CategoryModal  v-if="type === 'category'"          :category="data"/>
         <ItemModal      v-if="type === 'item'"              :item="data"/>
+        <UserModal      v-if="type === 'user'"              :user="data"/>
         <UserGobagsModal v-if="type === 'userGobags'" :gobags="data"/>
     </Teleport>
 </template>
