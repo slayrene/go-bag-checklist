@@ -3,6 +3,7 @@
 namespace App\Impl;
 
 use App\DTOs\UserDTO;
+use App\Models\Division;
 use App\Models\Gobag;
 use App\Services\UserService;
 use App\Models\User;
@@ -83,6 +84,12 @@ class UserImpl implements UserService
             $dto = UserDTO::fromRequest($request->validated());
             $user = User::findOrFail($id);
 
+            // Get old division before update
+            $oldDivisionId = null;
+            if ($user->divisions->isNotEmpty()) {
+                $oldDivisionId = $user->divisions->first()->id;
+            }
+
             // Prepare update data
             $updateData = $dto->toArray();
 
@@ -90,7 +97,16 @@ class UserImpl implements UserService
 
             // Sync division if provided
             if (!empty($dto->division_id)) {
-                $user->divisions()->sync([$dto->division_id]);
+                $newDivisionId = $dto->division_id;
+                
+                // If division changed and user was the old division's representative, clear it
+                if ($oldDivisionId && $oldDivisionId !== $newDivisionId) {
+                    Division::where('user_id', $user->id)
+                            ->where('id', $oldDivisionId)
+                            ->update(['user_id' => null]);
+                }
+                
+                $user->divisions()->sync([$newDivisionId]);
             }
 
             // Sync roles if provided

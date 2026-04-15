@@ -29,7 +29,7 @@ class DivisionSeeder extends Seeder
         ];
 
         foreach ($divisions as $division) {
-            Division::create(array_merge($division, ['user_id' => $userId]));
+            Division::create(array_merge($division));
         }
     }
 }

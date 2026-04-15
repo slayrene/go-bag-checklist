@@ -80,6 +80,8 @@
                 await api.put(`/v1/divisions/${props.division.id}`, payload);
                 showToast('success', 'Division updated successfully.');
             }
+            // Refetch divisions to get updated representative data
+            await fetchDivisions();
             modal.refetch++;
             modal.onClose();
         } catch (error) {

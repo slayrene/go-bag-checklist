@@ -26,7 +26,7 @@ class DivisionFactory extends Factory
                 'Financial Accounting Division',
             ]),
             'code'      => fake()->unique()->word(),
-            'user_id'   => User::factory(),
+            'user_id'   => null,
         ];
     }
 }
