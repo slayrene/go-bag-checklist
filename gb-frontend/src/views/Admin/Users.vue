@@ -103,6 +103,24 @@
                 </template>
             </Column>
 
+            <Column header="Division" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
+                <template #body="slotProps">
+                    <div class="flex flex-wrap gap-1.5">
+                        <Tag v-if="slotProps.data.division" 
+                            :value="slotProps.data.division.name" 
+                            severity="info" 
+                            class="bg-blue-50 text-blue-600 font-medium px-2 py-0.5 text-xs"
+                        />
+                        <span v-else class="text-xs text-slate-400 italic flex items-center gap-1">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+                            </svg>
+                            No division assigned
+                        </span>
+                    </div>
+                </template>
+            </Column>
+
             <Column field="history" header="Gobag History" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
                 <template #body="slotProps">
                     <button
