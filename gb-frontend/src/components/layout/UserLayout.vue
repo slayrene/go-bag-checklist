@@ -1,23 +1,20 @@
 <script setup>
-  import { ref } from 'vue'
-  import { useAuthStore } from '@/stores/auth'
-  import ThemeToggle from '../shareable/ThemeToggle.vue'
+    import { ref } from 'vue'
+    import { useAuthStore } from '@/stores/auth'
+    import ThemeToggle from '../shareable/ThemeToggle.vue'
 
+    const authStore = useAuthStore()
+    const isLoggingOut = ref(false)
 
-  const authStore = useAuthStore()
-  const isLoggingOut = ref(false)
-
-
-  const logout = async () => {
-    isLoggingOut.value = true
-    try {
-      await authStore.logout()
-    } finally {
-      isLoggingOut.value = false
+    const logout = async () => {
+        isLoggingOut.value = true
+        try {
+          await authStore.logout()
+        } finally {
+          isLoggingOut.value = false
+        }
     }
-  }
 </script>
-
 
 <template>
   <header class="sticky top-0 z-40 w-full border-b border-white/10 bg-slate-700 text-slate-100 shadow-md">
@@ -47,7 +44,31 @@
       </div>
     </div>
   </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:py-7">
+    <slot />
+  </main>
+
+  <footer class="fixed bottom-0 left-1/2 z-30 w-[calc(100%-2rem)] max-w-184 -translate-x-1/2 rounded-2xl border border-gray-500 bg-white/95 p-1.5 shadow-2xl shadow-slate-300/60 backdrop-blur-md">
+      <div class="grid grid-cols-2 gap-1 text-center text-xs">
+        <RouterLink
+          to="/checklist"
+          :class="[
+            'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
+            $route.name === 'checklist' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+          ]"
+        >
+          Checklist
+        </RouterLink>
+        <RouterLink
+          to="/gobag-history"
+          :class="[
+            'rounded-xl px-2 py-2.5 font-semibold transition duration-200',
+            $route.name === 'gobagHistory' ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-200' : 'text-slate-500 hover:bg-slate-100/80'
+          ]"
+        >
+          History
+        </RouterLink>
+      </div>
+  </footer>
 </template>
-
-
-

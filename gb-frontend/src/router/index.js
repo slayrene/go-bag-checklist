@@ -5,6 +5,7 @@ import LandingPage from '@/views/LandingPage.vue'
 import URLNotFound from '@/views/errors/URLNotFound.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import Checklist from '@/views/User/Checklist.vue'
+import GobagHistory from '@/views/User/GobagHistory.vue'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,6 +19,12 @@ const router = createRouter({
             path: '/checklist',
             name: 'checklist',
             component: Checklist,
+            requireAuth: true,
+        },
+        {
+            path: '/gobag-history',
+            name: 'gobagHistory',
+            component: GobagHistory,
             requireAuth: true,
         },
         // INTENDED ROUTES FOR ADMIN STUFF
