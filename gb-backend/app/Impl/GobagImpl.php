@@ -51,6 +51,7 @@ class GobagImpl implements GobagService
         return Gobag::where('user_id', $id)
         ->paginate(10, [
             'id',
+            'status',
             'user_id',
             'semester_id',
             'created_at'
@@ -144,9 +145,10 @@ class GobagImpl implements GobagService
     // CONVERT GOBAG OBJECT TO DTO
     private function convertToDTO(Gobag $gobag) {
         return [
-            'id'    => $gobag->id,
-            'user'  => $gobag->user->only('name'),
-            'items' => $gobag->items->map(fn($item) => [
+            'id'     => $gobag->id,
+            'status' => $gobag->status,
+            'user'   => $gobag->user->only('name'),
+            'items'  => $gobag->items->map(fn($item) => [
                 'name'       => $item->name,
                 'initial'    => $item->pivot->initial,
                 'current'    => $item->pivot->current,
