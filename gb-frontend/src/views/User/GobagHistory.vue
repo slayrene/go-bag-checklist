@@ -4,27 +4,25 @@
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import { Button } from 'primevue';
-    import { useModalStore } from '@/stores/modal';
     import { useDateConverter } from '@/composables/dateConverter';
     import { useGetInitial } from '@/composables/getInitial';
+    import { useShowToast } from '@/composables/toast';
     import { onMounted, ref, watch } from 'vue';
 
     onMounted(async () => {
         await fetchUser();
     });
 
-    // MODAL STORE
-    const modal = useModalStore();
-
     // COMPOSABLES
     const dateConverter = useDateConverter();
     const getInitial    = useGetInitial();
+    const toast = useShowToast();
 
     // REACTIVE VARIABLES
     const gobags = ref([]);
     const user = ref([]);
     const isLoading = ref(true);
-
+    const refetch = ref(1);
         
     /**
      * THIS LISTENS TO EVERY CHANGES
@@ -32,8 +30,8 @@
      * IF IT CHANGED, THEN CALL fetchGobag()
      * TO REFETCH THE DATA (REFRESH THE PAGE)
      **/
-    watch(() => modal.refetch, () => {
-        // fetchGobag(user.value);
+    watch(refetch, () => {
+        fetchGobag(user.value.id);
     });
     
     const fetchUser = async () => {
@@ -43,13 +41,6 @@
         }
         catch (error) {
             console.log(error.response);
-        }
-    };
-
-    const processUserResponse = (response) => {
-        if (response.data?.success) {
-            user.value = response.data?.user;
-            fetchGobag(user.value.id);
         }
     };
 
@@ -66,11 +57,35 @@
         }
     };
 
+    const handleDelete = async (gobagId) => {
+        try {
+            const response = await api.delete(`/v1/gobags/${gobagId}`);
+            processDeleteResponse(response);
+        }
+        catch (error) {
+
+        }
+    }
+
+    const processUserResponse = (response) => {
+        if (response.data?.success) {
+            user.value = response.data?.user;
+            fetchGobag(user.value.id);
+        }
+    };
+
     const processGobagResponse = (response) => {
         if (response.data?.success) {
             gobags.value = Array.isArray(response.data?.gobags.data)
                 ? response.data.gobags.data
                 : [];
+        }
+    };
+
+    const processDeleteResponse = (response) => {
+        if (response.data?.success) {
+            toast('success', response.data?.message);
+            refetch.value++;
         }
     };
 </script>
@@ -125,6 +140,7 @@
                                 class="p-button-rounded p-button-text p-button-sm"
                             />
                             <Button 
+                                @click="handleDelete(gobag?.id)"
                                 icon="pi pi-trash" 
                                 class="p-button-rounded p-button-text p-button-danger p-button-sm"
                             />
