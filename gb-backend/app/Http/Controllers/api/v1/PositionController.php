@@ -45,7 +45,7 @@ class PositionController extends Controller
         ]);
     }
 
-    public function update(PositionRequest $request, string $id)
+    public function update(PositionRequest $request, int $id)
     {
         $this->positionService->update($request, $id);
 
@@ -55,7 +55,7 @@ class PositionController extends Controller
         ]);
     }
 
-    public function delete($id)
+    public function delete(int $id)
     {
         $this->positionService->delete($id);
 

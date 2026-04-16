@@ -36,7 +36,7 @@ class CategoryController extends Controller
 		], 201);
 	}
 
-	public function show(string $id)
+	public function show(int $id)
 	{
 		$category = $this->categoryService->show($id);
 
@@ -46,7 +46,7 @@ class CategoryController extends Controller
 		]);
 	}
 
-	public function update(CategoryRequest $request, string $id)
+	public function update(CategoryRequest $request, int $id)
 	{
 		$this->categoryService->update($request, $id);
 
@@ -56,7 +56,7 @@ class CategoryController extends Controller
 		]);
 	}
 
-	public function destroy(string $id)
+	public function destroy(int $id)
 	{
 		$result = $this->categoryService->delete($id);
 
