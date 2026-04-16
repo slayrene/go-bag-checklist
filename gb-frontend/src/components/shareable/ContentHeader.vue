@@ -2,9 +2,11 @@
     const props = defineProps({
         title: {
             String,
+            default: 'Admin',
         },
         description: {
             String,
+            default: null,
         },
     });
 </script>
