@@ -5,12 +5,12 @@ namespace App\DTOs;
 class UserDTO
 {
     public function __construct(
-        public string $name,
-        public string $email,
-        public ?string $password = null,
-        public ?int $position_id = null,
-        public ?int $division_id = null,
-        public ?array $roles = null,
+        public readonly string $name,
+        public readonly string $email,
+        public readonly ?string $password = null,
+        public readonly ?int $position_id = null,
+        public readonly ?int $division_id = null,
+        public readonly ?array $roles = null,
     ) {}
 
     public static function fromRequest(array $data): self

@@ -5,7 +5,7 @@ namespace App\DTOs;
 class PositionDTO
 {
 	public function __construct(
-		public string $name,
+		public readonly string $name,
 	) {}
 
 	public static function fromRequest(array $data): self

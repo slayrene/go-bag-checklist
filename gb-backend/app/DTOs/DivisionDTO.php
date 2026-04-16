@@ -5,9 +5,9 @@ namespace App\DTOs;
 class DivisionDTO
 {
 	public function __construct(
-		public string $code,
-		public string $name,
-		public ?int $user_id = null,
+		public readonly string $code,
+		public readonly string $name,
+		public readonly ?int $user_id = null,
 	) {}
 
 	public static function fromRequest(array $data): self
