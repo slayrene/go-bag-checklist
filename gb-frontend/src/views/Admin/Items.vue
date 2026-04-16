@@ -1,15 +1,13 @@
 <script setup>
     import { onMounted, ref, computed, watch } from 'vue';
-    import Button from 'primevue/button';
+    import { Button, Paginator } from 'primevue';
     import Tabs from 'primevue/tabs';
     import TabList from 'primevue/tablist';
     import Tab from 'primevue/tab';
     import TabPanels from 'primevue/tabpanels';
     import TabPanel from 'primevue/tabpanel';
-    import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
-    import { useShowToast } from '@/composables/toast';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
@@ -27,8 +25,12 @@
         await fetchCategories();
     });
 
-    const { categories, fetchCategories, loading } = useCategories();
+    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
     const confirmationDialog = ref(null);
+    
+    const handlePageChange = (event) => {
+        fetchCategories(event.page + 1);
+    }
 
     const { 
         currentItemToDelete, 
@@ -86,6 +88,17 @@
                 </TabPanel>
             </TabPanels>
         </Tabs>
+        <Paginator
+            :template="{
+                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+            }"
+            :rows="rows"
+            :totalRecords="totalRecords"
+            @page="handlePageChange">
+        </Paginator>
     </section>
     <ConfirmationDialog
         ref="confirmationDialog"

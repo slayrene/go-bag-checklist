@@ -5,19 +5,28 @@ import { useUser } from './user'
 export function useDivisions() {
   const divisions = ref([])
   const error = ref(null)
-  const divisionReps= ref([])
+  const divisionReps = ref([])
   const loading = ref(false)
+  const currentPage = ref(1)
+  const totalRecords = ref(0)
+  const rows = ref(10)
   const { users, fetchUsers } = useUser()
 
-  const fetchDivisions = async () => {
+  const fetchDivisions = async (page = 1) => {
     loading.value = true
     error.value = null
 
     try {
-      const response = await api.get('/v1/divisions')
+      const response = await api.get('/v1/divisions', {
+        params: { page }
+      })
 
       if (response.data.success) {
-        divisions.value = response.data.divisions || []
+        const paginationData = response.data.divisions
+        divisions.value = paginationData.data || []
+        totalRecords.value = paginationData.total || 0
+        currentPage.value = paginationData.current_page || 1
+        rows.value = paginationData.per_page || 10
       } else {
         console.error('Error fetching divisions:', response.data.message)
       }
@@ -45,6 +54,9 @@ export function useDivisions() {
     divisions,
     error,
     loading,
+    currentPage,
+    totalRecords,
+    rows,
     fetchDivisions,
     fetchDivisionReps,
     divisionReps

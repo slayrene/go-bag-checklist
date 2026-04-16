@@ -3,7 +3,7 @@
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import DataTable from 'primevue/datatable';
-    import { Button } from 'primevue';
+    import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
     import { useSemester } from '@/composables/semester';
     import { onMounted, ref, watch } from 'vue';
@@ -13,7 +13,7 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
 
     onMounted(async () => {
-        await fetchSemesters();
+        await fetchSemesters(1);
     });
 
     const modal = useModalStore();
@@ -22,9 +22,13 @@
         await fetchSemesters();
     });
 
-    const { semesters, loading, fetchSemesters } = useSemester();
+    const { semesters, loading, fetchSemesters, totalRecords, rows } = useSemester();
     const confirmationDialog = ref(null);
     
+    const handlePageChange = (event) => {
+        fetchSemesters(event.page + 1);
+    };
+
     const { 
         currentItemToDelete: currentSemesterToDelete, 
         deleteItem: deleteSemester, 
@@ -65,6 +69,17 @@
             </Column>
         </DataTable>
     </div>
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
     <ConfirmationDialog
         ref="confirmationDialog"
         message="Are you sure you want to delete this semester?"

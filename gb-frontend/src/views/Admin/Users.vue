@@ -4,7 +4,7 @@
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import Button from 'primevue/button';
+    import { Button, Paginator } from 'primevue';
     import Tag from 'primevue/tag';
     import api from '@/axios/api';
     import { watch, onMounted, ref } from 'vue';
@@ -16,14 +16,18 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
 
     onMounted(async () => {
-        await fetchUsers();
+        await fetchUsers(1);
         console.log(users.value)
     });
 
-    const { users, loading, fetchUsers } = useUser();
+    const { users, loading, fetchUsers, totalRecords, rows } = useUser();
     const modal = useModalStore();
     const userGobags = ref({});
     const confirmationDialog = ref(null);
+
+    const handlePageChange = (event) => {
+        fetchUsers(event.page + 1);
+    };
 
     const { 
         currentItemToDelete: currentUserToDelete, 
@@ -140,6 +144,18 @@
             </Column>
         </DataTable>
     </div>
+
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
 
     <ConfirmationDialog
         ref="confirmationDialog"

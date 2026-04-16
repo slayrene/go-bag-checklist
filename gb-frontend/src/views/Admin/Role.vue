@@ -2,7 +2,7 @@
     import { onMounted, ref, watch } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import Button from 'primevue/button';
+    import { Button, Paginator } from 'primevue';
     import Tag from 'primevue/tag';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
@@ -13,7 +13,7 @@
     import { useDelete } from '@/composables/useDelete';
 
     onMounted(async () => {
-        await fetchRoles();
+        await fetchRoles(1);
     });
 
     const modal = useModalStore();
@@ -22,9 +22,13 @@
         fetchRoles();
     });
 
-    const { roles, loading, fetchRoles } = useRolesPermission();
+    const { roles, loading, fetchRoles, totalRecords, rows } = useRolesPermission();
     const confirmationDialog = ref(null);
     
+    const handlePageChange = (event) => {
+        fetchRoles(event.page + 1);
+    };
+
     const { 
         currentItemToDelete: currentRoleToDelete, 
         deleteItem: deleteRole, 
@@ -88,6 +92,18 @@
                 </Column>
             </DataTable>
         </div>
+
+        <Paginator
+            :template="{
+                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+            }"
+            :rows="rows"
+            :totalRecords="totalRecords"
+            @page="handlePageChange">
+        </Paginator>
 
         <ConfirmationDialog 
             ref="confirmationDialog"

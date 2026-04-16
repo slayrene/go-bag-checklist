@@ -2,7 +2,7 @@
     import { onMounted, ref, watch } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import Button from 'primevue/button';
+    import { Button, Paginator } from 'primevue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
@@ -14,7 +14,7 @@
     import { useDelete } from '@/composables/useDelete';
 
     onMounted(async () => {
-        await fetchDivisions();
+        await fetchDivisions(1);
     });
 
     const modal = useModalStore();
@@ -24,7 +24,11 @@
     });
 
     const confirmationDialog = ref(null);
-    const { divisions, loading, fetchDivisions } = useDivisions();
+    const { divisions, loading, fetchDivisions, totalRecords, rows } = useDivisions();
+
+    const handlePageChange = (event) => {
+        fetchDivisions(event.page + 1);
+    };
 
     const { 
         currentItemToDelete: currentDivisionToDelete, 
@@ -74,6 +78,17 @@
             </Column>
         </DataTable>
     </div>
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
     <ConfirmationDialog
         ref="confirmationDialog"
         message="Are you sure you want to delete this division?"

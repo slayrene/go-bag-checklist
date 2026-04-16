@@ -6,14 +6,19 @@ namespace App\Impl;
 use App\DTOs\ItemDTO;
 use App\Models\Item;
 use App\Services\ItemService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
 class ItemImpl implements ItemService
 {
-    public function index(): array
+    public function index(): LengthAwarePaginator
     {
-        return Item::with('category')->orderBy('name')->get()->toArray();
+        return Item::with('category')
+            ->select('id', 'name', 'category_id', 'created_at')
+            ->orderBy('name')
+            ->paginate(10)
+            ->through(fn (Item $item) => $this->convertToDTO($item));
     }
 
     public function show($id): array
@@ -47,5 +52,18 @@ class ItemImpl implements ItemService
         DB::transaction(function () use ($id) {
             Item::findOrFail($id)->delete();
         });
+    }
+
+    private function convertToDTO(Item $item): array
+    {
+        return [
+            'id' => $item->id,
+            'name' => $item->name,
+            'category' => $item->category ? [
+                'id' => $item->category->id,
+                'name' => $item->category->name,
+            ] : null,
+            'created_at' => $item->created_at,
+        ];
     }
 }

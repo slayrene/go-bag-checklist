@@ -4,7 +4,7 @@
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import DataTable from 'primevue/datatable';
-    import { Button } from 'primevue';
+    import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
@@ -13,7 +13,7 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
 
     onMounted(async () => {
-        await fetchCategories();
+        await fetchCategories(1);
     });
 
     const modal = useModalStore();
@@ -22,8 +22,12 @@
         await fetchCategories();
     });
 
-    const { categories, fetchCategories, loading } = useCategories();
+    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
     const confirmationDialog = ref(null);
+
+    const handlePageChange = (event) => {
+        fetchCategories(event.page + 1);
+    };
 
     const { 
         currentItemToDelete: currentCategoryToDelete, 
@@ -66,6 +70,17 @@
             </Column>
         </DataTable>
     </div>
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
     <ConfirmationDialog
         ref="confirmationDialog"
         message="Are you sure you want to delete this category?"

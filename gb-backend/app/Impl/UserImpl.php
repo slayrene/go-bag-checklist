@@ -7,30 +7,20 @@ use App\Models\Division;
 use App\Models\Gobag;
 use App\Services\UserService;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
 class UserImpl implements UserService
 {
-    public function index(): array
+    public function index(): LengthAwarePaginator
     {
-        return User::orderBy('created_at', 'desc')->get()->map(function ($user) {
-            return [
-                'id' => $user->id,
-                'gobags' => $user->gobags()->count(),
-                'name' => $user->name,
-                'email' => $user->email,
-                'roles' => $user->getRoleNames(),
-                'position' => $user->position ? [
-                    'id' => $user->position->id,
-                    'name' => $user->position->name,
-                ] : null,
-                'division' => $user->divisions->isNotEmpty() ? [
-                    'id' => $user->divisions->first()->id,
-                    'name' => $user->divisions->first()->name,
-                ] : null,
-            ];
-        })->toArray();
+        return User::with('position', 'divisions')
+            ->withCount('gobags')
+            ->select('id', 'name', 'email', 'position_id', 'created_at')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->through(fn (User $user) => $this->convertToDTO($user));
     }
 
     public function show($id): array
@@ -131,6 +121,27 @@ class UserImpl implements UserService
             'items'    => $gobag->items->map(fn($item) => [
                 'name' => $item->name
             ])
+        ];
+    }
+
+    // CONVERT USER OBJECT TO DTO
+    private function convertToDTO(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'gobags' => $user->gobags()->count(),
+            'roles' => $user->getRoleNames(),
+            'position' => $user->position ? [
+                'id' => $user->position->id,
+                'name' => $user->position->name,
+            ] : null,
+            'division' => $user->divisions->isNotEmpty() ? [
+                'id' => $user->divisions->first()->id,
+                'name' => $user->divisions->first()->name,
+            ] : null,
+            'created_at' => $user->created_at,
         ];
     }
 }
