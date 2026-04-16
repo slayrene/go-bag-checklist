@@ -4,7 +4,7 @@
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import { Button } from 'primevue';
+    import { Button, Paginator } from 'primevue';
     import { usePositions } from '@/composables/positions';
     import { onMounted, ref, watch } from 'vue';
     import { useModalStore } from '@/stores/modal';
@@ -15,7 +15,7 @@
 
 
     onMounted(async () => {
-        await fetchPositions();
+        await fetchPositions(1);
     });
 
     // MODAL STORE
@@ -26,9 +26,14 @@
     });
 
     // POSITIONS DATA
-    const { positions, loading, fetchPositions } = usePositions();
+    const { positions, loading, fetchPositions, totalRecords, rows, currentPage } = usePositions();
 
     const confirmationDialog = ref(null);
+
+    const handlePageChange = (event) => {
+        fetchPositions(event.page + 1);
+    };
+
     const { 
         currentItemToDelete: currentPositionToDelete, 
         deleteItem: deletePosition, 
@@ -69,6 +74,17 @@
             </Column>
         </DataTable>
     </div>
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
     <PositionModal />
     <ConfirmationDialog
         ref="confirmationDialog"

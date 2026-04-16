@@ -5,16 +5,25 @@ export function usePositions() {
   const positions = ref([])
   const error = ref(null)
   const loading = ref(false)
+  const currentPage = ref(1)
+  const totalRecords = ref(0)
+  const rows = ref(10)
 
-  const fetchPositions = async () => {
+  const fetchPositions = async (page = 1) => {
     loading.value = true
     error.value = null
 
     try {
-      const response = await api.get('/v1/positions')
+      const response = await api.get('/v1/positions', {
+        params: { page }
+      })
 
       if (response.data.success) {
-        positions.value = response.data.positions || []
+        const paginationData  = response.data.positions
+        positions.value       = paginationData.data || []
+        totalRecords.value    = paginationData.total || 0
+        currentPage.value     = paginationData.current_page || 1
+        rows.value            = paginationData.per_page || 10
       } else {
         console.error('Error fetching positions:', response.data.message)
       }
@@ -30,6 +39,9 @@ export function usePositions() {
     positions,
     error,
     loading,
+    currentPage,
+    totalRecords,
+    rows,
     fetchPositions
   }
 }
