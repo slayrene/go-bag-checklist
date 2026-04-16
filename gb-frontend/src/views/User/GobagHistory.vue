@@ -139,11 +139,15 @@
                                 icon="pi pi-pencil" 
                                 class="p-button-rounded p-button-text p-button-sm"
                             />
-                            <Button 
-                                @click="handleDelete(gobag?.id)"
-                                icon="pi pi-trash" 
-                                class="p-button-rounded p-button-text p-button-danger p-button-sm"
-                            />
+                            <span :class="gobag?.status == 'validated' ? 'cursor-not-allowed' : ''">
+                                <Button 
+                                    @click="handleDelete(gobag?.id)"
+                                    :disabled="gobag?.status == 'validated'"
+                                    :class="gobag?.status == 'validated' ? 'pointer-events-none' : ''"
+                                    class="p-button-rounded p-button-text p-button-danger p-button-sm"
+                                    icon="pi pi-trash" 
+                                />
+                            </span>
                         </div>
                     </div>
                 </header>
@@ -153,7 +157,7 @@
                     <!-- Section meta -->
                     <div class="flex items-center justify-between">
                         <span class="text-[9px] font-semibold uppercase tracking-[0.14em] text-stone-400">
-                            Pending Items
+                            {{ gobag?.status == 'submitted' ? 'Pending Items' : 'Validated Items' }}
                         </span>
                         <span class="rounded px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100">
                             {{ gobag?.items?.length ?? 0 }} total
