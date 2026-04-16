@@ -34,6 +34,11 @@ class GobagImpl implements GobagService
         ])->through(fn($gobag) => $this->convertToDTO($gobag));
     }
 
+    public function getCount(): int
+    {   
+        return Gobag::whereNot('status', 'validated')->count();
+    }
+
     public function show($id): array
     {
         $gobag = Gobag::with(['user', 'semester', 'items'])->findOrFail($id);
@@ -41,9 +46,15 @@ class GobagImpl implements GobagService
         return $gobag->toArray();
     }
 
-    public function getCount(): int
-    {   
-        return Gobag::whereNot('status', 'validated')->count();
+    public function userGobags(int $id): LengthAwarePaginator 
+    {
+        return Gobag::where('user_id', $id)
+        ->paginate(10, [
+            'id',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
     }
 
     // STORE GOBAG TO DATABASE
