@@ -46,6 +46,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/gobags/user/{id}', 'userGobags');
             Route::post('/gobags', 'store');
             Route::put('/gobags/validate/{id}', 'validateGobag');
+            Route::delete('/gobags/{id}', 'delete');
         });
 
         Route::controller(ItemController::class)->group(function () {

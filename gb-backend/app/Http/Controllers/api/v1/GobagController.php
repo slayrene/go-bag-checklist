@@ -94,10 +94,9 @@ class GobagController extends Controller
 
     }
 
-    public function destroy(string $id)
+    public function delete(int $id)
     {
         $this->gobagService->delete($id);
-
 
         return response()->json([
             'success' => true,
