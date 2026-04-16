@@ -25,7 +25,7 @@ class PositionController extends Controller
         ]);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $position = $this->positionService->show($id);
 
