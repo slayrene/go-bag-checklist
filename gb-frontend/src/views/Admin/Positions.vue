@@ -8,49 +8,32 @@
     import { usePositions } from '@/composables/positions';
     import { onMounted, ref, watch } from 'vue';
     import { useModalStore } from '@/stores/modal';
-    import { useShowToast } from '@/composables/toast';
+    import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import PositionModal from '@/components/modal/PositionModal.vue';
-    import api from '@/axios/api';
 
-    const modal = useModalStore();
-    const { positions, loading, fetchPositions } = usePositions();
-
-    const showToast = useShowToast();
-    const confirmationDialog = ref(null);
-    const currentPositionToDelete = ref(null);
 
     onMounted(async () => {
         await fetchPositions();
     });
 
+    // MODAL STORE
+    const modal = useModalStore();
+
     watch(() => modal.refetch, () => {
         fetchPositions();
     });
 
-    const deletePosition = (position) => {
-        currentPositionToDelete.value = position;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the position "${position.name}"?`);
-    };
+    // POSITIONS DATA
+    const { positions, loading, fetchPositions } = usePositions();
 
-    const handleDeleteConfirm = async () => {
-        if (!currentPositionToDelete.value) {
-            showToast('error', 'No position selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/positions/${currentPositionToDelete.value.id}`);
-            await fetchPositions();
-            showToast('success', `Position "${currentPositionToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting position:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete position.');
-        } finally {
-            currentPositionToDelete.value = null;
-        }
-    };
+    const confirmationDialog = ref(null);
+    const { 
+        currentItemToDelete: currentPositionToDelete, 
+        deleteItem: deletePosition, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/positions', fetchPositions, 'position');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -80,7 +63,7 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('position', slotProps.data)"
-                        @delete="deletePosition(slotProps.data)"
+                        @delete="deletePosition(slotProps.data, confirmationDialog)"
                     />
                 </template>
             </Column>

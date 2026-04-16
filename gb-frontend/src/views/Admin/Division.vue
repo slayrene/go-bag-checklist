@@ -11,45 +11,27 @@
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import { useDivisions } from '@/composables/division';
     import { useModalStore } from '@/stores/modal';
-    import { useShowToast } from '@/composables/toast';
-    import api from '@/axios/api';
+    import { useDelete } from '@/composables/useDelete';
 
-    const { divisions, loading, fetchDivisions } = useDivisions();
-    const modal = useModalStore();
-    const showToast = useShowToast();
-    const confirmationDialog = ref(null);
-    const currentDivisionToDelete = ref(null);
-    
     onMounted(async () => {
         await fetchDivisions();
     });
+
+    const modal = useModalStore();
 
     watch(() => modal.refetch, async () => {
         await fetchDivisions();
     });
 
-    const deleteDivision = (division) => {
-        currentDivisionToDelete.value = division;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the division "${division.name}"?`);
-    };
+    const confirmationDialog = ref(null);
+    const { divisions, loading, fetchDivisions } = useDivisions();
 
-    const handleDeleteConfirm = async () => {
-        if (!currentDivisionToDelete.value) {
-            showToast('error', 'No division selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/divisions/${currentDivisionToDelete.value.id}`);
-            await fetchDivisions();
-            showToast('success', `Division "${currentDivisionToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting division:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete division.');
-        } finally {
-            currentDivisionToDelete.value = null;
-        }
-    };
+    const { 
+        currentItemToDelete: currentDivisionToDelete, 
+        deleteItem: deleteDivision, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/divisions', fetchDivisions, 'division');
+    
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
 </script>
@@ -83,10 +65,10 @@
 
             <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                 <template #body="slotProps">
-                    <ActionButtons 
+                    <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('division', slotProps.data)"
-                        @delete="deleteDivision(slotProps.data)"
+                        @delete="deleteDivision(slotProps.data, confirmationDialog)"
                     />
                 </template>
             </Column>

@@ -7,48 +7,29 @@
     import Column from 'primevue/column';
     import { useSemester } from '@/composables/semester';
     import { onMounted, ref, watch } from 'vue';
-    const { semesters, loading, fetchSemesters } = useSemester();
     import { useModalStore } from '@/stores/modal';
-    const modal = useModalStore();
-    import { useShowToast } from '@/composables/toast';
+    import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
-    import api from '@/axios/api';
-
-    const showToast = useShowToast();
-    const confirmationDialog = ref(null);
-    const currentSemesterToDelete = ref(null);
 
     onMounted(async () => {
         await fetchSemesters();
     });
 
+    const modal = useModalStore();
+
     watch(() => modal.refetch, async () => {
         await fetchSemesters();
     });
 
-    const deleteSemester = (semester) => {
-        currentSemesterToDelete.value = semester;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the semester "${semester.name}"?`);
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (!currentSemesterToDelete.value) {
-            showToast('error', 'No semester selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/semesters/${currentSemesterToDelete.value.id}`);
-            await fetchSemesters();
-            showToast('success', `Semester "${currentSemesterToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting semester:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete semester.');
-        } finally {
-            currentSemesterToDelete.value = null;
-        }
-    };
+    const { semesters, loading, fetchSemesters } = useSemester();
+    const confirmationDialog = ref(null);
+    
+    const { 
+        currentItemToDelete: currentSemesterToDelete, 
+        deleteItem: deleteSemester, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/semesters', fetchSemesters, 'semester');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -78,7 +59,7 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('semester', slotProps.data)"
-                        @delete="deleteSemester(slotProps.data)"
+                        @delete="deleteSemester(slotProps.data, confirmationDialog)"
                     />
                 </template>
             </Column>

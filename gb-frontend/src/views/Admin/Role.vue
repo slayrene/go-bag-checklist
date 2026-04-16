@@ -1,5 +1,4 @@
 <script setup>
-    import api from '@/axios/api';
     import { onMounted, ref, watch } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
@@ -9,49 +8,28 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
-    const confirmationDialog = ref(null);
-
     import { useModalStore } from '@/stores/modal';
-    const modal = useModalStore();
-
     import { useRolesPermission } from '@/composables/rolespermission';
-    const { roles, loading, fetchRoles } = useRolesPermission();
-
-    import { useShowToast } from '@/composables/toast';
-    const showToast = useShowToast();
-
-    const currentRoleToDelete = ref(null);
+    import { useDelete } from '@/composables/useDelete';
 
     onMounted(async () => {
         await fetchRoles();
     });
 
+    const modal = useModalStore();
+
     watch(() => modal.refetch, () => {
         fetchRoles();
     });
 
-    const deleteRole = (role) => {
-        currentRoleToDelete.value = role;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the role "${role.name}"?`);
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (!currentRoleToDelete.value) {
-            showToast('error', 'No role selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/roles/${currentRoleToDelete.value.id}`);
-            await fetchRoles();
-            showToast('success', `Role "${currentRoleToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting role:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete role.');
-        } finally {
-            currentRoleToDelete.value = null;
-        }
-    };
+    const { roles, loading, fetchRoles } = useRolesPermission();
+    const confirmationDialog = ref(null);
+    
+    const { 
+        currentItemToDelete: currentRoleToDelete, 
+        deleteItem: deleteRole, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/roles', fetchRoles, 'role');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -104,7 +82,7 @@
                         <ActionButtons
                             :data="slotProps.data"
                             @edit="modal.onOpen('role', slotProps.data)"
-                            @delete="deleteRole(slotProps.data)"
+                            @delete="deleteRole(slotProps.data, confirmationDialog)"
                         />
                     </template>
                 </Column>

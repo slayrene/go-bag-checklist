@@ -14,13 +14,27 @@
     import { useModalStore } from '@/stores/modal';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
-    import api from '@/axios/api';
+    import { useDelete } from '@/composables/useDelete';
+
+    onMounted(async () => {
+        await fetchCategories();
+    });
+
+    const modal = useModalStore();
+
+    // Watch for refetch trigger from modal store
+    watch(() => modal.refetch, async () => {
+        await fetchCategories();
+    });
 
     const { categories, fetchCategories, loading } = useCategories();
-    const modal = useModalStore();
-    const showToast = useShowToast();
     const confirmationDialog = ref(null);
-    const currentItemToDelete = ref(null);
+
+    const { 
+        currentItemToDelete, 
+        deleteItem, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/items', fetchCategories, 'item');
 
     // Computed total items count
     const totalItems = computed(() => {
@@ -28,38 +42,6 @@
                         .flatMap(cat => cat.items || [])
                         .length;
     });
-
-    onMounted(async () => {
-        await fetchCategories();
-    });
-
-    // Watch for refetch trigger from modal store
-    watch(() => modal.refetch, async () => {
-        await fetchCategories();
-    });
-
-    const deleteItem = (item) => {
-        currentItemToDelete.value = item;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the item "${item.name}"?`);
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (!currentItemToDelete.value) {
-            showToast('error', 'No item selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/items/${currentItemToDelete.value.id}`);
-            await fetchCategories();
-            showToast('success', `Item "${currentItemToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting item:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete item.');
-        } finally {
-            currentItemToDelete.value = null;
-        }
-    };
 </script>
 
 <template>
@@ -97,7 +79,7 @@
                             <ActionButtons
                                 :data="item"
                                 @edit="modal.onOpen('item', item)"
-                                @delete="deleteItem(item)"
+                                @delete="deleteItem(item, confirmationDialog)"
                             />
                         </div>
                     </div>

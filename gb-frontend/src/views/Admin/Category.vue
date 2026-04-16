@@ -1,6 +1,5 @@
 <script setup>
     import { onMounted, ref, computed, watch } from 'vue';
-    import { storeToRefs } from 'pinia';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
@@ -9,48 +8,28 @@
     import Column from 'primevue/column';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
-    import { useShowToast } from '@/composables/toast';
+    import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
-    import api from '@/axios/api';
-
-    const { categories, fetchCategories, loading } = useCategories();
-    const modal = useModalStore();
-    const { refetch } = storeToRefs(modal);
-    const showToast = useShowToast();
-    const confirmationDialog = ref(null);
-    const currentCategoryToDelete = ref(null);
 
     onMounted(async () => {
         await fetchCategories();
     });
 
-    watch(refetch, async () => {
+    const modal = useModalStore();
+
+    watch(() => modal.refetch, async () => {
         await fetchCategories();
     });
 
-    const deleteCategory = (category) => {
-        currentCategoryToDelete.value = category;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete the category "${category.name}"?`);
-    };
+    const { categories, fetchCategories, loading } = useCategories();
+    const confirmationDialog = ref(null);
 
-    const handleDeleteConfirm = async () => {
-        if (!currentCategoryToDelete.value) {
-            showToast('error', 'No category selected for deletion.');
-            return false; 
-        }
-        
-        try {
-            await api.delete(`/v1/categories/${currentCategoryToDelete.value.id}`);
-            await fetchCategories();
-            showToast('success', `Category "${currentCategoryToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting category:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete category.');
-        } finally {
-            currentCategoryToDelete.value = null;
-        }
-    };
+    const { 
+        currentItemToDelete: currentCategoryToDelete, 
+        deleteItem: deleteCategory, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/categories', fetchCategories, 'category');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -81,7 +60,7 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('category', slotProps.data)"
-                        @delete="deleteCategory(slotProps.data)"
+                        @delete="deleteCategory(slotProps.data, confirmationDialog)"
                     />
                 </template>
             </Column>

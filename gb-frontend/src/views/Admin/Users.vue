@@ -10,22 +10,26 @@
     import { watch, onMounted, ref } from 'vue';
     import { useUser } from '@/composables/user';
     import { useModalStore } from '@/stores/modal';
-    import { useShowToast } from '@/composables/toast';
+    import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
-
-    const { users, loading, fetchUsers } = useUser();
-    const modal = useModalStore();
-    const showToast = useShowToast();
-    const userGobags = ref({});
-    const confirmationDialog = ref(null);
-    const currentUserToDelete = ref(null);
 
     onMounted(async () => {
         await fetchUsers();
         console.log(users.value)
     });
+
+    const { users, loading, fetchUsers } = useUser();
+    const modal = useModalStore();
+    const userGobags = ref({});
+    const confirmationDialog = ref(null);
+
+    const { 
+        currentItemToDelete: currentUserToDelete, 
+        deleteItem: deleteUser, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/users', fetchUsers, 'user');
 
     // Watch for refetch trigger from modal
     watch(() => modal.refetch, async () => {
@@ -49,29 +53,6 @@
             modal.onOpen('userGobags', response.data?.gobags);
         }
     }
-
-    const deleteUser = (user) => {
-        currentUserToDelete.value = user;
-        confirmationDialog.value.showConfirm(`Are you sure you want to delete "${user.name}"?`);
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (!currentUserToDelete.value) {
-            showToast('error', 'No user selected for deletion.');
-            return false;
-        }
-
-        try {
-            await api.delete(`/v1/users/${currentUserToDelete.value.id}`);
-            await fetchUsers();
-            showToast('success', `User "${currentUserToDelete.value.name}" deleted successfully.`);
-        } catch (error) {
-            console.error('Error deleting user:', error);
-            showToast('error', error.response?.data?.message || 'Failed to delete user.');
-        } finally {
-            currentUserToDelete.value = null;
-        }
-    };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
@@ -153,7 +134,7 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('user', slotProps.data)"
-                        @delete="deleteUser(slotProps.data)"
+                        @delete="deleteUser(slotProps.data, confirmationDialog)"
                     />
                 </template>
             </Column>
