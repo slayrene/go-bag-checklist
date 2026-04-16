@@ -12,7 +12,10 @@ class PositionImpl implements PositionService
 {
 	public function index(): array
 	{
-		return Position::orderByDesc('name')->get()->toArray();
+		return Position::select('id', 'name', 'created_at')
+			->orderByDesc('created_at')
+			->get()
+			->toArray();
 	}
 
 	public function show($id): array
