@@ -91,7 +91,12 @@ class GobagController extends Controller
 
     public function update(GobagRequest $request, string $id)
     {
+        $this->gobagService->update($request, $id);
 
+        return response()->json([
+            'success' => true,
+            'message' => 'Gobag Successfully Updated'
+        ]);
     }
 
     public function delete(int $id)

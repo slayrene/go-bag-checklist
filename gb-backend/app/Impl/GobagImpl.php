@@ -79,6 +79,22 @@ class GobagImpl implements GobagService
 
     public function update(FormRequest $request, $id): void
     {
+        // CONVERT INPUT REQUEST TO DTO
+        $dto = GobagDTO::fromRequest($request->validated());
+
+        DB::transaction(function () use ($dto, $id) {
+            // FIND GOBAG TO UPDATE
+            $gobag = Gobag::findOrFail($id, ['id']);
+
+            // UPDATE GOBAG CORE FIELDS (e.g. semester)
+            $gobag->update($dto->toArray());
+
+            // MAP ITEMS FOR PIVOT UPDATE
+            $items = $this->mapItems($dto);
+
+            // SYNC ITEM LIST AND PIVOT VALUES
+            $gobag->items()->sync($items);
+        });
     }
 
     // VALIDATE SUBMITTED GOBAG
