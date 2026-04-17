@@ -10,7 +10,7 @@
         }
     })
 
-    const dateConverter = useDateConverter();
+    const { dateConverter }  = useDateConverter();
 </script>
 <template>
     <article v-for="(gobag, index) in validatedGobags"
