@@ -30,7 +30,8 @@ class DivisionRequest extends FormRequest
                 'max:255',
                 Rule::unique('divisions', 'code')->ignore($this->route('id')),
             ],
-            'name' => 'required|string|max:255',
+            'name'      => 'required|string|max:255',
+            'user_id'   => 'nullable|integer|exists:users,id',
         ];
     }
 }

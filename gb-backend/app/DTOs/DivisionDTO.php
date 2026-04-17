@@ -5,8 +5,9 @@ namespace App\DTOs;
 class DivisionDTO
 {
 	public function __construct(
-		public string $code,
-		public string $name,
+		public readonly string $code,
+		public readonly string $name,
+		public readonly ?int $user_id = null,
 	) {}
 
 	public static function fromRequest(array $data): self
@@ -14,6 +15,7 @@ class DivisionDTO
 		return new self(
 			code: $data['code'],
 			name: $data['name'],
+			user_id: $data['user_id'] ?? null,
 		);
 	}
 
@@ -22,6 +24,7 @@ class DivisionDTO
 		return [
 			'code' => $this->code,
 			'name' => $this->name,
+			'user_id' => $this->user_id,
 		];
 	}
 }

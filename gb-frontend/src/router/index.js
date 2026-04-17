@@ -39,6 +39,16 @@ const router = createRouter({
                     component: () => import('@/views/Admin/Category.vue') 
                 },
                 { 
+                    path: 'semester', 
+                    name: 'semester', 
+                    component: () => import('@/views/Admin/Semester.vue') 
+                },
+                { 
+                    path: 'positions', 
+                    name: 'positions', 
+                    component: () => import('@/views/Admin/Positions.vue') 
+                },
+                { 
                     path: 'users', 
                     name: 'users', 
                     component: () => import('@/views/Admin/Users.vue') 
@@ -67,6 +77,11 @@ const router = createRouter({
                     path: 'pending-checklist', 
                     name: 'pendingChecklist', 
                     component: () => import('@/views/Admin/Checklist/Pending.vue') 
+                },
+                { 
+                    path: 'validated-checklist', 
+                    name: 'validatedChecklist', 
+                    component: () => import('@/views/Admin/Checklist/Validated.vue') 
                 },
             ]
         },

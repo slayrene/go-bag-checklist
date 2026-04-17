@@ -35,7 +35,7 @@ class ItemController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $item = $this->itemService->show($id);
 
@@ -45,7 +45,7 @@ class ItemController extends Controller
         ]);
     }
 
-    public function update(ItemRequest $request, string $id)
+    public function update(ItemRequest $request, int $id)
     {
         $this->itemService->update($request, $id);
 
@@ -55,7 +55,7 @@ class ItemController extends Controller
         ]);
     }
 
-    public function destroy(string $id)
+    public function destroy(int $id)
     {
         $this->itemService->delete($id);
 

@@ -1,63 +1,90 @@
 <script setup>
-    import { onMounted, ref, computed } from 'vue';
-    import Button from 'primevue/button';
-    import DataTable from 'primevue/datatable';
-    import Column from 'primevue/column';
-    import Skeleton from 'primevue/skeleton';
+    import { onMounted, ref, computed, watch } from 'vue';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import { useShowToast } from '@/composables/toast';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import DataTable from 'primevue/datatable';
+    import { Button, Paginator } from 'primevue';
+    import Column from 'primevue/column';
     import { useCategories } from '@/composables/categories';
-    const { categories, fetchCategories } = useCategories();
-    const showToast = useShowToast();
+    import { useModalStore } from '@/stores/modal';
+    import { useDelete } from '@/composables/useDelete';
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
 
     onMounted(async () => {
+        await fetchCategories(1);
+    });
+
+    const modal = useModalStore();
+
+    watch(() => modal.refetch, async () => {
         await fetchCategories();
     });
+
+    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
+    const confirmationDialog = ref(null);
+
+    const handlePageChange = (event) => {
+        fetchCategories(event.page + 1);
+    };
+
+    const { 
+        currentItemToDelete: currentCategoryToDelete, 
+        deleteItem: deleteCategory, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/categories', fetchCategories, 'category');
+
+    const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
 </script>
 
 <template>
-    <section class="app-page mx-auto w-full max-w-7xl px-8 py-8">
-        <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <header class="space-y-2">
-                <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
-                <h1 class="text-2xl font-extrabold text-slate-900">Category Management</h1>
-                <p v-if="!loading" class="text-sm text-slate-600">
-                    {{ categories.length }} categories
-                </p>
-            </header>
-            <Button label="Add Category" icon="pi pi-plus" class="bg-black! text-white! p-button-sm" />
-        </div>
+    <!-- <section class="app-page mx-auto w-full max-w-7xl px-8 py-8"> </section> -->
+    <ContentHeader :title="'Category'" :description="'Category Management'">
+        <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+    </ContentHeader>
 
-        <div v-if="loading" class="space-y-4">
-            <Skeleton height="4rem" />
-            <Skeleton height="4rem" count="4" />
-        </div>
+    <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
+    <EmptyState v-else-if="categories.length === 0"
+                title="No categories yet."
+                description="Create your first category to get started."
+    />
 
-        <EmptyState 
-            v-else-if="categories.length === 0"
-            title="No categories yet."
-            description="Create categories to organize items."
-        />
-
-        <div v-else class="surface-card rounded-lg border border-slate-200">
-            <DataTable :value="categories" responsiveLayout="scroll" stripedRows>
-                <Column field="id" header="ID" style="width: 80px" />
-                <Column field="name" header="Name" />
-                <Column header="Actions" style="width: 120px" class="text-center">
-                    <template #body>
-                        <div class="flex gap-2 justify-center">
-                            <Button 
-                                icon="pi pi-pencil" 
-                                class="p-button-rounded p-button-text p-button-sm"
-                            />
-                            <Button 
-                                icon="pi pi-trash" 
-                                class="p-button-rounded p-button-text p-button-danger p-button-sm"
-                            />
-                        </div>
-                    </template>
-                </Column>
-            </DataTable>
-        </div>
-    </section>
+    <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
+        <DataTable :value="categories" stripedRows tableStyle="min-width: 50rem">
+            <Column field="id"      header="ID"             :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 5rem"/>
+            <Column field="name"    header="Category Name"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
+                <template #body="slotProps">
+                    <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
+                </template>
+            </Column>
+            <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
+                <template #body="slotProps">
+                    <ActionButtons
+                        :data="slotProps.data"
+                        @edit="modal.onOpen('category', slotProps.data)"
+                        @delete="deleteCategory(slotProps.data, confirmationDialog)"
+                    />
+                </template>
+            </Column>
+        </DataTable>
+    </div>
+    <Paginator
+        :template="{
+            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+        }"
+        :rows="rows"
+        :totalRecords="totalRecords"
+        @page="handlePageChange">
+    </Paginator>
+    <ConfirmationDialog
+        ref="confirmationDialog"
+        message="Are you sure you want to delete this category?"
+        header="Confirm Delete"
+        @accept="handleDeleteConfirm"
+    />
 </template>

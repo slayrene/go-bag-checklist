@@ -24,7 +24,7 @@ class RolePermissionSeeder extends Seeder
             Permission::create([
                 'name'        => $key,
                 'description' => $value,
-                'guard_name'  => 'api'
+                'guard_name'  => 'sanctum'
             ]);
         });
 
@@ -32,17 +32,17 @@ class RolePermissionSeeder extends Seeder
 
         $personnel = Role::create([
             'name'       => 'Personnel',
-            'guard_name' => 'api'
+            'guard_name' => 'sanctum'
         ]);
 
         $divisionRepresentative = Role::create([
             'name'       => 'Division Rep.',
-            'guard_name' => 'api'
+            'guard_name' => 'sanctum'
         ]);
 
         $superAdmin = Role::create([
             'name'       => 'Super Admin',
-            'guard_name' => 'api'
+            'guard_name' => 'sanctum'
         ]);
 
         $personnel->givePermissionTo(['browse', 'read']);

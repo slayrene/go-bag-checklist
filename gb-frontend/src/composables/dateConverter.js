@@ -11,5 +11,14 @@ export function useDateConverter() {
         }).format(new Date(date))
     }
 
-    return dateConverter;
+    const formatDateForApi = (date) => {
+        if (!date) return null;
+        
+        return new Intl.DateTimeFormat('en-CA').format(new Date(date));
+    }
+
+    return {
+        dateConverter,
+        formatDateForApi
+    }
 }

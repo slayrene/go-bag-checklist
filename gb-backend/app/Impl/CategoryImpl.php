@@ -7,14 +7,19 @@ namespace App\Impl;
 use App\DTOs\CategoryDTO;
 use App\Services\CategoryService;
 use App\Models\Category;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
 class CategoryImpl implements CategoryService
 {
-    public function index(): array
+    public function index(): LengthAwarePaginator
     {
-        return Category::with('items')->orderBy('name')->get()->toArray();
+        return Category::select('id', 'name', 'created_at')
+            ->with('items')
+            ->orderBy('name')
+            ->paginate(10)
+            ->through(fn (Category $category) => $this->convertToDTO($category));
     }
 
     public function show($id): array
@@ -48,6 +53,16 @@ class CategoryImpl implements CategoryService
         DB::transaction(function () use ($id) {
             Category::findOrFail($id)->delete();
         });
+    }
+
+    private function convertToDTO(Category $category)
+    {
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'created_at' => $category->created_at,
+            'items' => $category->items ?? [],
+        ];
     }
 }
 

@@ -5,17 +5,18 @@ namespace App\Impl;
 use App\DTOs\SemesterDTO;
 use App\Models\Semester;
 use App\Services\SemesterService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 
 class SemesterImpl implements SemesterService
 {
-	public function index(): array
+	public function index(): LengthAwarePaginator
 	{
-		return Semester::orderByDesc('year')
-                        ->orderBy('name')
-                        ->get()
-                        ->toArray();
+		return Semester::select('id', 'name', 'year', 'created_at')
+			->orderByDesc('year')
+			->paginate(10)
+			->through(fn (Semester $semester) => $this->convertToDTO($semester));
 	}
 
 	public function show($id): array
@@ -49,5 +50,15 @@ class SemesterImpl implements SemesterService
 		DB::transaction(function () use ($id) {
 			Semester::findOrFail($id)->delete();
 		});
+	}
+
+	private function convertToDTO(Semester $semester)
+	{
+		return [
+			'id' => $semester->id,
+			'name' => $semester->name,
+			'year' => $semester->year,
+			'created_at' => $semester->created_at,
+		];
 	}
 }

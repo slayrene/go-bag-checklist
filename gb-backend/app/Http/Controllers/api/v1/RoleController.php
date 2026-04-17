@@ -27,7 +27,7 @@ class RoleController extends Controller
     }
 
     // ACCEPT REQUEST TO GET SINGLE ROLE
-    public function show($id) {
+    public function show(int $id) {
         $role = $this->roleService->show($id);
 
         return response()->json([
@@ -57,7 +57,7 @@ class RoleController extends Controller
     }
 
     // ACCEPT REQUEST TO DELETE ROLE
-    public function destroy($id) {
+    public function destroy(int $id) {
         $this->roleService->delete($id);
 
         return response()->json([

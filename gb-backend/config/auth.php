@@ -38,6 +38,11 @@ return [
     */
 
     'guards' => [
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'users',
+        ],
+
         'api' => [
             'driver' => 'session',
             'provider' => 'users',

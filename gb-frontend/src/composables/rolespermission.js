@@ -6,16 +6,25 @@ export function useRolesPermission() {
     const permissions = ref([])
     const error = ref(null)
     const loading = ref(false)
+    const currentPage = ref(1)
+    const totalRecords = ref(0)
+    const rows = ref(10)
 
-    const fetchRoles = async () => {
+    const fetchRoles = async (page = 1) => {
         loading.value = true
         error.value = null
 
         try {
-            const response = await api.get('/v1/roles')
+            const response = await api.get('/v1/roles', {
+                params: { page }
+            })
 
             if (response.data.success) {
-                roles.value = response.data.roles?.data || response.data.roles || []
+                const paginationData = response.data.roles
+                roles.value = paginationData.data || []
+                totalRecords.value = paginationData.total || 0
+                currentPage.value = paginationData.current_page || 1
+                rows.value = paginationData.per_page || 10
             } else {
                 console.error('Error fetching roles:', response.data.message)
             }
@@ -51,6 +60,9 @@ export function useRolesPermission() {
         permissions,
         error,
         loading,
+        currentPage,
+        totalRecords,
+        rows,
         fetchRoles,
         fetchPermissions
     }
