@@ -7,6 +7,7 @@
     import { useDateConverter } from '@/composables/dateConverter';
     import { useGetInitial } from '@/composables/getInitial';
     import { useShowToast } from '@/composables/toast';
+    import { useModalStore } from '@/stores/modal';
     import { onMounted, ref, watch } from 'vue';
 
     onMounted(async () => {
@@ -14,15 +15,15 @@
     });
 
     // COMPOSABLES
-    const dateConverter = useDateConverter();
+    const { dateConverter } = useDateConverter();
     const getInitial    = useGetInitial();
     const toast = useShowToast();
+    const modal = useModalStore();
 
     // REACTIVE VARIABLES
     const gobags = ref([]);
     const user = ref([]);
     const isLoading = ref(true);
-    const refetch = ref(1);
         
     /**
      * THIS LISTENS TO EVERY CHANGES
@@ -30,8 +31,10 @@
      * IF IT CHANGED, THEN CALL fetchGobag()
      * TO REFETCH THE DATA (REFRESH THE PAGE)
      **/
-    watch(refetch, () => {
-        fetchGobag(user.value.id);
+    watch(() => modal.refetch, () => {
+        if (user.value?.id) {
+            fetchGobag(user.value.id);
+        }
     });
     
     const fetchUser = async () => {
@@ -85,7 +88,7 @@
     const processDeleteResponse = (response) => {
         if (response.data?.success) {
             toast('success', response.data?.message);
-            refetch.value++;
+            modal.refetch++;
         }
     };
 </script>
@@ -135,10 +138,15 @@
 
                         <!-- Action Buttons -->
                         <div class="flex items-center gap-1.5">
-                            <Button 
-                                icon="pi pi-pencil" 
-                                class="p-button-rounded p-button-text p-button-sm"
-                            />
+                            <span :class="gobag?.status == 'validated' ? 'cursor-not-allowed' : ''">
+                                <Button 
+                                    @click="modal.onOpen('updateGobagHistory', gobag)"
+                                    :disabled="gobag?.status == 'validated'"
+                                    :class="gobag?.status == 'validated' ? 'pointer-events-none' : ''"
+                                    class="p-button-rounded p-button-text p-button-sm"
+                                    icon="pi pi-pencil" 
+                                />
+                            </span>
                             <span :class="gobag?.status == 'validated' ? 'cursor-not-allowed' : ''">
                                 <Button 
                                     @click="handleDelete(gobag?.id)"
