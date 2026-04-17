@@ -43,10 +43,13 @@ Route::prefix('v1')->group(function () {
         Route::controller(GobagController::class)->group(function () {
             Route::get('/gobags', 'index');
             Route::get('/gobags/validated', 'validatedGobags');
-            Route::get('/gobags', 'index');
             Route::get('/gobags/pending-count', 'getCount');
+            Route::get('/gobags/{id}', 'show');
+            Route::get('/gobags/user/{id}', 'userGobags');
             Route::post('/gobags', 'store');
+            Route::put('/gobags/{id}', 'update');
             Route::put('/gobags/validate/{id}', 'validateGobag');
+            Route::delete('/gobags/{id}', 'delete');
         });
 
         Route::controller(ItemController::class)->group(function () {

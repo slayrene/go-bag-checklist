@@ -49,6 +49,26 @@ class GobagController extends Controller
         ]);
     }
 
+    public function show(string $id)
+    {
+        $gobag = $this->gobagService->show($id);
+
+        return response()->json([
+            'success' => true,
+            'gobag' => $gobag
+        ]);
+    }
+
+    public function userGobags(int $id)
+    {
+        $gobags = $this->gobagService->userGobags($id);
+
+        return response()->json([
+            'success' => true,
+            'gobags'  => $gobags
+        ]);
+    }
+
     public function store(GobagRequest $request)
     {
         $this->gobagService->store($request);
@@ -69,26 +89,19 @@ class GobagController extends Controller
         ]);
     }
 
-    public function show(string $id)
+    public function update(GobagRequest $request, string $id)
     {
-        $gobag = $this->gobagService->show($id);
-
+        $this->gobagService->update($request, $id);
 
         return response()->json([
             'success' => true,
-            'gobag' => $gobag
+            'message' => 'Gobag Successfully Updated'
         ]);
     }
 
-    public function update(GobagRequest $request, string $id)
-    {
-
-    }
-
-    public function destroy(string $id)
+    public function delete(int $id)
     {
         $this->gobagService->delete($id);
-
 
         return response()->json([
             'success' => true,

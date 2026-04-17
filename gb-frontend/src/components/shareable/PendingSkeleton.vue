@@ -4,7 +4,7 @@
 <template>
     <div class="grid gap-4 md:grid-cols-3">
         <div
-            v-for="index in 3"
+            v-for="index in 6"
             :key="index"
             class="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
         >

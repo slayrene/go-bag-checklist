@@ -34,6 +34,11 @@ class GobagImpl implements GobagService
         ])->through(fn($gobag) => $this->convertToDTO($gobag));
     }
 
+    public function getCount(): int
+    {   
+        return Gobag::whereNot('status', 'validated')->count();
+    }
+
     public function show($id): array
     {
         $gobag = Gobag::with(['user', 'semester', 'items'])->findOrFail($id);
@@ -41,9 +46,16 @@ class GobagImpl implements GobagService
         return $gobag->toArray();
     }
 
-    public function getCount(): int
-    {   
-        return Gobag::whereNot('status', 'validated')->count();
+    public function userGobags(int $id): LengthAwarePaginator 
+    {
+        return Gobag::where('user_id', $id)
+        ->paginate(10, [
+            'id',
+            'status',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
     }
 
     // STORE GOBAG TO DATABASE
@@ -67,6 +79,22 @@ class GobagImpl implements GobagService
 
     public function update(FormRequest $request, $id): void
     {
+        // CONVERT INPUT REQUEST TO DTO
+        $dto = GobagDTO::fromRequest($request->validated());
+
+        DB::transaction(function () use ($dto, $id) {
+            // FIND GOBAG TO UPDATE
+            $gobag = Gobag::findOrFail($id, ['id']);
+
+            // UPDATE GOBAG CORE FIELDS (e.g. semester)
+            $gobag->update($dto->toArray());
+
+            // MAP ITEMS FOR PIVOT UPDATE
+            $items = $this->mapItems($dto);
+
+            // SYNC ITEM LIST AND PIVOT VALUES
+            $gobag->items()->sync($items);
+        });
     }
 
     // VALIDATE SUBMITTED GOBAG
@@ -133,9 +161,10 @@ class GobagImpl implements GobagService
     // CONVERT GOBAG OBJECT TO DTO
     private function convertToDTO(Gobag $gobag) {
         return [
-            'id'    => $gobag->id,
-            'user'  => $gobag->user->only('name'),
-            'items' => $gobag->items->map(fn($item) => [
+            'id'     => $gobag->id,
+            'status' => $gobag->status,
+            'user'   => $gobag->user->only('name'),
+            'items'  => $gobag->items->map(fn($item) => [
                 'name'       => $item->name,
                 'initial'    => $item->pivot->initial,
                 'current'    => $item->pivot->current,
