@@ -21,7 +21,7 @@ class PositionImpl implements PositionService
 
 	public function show($id): array
 	{
-		$position = Position::findOrFail($id);
+		$position = Position::select('id', 'name')->findOrFail($id);
 
 		return $position->toArray();
 	}

@@ -50,7 +50,7 @@ class ItemImpl implements ItemService
     public function delete($id): void
     {
         DB::transaction(function () use ($id) {
-            Item::findOrFail($id)->delete();
+            Item::findOrFail($id, ['id'])->delete();
         });
     }
 

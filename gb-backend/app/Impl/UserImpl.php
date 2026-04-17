@@ -15,26 +15,31 @@ class UserImpl implements UserService
 {
     public function index(): LengthAwarePaginator
     {
-        return User::with('position', 'divisions')
-            ->withCount('gobags')
-            ->select('id', 'name', 'email', 'position_id', 'created_at')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10)
-            ->through(fn (User $user) => $this->convertToDTO($user));
+        return User::with([ 'position:id,name', 'divisions:id,name'])
+                    ->withCount('gobags')
+                    ->select('id', 'name', 'email', 'position_id', 'created_at')
+                    ->orderBy('created_at', 'desc')
+                    ->paginate(10)
+                    ->through(fn (User $user) => $this->convertToDTO($user));
     }
 
     public function show($id): array
     {
-        $user = User::findOrFail($id);
+        $user = User::select('id', 'name', 'email')
+                ->with(['divisions:id,name'])
+                ->findOrFail($id);
+
+
+        $division = $user->divisions->first();
 
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'roles' => $user->getRoleNames(),
-            'division' => $user->divisions->isNotEmpty() ? [
-                'id' => $user->divisions->first()->id,
-                'name' => $user->divisions->first()->name,
+            'division' => $division ? [
+                'id' => $division->id,
+                'name' => $division->name,
             ] : null,
         ];
     }
@@ -75,34 +80,14 @@ class UserImpl implements UserService
             $user = User::findOrFail($id);
 
             // Get old division before update
-            $oldDivisionId = null;
-            if ($user->divisions->isNotEmpty()) {
-                $oldDivisionId = $user->divisions->first()->id;
-            }
+            $oldDivisionId = $this->getCurrentDivisionId($user);
 
             // Prepare update data
-            $updateData = $dto->toArray();
+            $user->update($dto->toArray());
 
-            $user->update($updateData);
-
-            // Sync division if provided
-            if (!empty($dto->division_id)) {
-                $newDivisionId = $dto->division_id;
-                
-                // If division changed and user was the old division's representative, clear it
-                if ($oldDivisionId && $oldDivisionId !== $newDivisionId) {
-                    Division::where('user_id', $user->id)
-                            ->where('id', $oldDivisionId)
-                            ->update(['user_id' => null]);
-                }
-                
-                $user->divisions()->sync([$newDivisionId]);
-            }
-
-            // Sync roles if provided
-            if (!empty($dto->roles)) {
-                $user->syncRoles($dto->roles);
-            }
+            // Sync division and roles after update
+            $this->syncDivision($user, $dto->division_id, $oldDivisionId);
+            $this->syncRoles($user, $dto->roles);
         });
     }
 
@@ -143,5 +128,35 @@ class UserImpl implements UserService
             ] : null,
             'created_at' => $user->created_at,
         ];
+    }
+
+    private function getCurrentDivisionId(User $user): int
+    {
+        return $user->divisions->first()?->id;
+    }
+
+    private function syncDivision(User $user, ?int $newDivisionId, ?int $oldDivisionId): void
+    {
+        if (empty($newDivisionId)) {
+            return;
+        }
+
+        // If division changed and user was the old division's representative, clear it
+        if ($oldDivisionId && $oldDivisionId !== $newDivisionId) {
+            Division::where('user_id', $user->id)
+                ->where('id', $oldDivisionId)
+                ->update(['user_id' => null]);
+        }
+
+        $user->divisions()->sync([$newDivisionId]);
+    }
+
+    private function syncRoles(User $user, ?array $roles): void
+    {
+        if (empty($roles)) {
+            return;
+        }
+
+        $user->syncRoles($roles);
     }
 }
