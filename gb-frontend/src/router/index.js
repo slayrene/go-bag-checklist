@@ -19,19 +19,24 @@ const router = createRouter({
             path: '/checklist',
             name: 'checklist',
             component: Checklist,
-            requireAuth: true,
+            meta: {
+                requiresAuth: true
+            }
         },
         {
             path: '/gobag-history',
             name: 'gobagHistory',
             component: GobagHistory,
-            requireAuth: true,
+            meta: {
+                requiresAuth: true
+            }
         },
         // INTENDED ROUTES FOR ADMIN STUFF
         {
             path: '/admin',
             component: AppLayout,
             meta: { 
+                requiresAuth: true,
                 requiresRole: 'Super Admin' 
             },
             children: [
@@ -101,17 +106,24 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from) => {
+    const { user, fetchCurrentUser } = useUser()
+    const requiresAuth = to.meta?.requiresAuth
     const requiredRole = to.meta?.requiresRole
     
-    if (requiredRole) {
-        const { user, fetchCurrentUser } = useUser()
-        
-        // Fetch user if not already loaded
-        if (!user.value) {
-            await fetchCurrentUser()
+    // Fetch user if not already loaded
+    if (!user.value) {
+        await fetchCurrentUser()
+    }
+   
+    // Check if route requires authentication
+    if (requiresAuth && !user.value) {
+        return {
+            name: 'home'
         }
-        
-        // Check if user has the required role
+    }
+   
+    // Check if user has the required role
+    if (requiredRole) {
         if (!user.value || !user.value.roles?.includes(requiredRole)) {
             return { name: 'home' }
         }
