@@ -3,6 +3,7 @@
     import UserLayout from '@/components/layout/UserLayout.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import { Button } from 'primevue';
     import { useDateConverter } from '@/composables/dateConverter';
     import { useGetInitial } from '@/composables/getInitial';
@@ -24,6 +25,8 @@
     const gobags = ref([]);
     const user = ref([]);
     const isLoading = ref(true);
+    const confirmationDialog = ref(null);
+    const currentGobagToDelete = ref(null);
         
     /**
      * THIS LISTENS TO EVERY CHANGES
@@ -60,15 +63,27 @@
         }
     };
 
-    const handleDelete = async (gobagId) => {
+    const handleDelete = (gobag) => {
+        currentGobagToDelete.value = gobag;
+        confirmationDialog.value?.showConfirm('Are you sure you want to delete this go-bag?');
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!currentGobagToDelete.value?.id) {
+            return;
+        }
+
         try {
-            const response = await api.delete(`/v1/gobags/${gobagId}`);
+            const response = await api.delete(`/v1/gobags/${currentGobagToDelete.value.id}`);
             processDeleteResponse(response);
         }
         catch (error) {
-
+            toast('error', error.response?.data?.message || 'Failed to delete go-bag.');
         }
-    }
+        finally {
+            currentGobagToDelete.value = null;
+        }
+    };
 
     const processUserResponse = (response) => {
         if (response.data?.success) {
@@ -149,7 +164,7 @@
                             </span>
                             <span :class="gobag?.status == 'validated' ? 'cursor-not-allowed' : ''">
                                 <Button 
-                                    @click="handleDelete(gobag?.id)"
+                                    @click="handleDelete(gobag)"
                                     :disabled="gobag?.status == 'validated'"
                                     :class="gobag?.status == 'validated' ? 'pointer-events-none' : ''"
                                     class="p-button-rounded p-button-text p-button-danger p-button-sm"
@@ -204,5 +219,12 @@
                 </div>
             </article>
         </div>
+
+        <ConfirmationDialog
+            ref="confirmationDialog"
+            message="Are you sure you want to delete this go-bag?"
+            header="Confirm Delete"
+            @accept="handleDeleteConfirm"
+        />
     </UserLayout>
 </template>
