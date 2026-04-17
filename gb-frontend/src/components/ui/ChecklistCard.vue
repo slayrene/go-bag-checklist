@@ -10,7 +10,7 @@
     })
 
     const modal = useModalStore();
-    const dateConverter = useDateConverter();
+    const { dateConverter } = useDateConverter();
 
     const getInitial = (name) => {
         if (!name) return '?'

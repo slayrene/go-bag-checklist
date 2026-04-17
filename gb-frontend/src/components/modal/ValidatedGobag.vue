@@ -11,7 +11,7 @@
     })
 
     const modal = useModalStore()
-    const dateConverter = useDateConverter()
+    const { dateConverter } = useDateConverter()
 
     const items = computed(() => {
         return Array.isArray(props.gobag?.items) 
