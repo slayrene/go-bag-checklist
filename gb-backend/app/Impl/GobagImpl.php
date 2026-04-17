@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class GobagImpl implements GobagService
 {
     // RETURNS PAGINATED GOBAG
-    public function index()
+    public function index(): LengthAwarePaginator
     {
         return Gobag::where('status', 'submitted')->paginate(10, [
             'id',

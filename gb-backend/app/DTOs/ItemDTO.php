@@ -5,9 +5,9 @@ namespace App\DTOs;
 class ItemDTO
 {
     public function __construct(
-        public string $name,
-        public int  $prescribe_quantity,
-        public int  $category_id,
+        public readonly string $name,
+        public readonly int  $prescribe_quantity,
+        public readonly int  $category_id,
     ) {}
 
     public static function fromRequest(array $data) : self 

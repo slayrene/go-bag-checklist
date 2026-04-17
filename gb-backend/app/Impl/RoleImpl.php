@@ -54,7 +54,10 @@ class RoleImpl implements RoleService
          * 2. STORE NEW ROLE TO DB
          */ 
         DB::transaction(function() use($dto) {
-            $role = Role::create(['name' => $dto->name]);
+            $role = Role::create([
+                'name' => $dto->name,
+                'guard_name' => 'sanctum'
+            ]);
 
             // ASSING PERMISSION TO THE ROLE
             $role->givePermissionTo(Permission::whereIn('id', $dto->permissionId)->get());

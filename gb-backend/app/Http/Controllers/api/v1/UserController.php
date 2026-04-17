@@ -32,7 +32,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $user = $this->userService->show($id);
 
@@ -42,7 +42,27 @@ class UserController extends Controller
         ]);
     }
 
-    public function gobags(string $id)
+    public function store(UserRequest $request)
+    {
+        $this->userService->store($request);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User created successfully',
+        ], 201);
+    }
+
+    public function update(UserRequest $request, int $id)
+    {
+        $this->userService->update($request, $id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User updated successfully',
+        ]);
+    }
+
+    public function gobags(int $id)
     {
         $gobags = $this->userService->gobags($id);
 
@@ -52,7 +72,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function delete(string $id)
+    public function delete(int $id)
     {
         $this->userService->delete($id);
 

@@ -35,7 +35,7 @@ class SemesterController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $semester = $this->semesterService->show($id);
 
@@ -45,7 +45,7 @@ class SemesterController extends Controller
         ]);
     }
 
-    public function update(SemesterRequest $request, string $id)
+    public function update(SemesterRequest $request, int $id)
     {
         $this->semesterService->update($request, $id);
 
@@ -55,7 +55,7 @@ class SemesterController extends Controller
         ]);
     }
 
-    public function destroy(string $id)
+    public function destroy(int $id)
     {
         $this->semesterService->delete($id);
 

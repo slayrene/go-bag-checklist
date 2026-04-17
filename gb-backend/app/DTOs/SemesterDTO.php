@@ -5,10 +5,10 @@ namespace App\DTOs;
 class SemesterDTO
 {
     public function __construct(
-        public string $name,
-        public int $year,
-        public string $start_date,
-        public string $end_date,
+        public readonly string $name,
+        public readonly int $year,
+        public readonly string $start_date,
+        public readonly string $end_date,
     ) {}
 
     public static function fromRequest(array $data): self

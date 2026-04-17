@@ -1,29 +1,48 @@
 <script setup>
-    import { onMounted, ref, computed } from 'vue';
-    import Button from 'primevue/button';
+    import { onMounted, ref, computed, watch } from 'vue';
+    import { Button, Paginator } from 'primevue';
     import Tabs from 'primevue/tabs';
     import TabList from 'primevue/tablist';
     import Tab from 'primevue/tab';
     import TabPanels from 'primevue/tabpanels';
     import TabPanel from 'primevue/tabpanel';
-    import Skeleton from 'primevue/skeleton';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import api from '@/axios/api';
-    import { useShowToast } from '@/composables/toast';
+    import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import { useCategories } from '@/composables/categories';
+    import { useModalStore } from '@/stores/modal';
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import ActionButtons from '@/components/shareable/ActionButtons.vue';
+    import { useDelete } from '@/composables/useDelete';
 
-    const { categories, fetchCategories } = useCategories();
-    const showToast = useShowToast();
+    onMounted(async () => {
+        await fetchCategories();
+    });
+
+    const modal = useModalStore();
+
+    // Watch for refetch trigger from modal store
+    watch(() => modal.refetch, async () => {
+        await fetchCategories();
+    });
+
+    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
+    const confirmationDialog = ref(null);
+    
+    const handlePageChange = (event) => {
+        fetchCategories(event.page + 1);
+    }
+
+    const { 
+        currentItemToDelete, 
+        deleteItem, 
+        handleDeleteConfirm 
+    } = useDelete('/v1/items', fetchCategories, 'item');
 
     // Computed total items count
     const totalItems = computed(() => {
         return categories.value
                         .flatMap(cat => cat.items || [])
                         .length;
-    });
-
-    onMounted(async () => {
-        await fetchCategories();
     });
 </script>
 
@@ -37,20 +56,15 @@
                     {{ categories.length }} categories • {{ totalItems }} total items
                 </p>
             </header>
-            <Button label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  />
+            <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  />
         </div>
-
-        <div v-if="loading" class="space-y-4">
-            <Skeleton height="2rem" class="mb-4" />
-            <Skeleton height="14rem" count="3" />
-        </div>
-
-        <EmptyState v-else-if="categories.length === 0"
+        <LoadingSkeleton :loading="loading" />
+        <EmptyState v-if="!loading && categories.length === 0"
                     title="No items yet."
                     description="Add items to get started."
         />
 
-        <Tabs v-else value="0" scrollable>
+        <Tabs v-if="!loading && categories.length > 0" value="0" scrollable>
             <TabList>
                 <Tab v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
                     {{ category.name }} ({{ category.items?.length || 0 }})
@@ -64,14 +78,32 @@
                             <div class="flex-1">
                                 <h4 class="font-medium text-slate-900">{{ item.name }}</h4>
                             </div>
-                            <div class="flex gap-2 ml-4">
-                                <Button icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm" />
-                                <Button icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger p-button-sm" />
-                            </div>
+                            <ActionButtons
+                                :data="item"
+                                @edit="modal.onOpen('item', item)"
+                                @delete="deleteItem(item, confirmationDialog)"
+                            />
                         </div>
                     </div>
                 </TabPanel>
             </TabPanels>
         </Tabs>
+        <Paginator
+            :template="{
+                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+            }"
+            :rows="rows"
+            :totalRecords="totalRecords"
+            @page="handlePageChange">
+        </Paginator>
     </section>
+    <ConfirmationDialog
+        ref="confirmationDialog"
+        message="Are you sure you want to delete this item?"
+        header="Confirm Delete"
+        @accept="handleDeleteConfirm"
+    />
 </template>

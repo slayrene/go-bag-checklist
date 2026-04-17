@@ -35,7 +35,7 @@ class DivisionController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $division = $this->divisionService->show($id);
 
@@ -45,7 +45,7 @@ class DivisionController extends Controller
         ]);
     }
 
-    public function update(DivisionRequest $request, string $id)
+    public function update(DivisionRequest $request, int $id)
     {
         $this->divisionService->update($request, $id);
 
@@ -55,7 +55,7 @@ class DivisionController extends Controller
         ]);
     }
 
-    public function destroy(string $id)
+    public function destroy(int $id)
     {
         $this->divisionService->delete($id);
 

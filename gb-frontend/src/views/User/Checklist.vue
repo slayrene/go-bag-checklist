@@ -65,8 +65,8 @@
     // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
     const processPageData = (categoryResponse, divisionResponse) => {
         if (categoryResponse.data?.success && divisionResponse.data?.success) {   
-            categories.value = categoryResponse.data.categories;
-            divisions.value  = divisionResponse.data.divisions;
+            categories.value = categoryResponse.data.categories?.data || categoryResponse.data.categories || [];
+            divisions.value  = divisionResponse.data.divisions?.data || divisionResponse.data.divisions || [];
         }
     };
 
