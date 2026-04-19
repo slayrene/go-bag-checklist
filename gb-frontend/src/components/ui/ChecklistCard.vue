@@ -1,14 +1,20 @@
 <script setup>
     import { useModalStore } from '@/stores/modal'
     import { useDateConverter } from '@/composables/dateConverter';
+    import { Button } from 'primevue';
 
     defineProps({
         gobags: {
             type: Array,
             default: () => []
+        },
+        withActions: {
+            type: Boolean,
+            default: false
         }
     })
 
+    const emit = defineEmits(['edit', 'delete'])
     const modal = useModalStore();
     const { dateConverter } = useDateConverter();
 
@@ -46,30 +52,51 @@
                 </div>
             </div>
 
-            <span
-                class="shrink-0 mt-0.5 rounded px-2.5 py-1 text-[9px] font-semibold uppercase tracking-widest border"
-                :class="gobag?.semester?.name === 'First Semester'
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-amber-50 text-amber-800 border-amber-200'"
-            >
-                {{ gobag?.semester?.name }}
-            </span>
+            <div class="shrink-0 flex flex-col items-end gap-2 mt-0.5">
+                <span
+                    class="rounded px-2.5 py-1 text-[9px] font-semibold uppercase tracking-widest border"
+                    :class="gobag?.semester?.name === 'First Semester'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'"
+                >
+                    {{ gobag?.semester?.name }}
+                </span>
+
+                <!-- Action Buttons (only shown when withActions is true) -->
+                <div v-if="withActions" class="flex items-center gap-1.5" @click.stop>
+                    <span :class="gobag?.status === 'validated' ? 'cursor-not-allowed' : ''">
+                        <Button
+                            @click="emit('edit', gobag)"
+                            :disabled="gobag?.status === 'validated'"
+                            :class="gobag?.status === 'validated' ? 'pointer-events-none' : ''"
+                            class="p-button-rounded p-button-text p-button-sm"
+                            icon="pi pi-pencil"
+                        />
+                    </span>
+                    <span :class="gobag?.status === 'validated' ? 'cursor-not-allowed' : ''">
+                        <Button
+                            @click="emit('delete', gobag)"
+                            :disabled="gobag?.status === 'validated'"
+                            :class="gobag?.status === 'validated' ? 'pointer-events-none' : ''"
+                            class="p-button-rounded p-button-text p-button-danger p-button-sm"
+                            icon="pi pi-trash"
+                        />
+                    </span>
+                </div>
+            </div>
         </header>
 
         <!-- Body -->
         <div class="px-5 py-4 space-y-3">
-
-            <!-- Section meta -->
             <div class="flex items-center justify-between">
                 <span class="text-[9px] font-semibold uppercase tracking-[0.14em] text-stone-400">
-                    Pending Items
+                    {{ gobag?.status === 'submitted' ? 'Pending Items' : 'Validated Items' }}
                 </span>
                 <span class="rounded px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100">
                     {{ gobag?.items?.length ?? 0 }} total
                 </span>
             </div>
 
-            <!-- Column labels -->
             <div class="grid grid-cols-[1fr_56px_56px_80px] pl-9 pr-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-400">
                 <span>Item</span>
                 <span class="text-center">Initial</span>
@@ -77,27 +104,23 @@
                 <span class="text-center">Remarks</span>
             </div>
 
-            <!-- Item rows -->
             <div class="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
                 <div
                     v-for="(item, itemIndex) in gobag?.items"
                     :key="`pending-item-${index}-${itemIndex}`"
                     class="relative grid grid-cols-[1fr_56px_56px_56px] items-center pl-9 pr-3 py-3 transition-colors hover:bg-stone-50"
                 >
-                    <!-- Status dot -->
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-
                     <span class="text-[13px] text-stone-800 leading-snug pr-2">{{ item?.name }}</span>
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.initial ?? '—' }}</span>
                     <span class="text-center text-[13px] font-medium text-stone-700">{{ item?.current ?? '—' }}</span>
                     <div class="flex justify-center">
-                        <span :class="!item?.remarks ? 'italic': ''" class="inline-flex items-center px-6 py-4 justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
+                        <span :class="!item?.remarks ? 'italic' : ''" class="inline-flex items-center px-6 py-4 justify-center w-8 h-6 rounded border border-stone-200 bg-stone-50 text-[11px] font-medium text-stone-500">
                             {{ item?.remarks ?? 'None' }}
                         </span>
                     </div>
                 </div>
             </div>
-
         </div>
     </article>
 </template>
