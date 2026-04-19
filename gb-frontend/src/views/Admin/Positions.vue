@@ -13,7 +13,6 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import PositionModal from '@/components/modal/PositionModal.vue';
 
-
     onMounted(async () => {
         await fetchPositions(1);
     });
@@ -29,6 +28,7 @@
     const { positions, loading, fetchPositions, totalRecords, rows, currentPage } = usePositions();
 
     const confirmationDialog = ref(null);
+    const first = ref(0);
 
     const handlePageChange = (event) => {
         fetchPositions(event.page + 1);
@@ -73,18 +73,19 @@
                 </template>
             </Column>
         </DataTable>
+        <Paginator
+            v-model:first="first"
+            :template="{
+                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+            }"
+            :rows="rows"
+            :totalRecords="totalRecords"
+            @page="handlePageChange">
+        </Paginator>
     </div>
-    <Paginator
-        :template="{
-            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-        }"
-        :rows="rows"
-        :totalRecords="totalRecords"
-        @page="handlePageChange">
-    </Paginator>
     <PositionModal />
     <ConfirmationDialog
         ref="confirmationDialog"

@@ -24,6 +24,7 @@
     const modal = useModalStore();
     const userGobags = ref({});
     const confirmationDialog = ref(null);
+    const first = ref(0);
 
     const handlePageChange = (event) => {
         fetchUsers(event.page + 1);
@@ -143,19 +144,19 @@
                 </template>
             </Column>
         </DataTable>
+        <Paginator
+            v-model:first="first"
+            :template="{
+                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
+                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
+                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
+                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
+            }"
+            :rows="rows"
+            :totalRecords="totalRecords"
+            @page="handlePageChange">
+        </Paginator>
     </div>
-
-    <Paginator
-        :template="{
-            '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-            '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-            '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-            default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-        }"
-        :rows="rows"
-        :totalRecords="totalRecords"
-        @page="handlePageChange">
-    </Paginator>
 
     <ConfirmationDialog
         ref="confirmationDialog"

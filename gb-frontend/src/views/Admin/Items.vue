@@ -27,6 +27,7 @@
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
     const confirmationDialog = ref(null);
+    const first = ref(0);
     
     const handlePageChange = (event) => {
         fetchCategories(event.page + 1);
@@ -89,6 +90,7 @@
             </TabPanels>
         </Tabs>
         <Paginator
+            v-model:first="first"
             :template="{
                 '640px': 'PrevPageLink CurrentPageReport NextPageLink',
                 '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
