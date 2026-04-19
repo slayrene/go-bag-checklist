@@ -130,7 +130,7 @@ class UserImpl implements UserService
         ];
     }
 
-    private function getCurrentDivisionId(User $user): int
+    private function getCurrentDivisionId(User $user): ?int
     {
         return $user->divisions->first()?->id;
     }
