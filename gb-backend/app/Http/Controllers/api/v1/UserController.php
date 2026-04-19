@@ -42,6 +42,16 @@ class UserController extends Controller
         ]);
     }
 
+    public function getCount()
+    {
+        $count = $this->userService->getCount();
+
+        return response()->json([
+            'success' => true,
+            'count' => $count
+        ]);
+    }
+
     public function store(UserRequest $request)
     {
         $this->userService->store($request);

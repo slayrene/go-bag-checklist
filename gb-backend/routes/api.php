@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
         Route::controller(UserController::class)->group(function () {
             Route::get('/auth/me', 'me');
             Route::get('/users', 'index');
+            Route::get('/users/count', 'getCount');
             Route::get('/users/{id}', 'show');
             Route::get('/users/gobags/{id}', 'gobags');
             Route::post('/users', 'store');
@@ -44,6 +45,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/gobags', 'index');
             Route::get('/gobags/validated', 'validatedGobags');
             Route::get('/gobags/pending-count', 'getCount');
+            Route::get('/gobags/gobags-count', 'getGobagsCount');
+            Route::get('/gobags/validated-count', 'getValidatedCount');
             Route::get('/gobags/{id}', 'show');
             Route::get('/gobags/user/{id}', 'userGobags');
             Route::post('/gobags', 'store');
