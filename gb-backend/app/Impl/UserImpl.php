@@ -15,7 +15,7 @@ class UserImpl implements UserService
 {
     public function index(): LengthAwarePaginator
     {
-        return User::with([ 'position:id,name', 'divisions:id,name'])
+        return User::with([ 'position:id,name', 'divisions:id,name,code'])
                     ->withCount('gobags')
                     ->select('id', 'name', 'email', 'position_id', 'created_at')
                     ->orderBy('created_at', 'desc')
@@ -125,6 +125,7 @@ class UserImpl implements UserService
             'division' => $user->divisions->isNotEmpty() ? [
                 'id' => $user->divisions->first()->id,
                 'name' => $user->divisions->first()->name,
+                'code' => $user->divisions->first()->code,
             ] : null,
             'created_at' => $user->created_at,
         ];

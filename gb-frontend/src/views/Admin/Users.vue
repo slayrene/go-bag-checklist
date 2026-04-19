@@ -95,7 +95,7 @@
                 <template #body="slotProps">
                     <div class="flex flex-wrap gap-1.5">
                         <Tag v-if="slotProps.data.division" 
-                            :value="slotProps.data.division.name" 
+                            :value="slotProps.data.division.code" 
                             severity="info" 
                             class="bg-blue-50 text-blue-600 font-medium px-2 py-0.5 text-xs"
                         />
