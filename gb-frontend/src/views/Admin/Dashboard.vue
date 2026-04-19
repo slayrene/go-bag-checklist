@@ -2,17 +2,15 @@
     import DashboardCard from '@/components/ui/DashboardCard.vue';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { ref, computed, onMounted } from 'vue';
+    import { useShowToast } from '@/composables/toast';
+    import { useDashboardMetrics } from '@/composables/dashboard';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
     const { visible } = useSidebarVisibleStore();
-    const metrics = ref({
-        totalSubmissions: 156,
-        pendingValidation: 23,
-        validated: 127,
-        rejected: 6,
-        completionRate: 81.4,
-        avgValidationTime: '2.3 hrs',
+    const showToast = useShowToast();
+    const { users, pendings, validated, gobags, fetchAll } = useDashboardMetrics(showToast);
 
-    });
+    onMounted(fetchAll);
 
     const recentSubmissions = ref([
         { id: 1, user: 'John Doe', semester: 'Fall 2026', status: 'pending', items: 12, date: '2 hrs ago' },
@@ -27,17 +25,13 @@
 </script>
 
 <template>
-    <section class="mx-auto w-full max-w-7xl space-y-6">
-        <header class="space-y-1">
-            <p class="section-caption uppercase tracking-[0.16em]">Admin</p>
-            <h1 class="section-title font-extrabold">Dashboard</h1>
-        </header>
-
+    <ContentHeader :title="'Admin'" :description="'Dashboard Overview'"/>
+    <div  class="space-y-5">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <DashboardCard title="Total Submissions"    :value="metrics.totalSubmissions"   desc="All time submissions" />
-            <DashboardCard title="Pending Validation"   :value="metrics.pendingValidation"  desc="Awaiting review"      valueColor="text-amber-600 dark:text-amber-400" />
-            <DashboardCard title="Validated"            :value="metrics.validated"          desc="Submissions approved" valueColor="text-green-600 dark:text-green-400" />
-            <DashboardCard title="Total Users"          :value="metrics.avgValidationTime"  desc="Active users"         valueColor="text-blue-600 dark:text-blue-400" />
+            <DashboardCard title="Total Submissions"    :value="gobags"     desc="All time submissions" />
+            <DashboardCard title="Validated"            :value="validated"  desc="Submissions approved" valueColor="text-green-600 dark:text-green-400" />
+            <DashboardCard title="Pending Validation"   :value="pendings"   desc="Awaiting review"      valueColor="text-amber-600 dark:text-amber-400" />
+            <DashboardCard title="Total Users"          :value="users"      desc="Active users"         valueColor="text-blue-600 dark:text-blue-400" />
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3">
@@ -102,5 +96,5 @@
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 </template>

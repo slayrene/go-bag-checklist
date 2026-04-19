@@ -49,6 +49,26 @@ class GobagController extends Controller
         ]);
     }
 
+    public function getGobagsCount()
+    {
+        $count = $this->gobagService->getGobagsCount();
+
+        return response()->json([
+            'success' => true,
+            'count'   => $count
+        ]);
+    }
+
+    public function getValidatedCount()
+    {
+        $count = $this->gobagService->getValidatedCount();
+
+        return response()->json([
+            'success' => true,
+            'count'   => $count
+        ]);
+    }
+
     public function show(string $id)
     {
         $gobag = $this->gobagService->show($id);

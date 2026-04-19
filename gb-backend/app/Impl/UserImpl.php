@@ -44,6 +44,11 @@ class UserImpl implements UserService
         ];
     }
 
+    public function getCount(): int
+    {
+        return User::count();
+    }
+
     // GET USER'S GOBAGS
     public function gobags($id) 
     {

@@ -39,6 +39,16 @@ class GobagImpl implements GobagService
         return Gobag::whereNot('status', 'validated')->count();
     }
 
+    public function getValidatedCount(): int
+    {   
+        return Gobag::where('status', 'validated')->count();
+    }
+
+    public function getGobagsCount(): int
+    {   
+        return Gobag::count();
+    }
+
     public function show($id): array
     {
         $gobag = Gobag::with(['user', 'semester', 'items'])->findOrFail($id);
