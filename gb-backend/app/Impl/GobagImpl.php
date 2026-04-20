@@ -138,17 +138,18 @@ class GobagImpl implements GobagService
     }
 
     // VALIDATE SUBMITTED GOBAG
-    public function validateGobag(int $id, FormRequest $request):void 
+    public function validateGobag(int $id, FormRequest $request): string 
     {
         // CONVERT VALIDATED REQUEST INTO A DTO
         $dto = ValidateGobagDTO::formRequest($request->validated());
+        $status = $this->processStatus($dto);
 
-        DB::transaction(function() use($id, $dto) {
+        DB::transaction(function() use($id, $dto, $status) {
             // FIND GOBAG AND GET ONLY THE ID
             $gobag = Gobag::where('id', $id)->first(['id']);
 
             // UPDATE GOBAG STATUS TO VALIDATED
-            $gobag->update(['status' => $this->processStatus($dto)]);
+            $gobag->update(['status' => $status]);
 
             // mapUpdates() RETURNS A CLEAN ARRAY FOR VALIDATION UPDATES 
             $updates = $this->mapUpdates($gobag, $dto);
@@ -156,6 +157,8 @@ class GobagImpl implements GobagService
             // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
             $gobag->items()->syncWithoutDetaching($updates);
         });
+
+        return $status;
     }
 
     public function delete($id): void

@@ -101,11 +101,11 @@ class GobagController extends Controller
 
     public function validateGobag($id, ValidateChecklistRequest $request)
     {
-        $this->gobagService->validateGobag($id, $request);
+        $status = $this->gobagService->validateGobag($id, $request);
 
         return response()->json([
             'success' => true,
-            'message' => 'Gobag Successfully Validated'
+            'message' => 'Gobag Successfully ' . ucfirst($status)
         ]);
     }
 
