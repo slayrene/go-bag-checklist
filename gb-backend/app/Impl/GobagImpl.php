@@ -5,38 +5,65 @@ namespace App\Impl;
 use App\DTOs\GobagDTO;
 use App\DTOs\ValidateGobagDTO;
 use App\Models\Gobag;
+use App\Models\User;
 use App\Services\GobagService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class GobagImpl implements GobagService
 {
+    /**
+     * Get the user IDs that the authenticated user can see gobags for
+     * based on division.
+     * If user has 'admin' role, return null (no filtering needed)
+     * Otherwise, return user IDs from the authenticated user's divisions
+     */
+    public function getAuthorizedUserIds(): ?array
+    {
+        $user = Auth::user();
+       
+        // Check if user has 'admin' role 
+        if ($user->hasRole('Super Admin')) {
+            return null;
+        }
+
+        // Get the user's division IDs
+        $divisionIds = $this->getUserDivisionId($user);
+
+        // Get all user IDs from the authenticated user's divisions
+        $userIds = DB::table('division_user')
+                    ->whereIn('division_id', $divisionIds)
+                    ->pluck('user_id')
+                    ->toArray();
+        
+        return $userIds;
+    }
+
     // RETURNS PAGINATED GOBAG
     public function index(): LengthAwarePaginator
     {
-        return Gobag::where('status', 'submitted')->paginate(10, [
-            'id',
-            'user_id',
-            'semester_id',
-            'created_at'
-        ])->through(fn($gobag) => $this->convertToDTO($gobag));
+        return $this->paginateGobagsByStatus('submitted');
     }
 
     // RETURNS PAGINATED VALIDATED GOBAG
     public function validatedGobags(): LengthAwarePaginator
     {
-        return Gobag::where('status', 'validated')->paginate(10, [
-            'id',
-            'user_id',
-            'semester_id',
-            'created_at'
-        ])->through(fn($gobag) => $this->convertToDTO($gobag));
+        return $this->paginateGobagsByStatus('validated');
     }
 
     public function getCount(): int
-    {   
-        return Gobag::whereNot('status', 'validated')->count();
+    {  
+        $query = Gobag::whereNot('status', 'validated');
+
+        // Apply division-based filtering
+        $accessibleUserIds = $this->getAuthorizedUserIds(); 
+        if ($accessibleUserIds !== null) {
+            $query->whereIn('user_id', $accessibleUserIds);
+        }
+
+        return $query->count();
     }
 
     public function getValidatedCount(): int
@@ -185,5 +212,29 @@ class GobagImpl implements GobagService
             'created_at' => $gobag->created_at,
         ];
     }
-}
 
+    // Apply division-based filtering to a query
+    private function paginateGobagsByStatus(string $status): LengthAwarePaginator
+    {
+        $query = Gobag::where('status', $status);
+
+        // Apply division-based filtering
+        $accessibleUserIds = $this->getAuthorizedUserIds();
+        if ($accessibleUserIds !== null) {
+            $query->whereIn('user_id', $accessibleUserIds);
+        }
+
+        return $query->paginate(10, [
+            'id',
+            'user_id',
+            'semester_id',
+            'created_at'
+        ])->through(fn($gobag) => $this->convertToDTO($gobag));
+    }
+
+    // Get division ID for a user
+    private function getUserDivisionId(User $user)
+    {
+        return $user->divisions->pluck('id');
+    }
+}

@@ -18,7 +18,7 @@
     });
 
     // COMPOSABLE
-    const dateConverter = useDateConverter();
+    const { dateConverter } = useDateConverter();
     const showToast = useShowToast();
 
     // MODAL STORE
