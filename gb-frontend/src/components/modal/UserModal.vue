@@ -174,7 +174,7 @@
             <div class="flex flex-col gap-2">
                 <label for="user_division" class="text-sm font-bold text-slate-700">Division</label>
                 <Select v-model="form.division_id" id="user_division" :options="divisions" 
-                         optionLabel="name" optionValue="id" placeholder="Select Division" class="w-full" />
+                         optionLabel="code" optionValue="id" placeholder="Select Division" class="w-full" />
             </div>
 
             <div class="flex flex-col gap-2">

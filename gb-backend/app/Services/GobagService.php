@@ -7,12 +7,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 interface GobagService extends ModelService
 { 
+    public function getAuthorizedUserIds(): ?array;
     public function validatedGobags(): LengthAwarePaginator;
     public function getCount(): int;
     public function getValidatedCount(): int;
     public function validateGobag(int $id, FormRequest $request): void;
     public function userGobags(int $id): LengthAwarePaginator;
 }
-
-
-

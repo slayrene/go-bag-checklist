@@ -50,6 +50,10 @@
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
 
+    const viewMasterData = computed(() => {
+        return user.value?.roles?.includes('Super Admin');
+    });
+
     const fetchPendingBadge = async () => {
         try {
             const response = await api.get('/v1/gobags/pending-count');
@@ -97,13 +101,13 @@
 
                     <div class="flex-1 overflow-y-auto px-4 py-4">
                         <section class="mb-7 space-y-1">
-                            <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard', to: 'dashboard'}"/>
-                            <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist', badge: pendingBadge, to: 'pending-checklist'}"/>
-                            <NavItem :is-active="activeNav === 'validated Checklist'"   :item="{label: 'Validated Checklist', to: 'validated-checklist'}"/>
+                            <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard',             to: 'dashboard'}"/>
+                            <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist',     to: 'pending-checklist', badge: pendingBadge, }"/>
+                            <NavItem :is-active="activeNav === 'validated Checklist'"   :item="{label: 'Validated Checklist',   to: 'validated-checklist'   }"/>
                             <NavItem :is-active="activeNav === 'reports'"               :item="{label: 'Reports'}"/>
                         </section>
 
-                        <section>
+                        <section v-if="viewMasterData">
                             <button type="button"
                                     class="flex w-full items-center justify-between cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-[0.16em] text-(--brand-sidebar-muted) transition hover:bg-(--brand-sidebar-hover)"
                                     :aria-expanded="isMasterDataOpen"

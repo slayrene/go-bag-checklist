@@ -1,10 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUser } from '@/composables/user'
 
-import LandingPage from '@/views/LandingPage.vue'
 import URLNotFound from '@/views/errors/URLNotFound.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import Checklist from '@/views/User/Checklist.vue'
 import GobagHistory from '@/views/User/GobagHistory.vue'
 
 const router = createRouter({
@@ -13,12 +11,12 @@ const router = createRouter({
         {
             path: '/',
             name: 'home',
-            component: LandingPage,
+            component: () => import('@/views/LandingPage.vue') 
         },
         {
             path: '/checklist',
             name: 'checklist',
-            component: Checklist,
+            component: () => import('@/views/User/Checklist.vue'),
             meta: {
                 requiresAuth: true
             }
@@ -37,13 +35,32 @@ const router = createRouter({
             component: AppLayout,
             meta: { 
                 requiresAuth: true,
-                requiresRole: 'Super Admin' 
+                requiresRole: ['Super Admin', 'Division Rep.']
             },
             children: [
                 { 
                     path: 'dashboard', 
                     name: 'dashboard',   
-                    component: () => import('@/views/Admin/Dashboard.vue') 
+                    component: () => import('@/views/Admin/Dashboard.vue'),
+                    meta: { 
+                        requiresRole: ['Super Admin', 'Division Rep.']   
+                    }
+                },
+                { 
+                    path: 'pending-checklist', 
+                    name: 'pendingChecklist', 
+                    component: () => import('@/views/Admin/Checklist/Pending.vue'), 
+                    meta: { 
+                        requiresRole: ['Super Admin', 'Division Rep.']   
+                    }
+                },
+                { 
+                    path: 'validated-checklist', 
+                    name: 'validatedChecklist', 
+                    component: () => import('@/views/Admin/Checklist/Validated.vue'),
+                    meta: { 
+                        requiresRole: ['Super Admin', 'Division Rep.']   
+                    }
                 },
                 { 
                     path: 'categories', 
@@ -85,16 +102,6 @@ const router = createRouter({
                     name: 'divisions', 
                     component: () => import('@/views/Admin/Division.vue') 
                 },
-                { 
-                    path: 'pending-checklist', 
-                    name: 'pendingChecklist', 
-                    component: () => import('@/views/Admin/Checklist/Pending.vue') 
-                },
-                { 
-                    path: 'validated-checklist', 
-                    name: 'validatedChecklist', 
-                    component: () => import('@/views/Admin/Checklist/Validated.vue') 
-                },
             ]
         },
         {
@@ -123,8 +130,8 @@ router.beforeEach(async (to, from) => {
     }
    
     // Check if user has the required role
-    if (requiredRole) {
-        if (!user.value || !user.value.roles?.includes(requiredRole)) {
+    if (requiredRole && Array.isArray(requiredRole)) {
+        if (!user.value || !requiredRole.some(role => user.value.roles?.includes(role))) {
             return { name: 'home' }
         }
     }
