@@ -8,6 +8,10 @@
             type: Array,
             default: () => []
         },
+        openOnClick: {
+            type: Boolean,
+            default: false
+        },
         withActions: {
             type: Boolean,
             default: false
@@ -33,8 +37,9 @@
     <article
         v-for="(gobag, index) in gobags"
         :key="`pending-checklist-${index}`"
-        @click="modal.onOpen('checklist', gobag)"
-        class="cursor-pointer rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+        @click="openOnClick && modal.onOpen('checklist', gobag)"
+        class="rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden transition duration-200"
+        :class="openOnClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg' : 'cursor-default'"
     >
         <!-- Header -->
         <header class="flex items-start justify-between gap-3 px-5 py-4 border-b border-stone-200">

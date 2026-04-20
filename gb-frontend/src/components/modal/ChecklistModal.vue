@@ -14,11 +14,17 @@
 
     // CHECKS IF ALL ITEMS HAVE BEEN CHECKED OR X
     const isAllValidated = computed(() => {
-        return props.gobag?.items.every(item => item?.is_checked === true || item?.is_checked === false);
+        const items = props.gobag?.items;
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return false;
+        }
+
+        return items.every(item => item?.is_checked === true || item?.is_checked === false);
     });
 
     // COMPOSABLE
-    const dateConverter = useDateConverter();
+    const { dateConverter } = useDateConverter();
     const showToast = useShowToast();
 
     // MODAL STORE
