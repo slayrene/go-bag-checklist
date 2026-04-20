@@ -11,6 +11,7 @@
     import UserGobagsModal from '@/components/modal/UserGobagsModal.vue';
     import UserModal from '@/components/modal/UserModal.vue';
     import UpdateGobagHistory from '@/components/modal/UpdateGobagHistory.vue';
+    import NoGoBagRecordedModal from '@/components/modal/NoGoBagRecordedModal.vue';
 
     const modalStore = useModalStore();
     const { type, data } = storeToRefs(modalStore)
@@ -29,5 +30,6 @@
         <DivisionModal  v-if="type === 'division'"          :division="data"/>
         <UserGobagsModal v-if="type === 'userGobags'" :gobags="data"/>
         <UpdateGobagHistory v-if="type === 'updateGobagHistory'" :gobag="data"/>
+        <NoGoBagRecordedModal v-if="type === 'noGoBagRecorded'" :payload="data"/>
     </Teleport>
 </template>

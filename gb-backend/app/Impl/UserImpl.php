@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserImpl implements UserService
 {
@@ -47,6 +48,25 @@ class UserImpl implements UserService
     public function getCount(): int
     {
         return User::count();
+    }
+
+    public function usersWithNoCurrentYearGobag(): array
+    {
+        return User::with(['divisions:id,name'])
+            ->whereDoesntHave('gobags', fn(Builder $query) => $query
+                ->whereHas('semester', fn(Builder $q) => $q->where('year', now()->year))
+                ->orWhereYear('gobags.created_at', now()->year)
+            )
+            ->orderBy('name')
+            ->get(['id', 'name', 'email'])
+            ->map(fn(User $user) => [
+                'id'       => $user->id,
+                'name'     => $user->name,
+                'email'    => $user->email,
+                'division' => $user->divisions->first()?->only(['id', 'name']),
+            ])
+            ->values()
+            ->toArray();
     }
 
     // GET USER'S GOBAGS
