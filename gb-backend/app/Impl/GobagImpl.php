@@ -36,7 +36,7 @@ class GobagImpl implements GobagService
 
     public function getCount(): int
     {   
-        return Gobag::whereNot('status', 'validated')->count();
+        return Gobag::where('status', 'submitted')->count();
     }
 
     public function getValidatedCount(): int
@@ -97,7 +97,10 @@ class GobagImpl implements GobagService
             $gobag = Gobag::findOrFail($id, ['id']);
 
             // UPDATE GOBAG CORE FIELDS (e.g. semester)
-            $gobag->update($dto->toArray());
+            $gobag->update([
+                ...$dto->toArray(),
+                'status' => 'submitted'
+            ]);
 
             // MAP ITEMS FOR PIVOT UPDATE
             $items = $this->mapItems($dto);
@@ -118,7 +121,7 @@ class GobagImpl implements GobagService
             $gobag = Gobag::where('id', $id)->first(['id']);
 
             // UPDATE GOBAG STATUS TO VALIDATED
-            $gobag->update(['status' => 'validated']);
+            $gobag->update(['status' => $this->processStatus($dto)]);
 
             // mapUpdates() RETURNS A CLEAN ARRAY FOR VALIDATION UPDATES 
             $updates = $this->mapUpdates($gobag, $dto);
@@ -166,6 +169,13 @@ class GobagImpl implements GobagService
                 ])->toArray();
         
         return $updates;
+    }
+
+    // RETURN A FINAL STATUS OF GOBAG
+    private function processStatus(ValidateGobagDTO $dto) {
+        if (in_array(false, $dto->is_checked, strict: true)) return 'rejected';
+        
+        return 'validated';
     }
 
     // CONVERT GOBAG OBJECT TO DTO

@@ -95,7 +95,7 @@
         <div class="px-5 py-4 space-y-3">
             <div class="flex items-center justify-between">
                 <span class="text-[9px] font-semibold uppercase tracking-[0.14em] text-stone-400">
-                    {{ gobag?.status === 'submitted' ? 'Pending Items' : 'Validated Items' }}
+                    {{  gobag?.status + ' Items' }}
                 </span>
                 <span class="rounded px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100">
                     {{ gobag?.items?.length ?? 0 }} total
