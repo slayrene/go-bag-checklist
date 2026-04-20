@@ -1,16 +1,19 @@
 <script setup>
     import DashboardCard from '@/components/ui/DashboardCard.vue';
-    import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { ref, computed, onMounted } from 'vue';
+    import api from '@/axios/api';
     import { useShowToast } from '@/composables/toast';
     import { useDashboardMetrics } from '@/composables/dashboard';
+    import { useModalStore } from '@/stores/modal';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
-    const { visible } = useSidebarVisibleStore();
-    const showToast = useShowToast();
-    const { users, pendings, validated, gobags, fetchAll } = useDashboardMetrics(showToast);
+    onMounted(() => {
+        fetchAll()
+    });
 
-    onMounted(fetchAll);
+    const showToast = useShowToast();
+    const modalStore = useModalStore();
+    const { users, pendings, validated, gobags, fetchAll } = useDashboardMetrics(showToast);
 
     const recentSubmissions = ref([
         { id: 1, user: 'John Doe', semester: 'Fall 2026', status: 'pending', items: 12, date: '2 hrs ago' },
@@ -22,6 +25,25 @@
         pending: recentSubmissions.value.filter(s => s.status === 'pending').length,
         validated: recentSubmissions.value.filter(s => s.status === 'validated').length,
     }));
+
+    const fetchUserWithNoGobagEntry = async () => {
+        try {
+            const response = await api.get('/v1/users/no-gobag-records');
+            openModal(response);
+        } 
+        catch {
+            showToast('error', 'Unable to open no-record users list.');
+        }
+    };
+
+    const openModal = (response) => {
+        if (response.data?.success) {
+            modalStore.onOpen('noGoBagRecorded', {
+                users: response.data.users || [],
+                year: response.data.year || new Date().getFullYear(),
+            });
+        }
+    }
 </script>
 
 <template>
@@ -76,6 +98,12 @@
                     <div class="space-y-2">
                         <a href="/admin/validate-gobags" class="btn-brand block w-full text-center">Review Pending</a>
                         <button class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">Export Report</button>
+                        <button
+                            @click="fetchUserWithNoGobagEntry"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 cursor-pointer"
+                        >
+                            No Go Bag Recorded
+                        </button>
                     </div>
                 </div>
 
