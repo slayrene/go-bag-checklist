@@ -52,6 +52,17 @@ class UserController extends Controller
         ]);
     }
 
+    public function usersWithNoCurrentYearGobag()
+    {
+        $users = $this->userService->usersWithNoCurrentYearGobag();
+
+        return response()->json([
+            'success' => true,
+            'users' => $users,
+            'year' => now()->year,
+        ]);
+    }
+
     public function store(UserRequest $request)
     {
         $this->userService->store($request);
