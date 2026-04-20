@@ -11,6 +11,7 @@ interface GobagService extends ModelService
     public function validatedGobags(): LengthAwarePaginator;
     public function getCount(): int;
     public function getValidatedCount(): int;
+    public function getGobagsCount(): int;
     public function validateGobag(int $id, FormRequest $request): string;
     public function userGobags(int $id): LengthAwarePaginator;
 }
