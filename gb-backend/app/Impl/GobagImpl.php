@@ -55,7 +55,7 @@ class GobagImpl implements GobagService
 
     public function getCount(): int
     {  
-        $query = Gobag::whereNot('status', 'validated');
+        $query = Gobag::where('status', 'submitted');
 
         // Apply division-based filtering
         $accessibleUserIds = $this->getAuthorizedUserIds(); 
