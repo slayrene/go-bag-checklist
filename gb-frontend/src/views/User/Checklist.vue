@@ -7,6 +7,8 @@
     import { useShowToast } from '@/composables/toast'
     import { useUser } from '@/composables/user'
     import Input from '@/components/shareable/Input.vue'
+import Pending from '../Admin/Checklist/Pending.vue'
+import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
 
     onMounted(async () => {
         await fetchPageData(); 
@@ -191,47 +193,8 @@
 </script>
 
 <template>
-  <div v-if="isLoading" class="bg-slate-100 min-h-screen flex items-center justify-center">
-    <div class="w-full max-w-7xl px-4">
-      <div class="mb-6 text-center">
-        <p class="text-2xl font-bold text-slate-600 animate-bounce">Loading your checklist...</p>
-      </div>
-      <div class="space-y-4">
-        <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse space-y-3">
-            <div class="h-4 w-40 rounded-full bg-slate-200" />
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div class="h-12 rounded-lg bg-slate-200" />
-              <div class="h-12 rounded-lg bg-slate-200" />
-            </div>
-            <div class="h-12 rounded-lg bg-slate-200" />
-          </div>
-        </section>
-
-        <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse space-y-3">
-            <div class="h-4 w-48 rounded-full bg-slate-200" />
-            <div class="h-3 w-20 rounded-full bg-slate-200" />
-            <div class="space-y-2 pt-2">
-              <div class="h-10 rounded-2xl bg-slate-200" />
-              <div class="h-10 rounded-2xl bg-slate-200" />
-              <div class="h-10 rounded-2xl bg-slate-200" />
-            </div>
-          </div>
-        </section>
-
-        <section class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse flex flex-wrap justify-center gap-2">
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-          </div>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <UserLayout v-else>
+  <UserLayout>
+    <PendingSkeleton v-if="isLoading"/>
     <div class="space-y-5">
       <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
         <div class="mb-4 flex items-center justify-between gap-3">

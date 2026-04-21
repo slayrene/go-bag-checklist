@@ -110,9 +110,9 @@
 </script>
 
 <template>
-    <PendingSkeleton v-if="isLoading"/>
+    <UserLayout>
+        <PendingSkeleton v-if="isLoading"/>
 
-    <UserLayout v-else>
         <EmptyState
             v-if="gobags.length === 0"
             title="No pending checklist yet."
