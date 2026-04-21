@@ -42,17 +42,13 @@
 
     // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
     const categories = ref([]);
-    const divisions = ref([]);
     const checklist = ref(defaultChecklist());
 
     const fetchPageData = async () => {
       try {
-        const [categoryResponse, divisionResponse] = await Promise.all([
-           api.get('/v1/categories'),
-           api.get('/v1/divisions'),
-        ]);
+        const categoryResponse = await api.get('/v1/categories');
 
-        processPageData(categoryResponse, divisionResponse);
+        processPageData(categoryResponse);
 
       } catch (error) {
         console.error('Error fetching categories:', error);
@@ -63,10 +59,9 @@
     };
 
     // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
-    const processPageData = (categoryResponse, divisionResponse) => {
-        if (categoryResponse.data?.success && divisionResponse.data?.success) {   
+    const processPageData = (categoryResponse) => {
+      if (categoryResponse.data?.success) {
             categories.value = categoryResponse.data.categories?.data || categoryResponse.data.categories || [];
-            divisions.value  = divisionResponse.data.divisions?.data || divisionResponse.data.divisions || [];
         }
     };
 
@@ -108,7 +103,6 @@
     };
 
     const handleSample = () => { console.log('Load sample data') };
-    const handleCsv = () => {  console.log('Export to CSV') };
     const handlePrint = () => { window.print() };
     const handleDraft = () => { console.log('Save as draft') };
 
@@ -253,13 +247,13 @@
             <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ user?.name }}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <label for="division" class="text-xs font-semibold text-slate-600 block">Division *</label>
-            <select id="division" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">-- Select Division --</option>
-              <option v-for="division in divisions" :key="division.id" :value="division.id">
-                {{ division.name }}
-              </option>
-            </select>
+            <p class="text-xs font-semibold text-slate-600">Division</p>
+            <div class="flex items-center justify-between gap-2 rounded-lg">
+              <p class="text-sm font-semibold text-slate-900">{{ user?.division?.name || 'No division assigned' }}</p>
+            </div>
+            <p v-if="!user?.division?.name" class="text-[11px] text-amber-600">
+              Please contact us to link your division.
+            </p>
           </div>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
@@ -347,7 +341,6 @@
         <div class="flex flex-wrap items-center justify-center gap-2">
           <ChecklistActions label="Clear"   icon="pi pi-list"     variant="secondary"   @click="handleClear"/>
           <ChecklistActions label="Sample"  icon="pi pi-download" variant="secondary"   @click="handleSample"/>
-          <ChecklistActions label="CSV"     icon="pi pi-file-csv" variant="success"     @click="handleCsv"/>
           <ChecklistActions label="Print"   icon="pi pi-print"    variant="warning"     @click="handlePrint"/>
           <ChecklistActions label="Draft"   icon="pi pi-save"     variant="secondary"   @click="handleDraft"/>
           <ChecklistActions

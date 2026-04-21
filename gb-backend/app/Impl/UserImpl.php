@@ -105,7 +105,8 @@ class UserImpl implements UserService
             $user = User::findOrFail($id);
 
             // Get old division before update
-            $oldDivisionId = $this->getCurrentDivisionId($user);
+            $division = $this->getCurrentDivision($user);
+            $oldDivisionId = $division ? $division->id : null;
 
             // Prepare update data
             $user->update($dto->toArray());
@@ -121,6 +122,29 @@ class UserImpl implements UserService
         DB::transaction(function () use ($id) {
             User::findOrFail($id)->delete();
         });
+    }
+
+    public function me($request)
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return null;
+        }
+
+        $division = $this->getCurrentDivision($user);
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'roles' => $user->getRoleNames(),
+            'division' => $division ? [
+                'id' => $division->id,
+                'name' => $division->name,
+                'code' => $division->code,
+            ] : null,
+        ];
     }
 
     // CONVERT GOBAG OBJECT TO DTO
@@ -156,9 +180,9 @@ class UserImpl implements UserService
         ];
     }
 
-    private function getCurrentDivisionId(User $user): ?int
+    private function getCurrentDivision(User $user): ?Division
     {
-        return $user->divisions->first()?->id;
+        return $user->divisions->first();
     }
 
     private function syncDivision(User $user, ?int $newDivisionId, ?int $oldDivisionId): void
