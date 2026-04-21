@@ -10,6 +10,7 @@
     import Button from 'primevue/button';
     import { Select } from 'primevue';
     import api from '@/axios/api';
+    import Label from '../shareable/Label.vue';
 
     const modal = useModalStore();
     const showToast = useShowToast();
@@ -51,6 +52,10 @@
         return props.user?.id ? 'Edit' : 'Create';
     });
 
+    const allowNullDivisionForAzureUser = computed(() => {
+        return dialogMode.value === 'Edit' && !!props.user?.microsoft_id && !props.user?.division?.id;
+    });
+
     const initializeForm = () => {
         if (props.user?.id) {
             form.value = {
@@ -72,8 +77,7 @@
             { condition: !form.value.email.trim(), message: 'Email is required.' },
             { condition: !form.value.email.includes('@'), message: 'Email must be valid.' },
             { condition: dialogMode.value === 'Create' && !form.value.password.trim(), message: 'Password is required for new users.' },
-            { condition: form.value.password && form.value.password.length < 8, message: 'Password must be at least 8 characters.' },
-        ];
+            { condition: form.value.password && form.value.password.length < 8, message: 'Password must be at least 8 characters.' },        ];
 
         for (const validation of validations) {
             if (validation.condition) {
@@ -145,41 +149,38 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="user_name" class="text-sm font-bold text-slate-700">Full Name</label>
+                <Label for="user_name" text="Full Name" :required="true"/>
                 <InputText v-model="form.name" id="user_name" type="text"
-                    class="w-full" placeholder="e.g. John Doe" autofocus/>
+                    class="w-full" placeholder="e.g. John Doe" autofocus required/>
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="user_email" class="text-sm font-bold text-slate-700">Email</label>
+                <Label for="user_email" text="Email" :required="true"/>
                 <InputText v-model="form.email" id="user_email" type="email"
-                    class="w-full" placeholder="e.g. john@example.com"/>
+                    class="w-full" placeholder="e.g. john@example.com" required/>
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="user_password" class="text-sm font-bold text-slate-700">
-                    Password
-                    <span v-if="dialogMode === 'Edit'" class="text-xs text-slate-500 font-normal">(leave blank to keep current)</span>
-                </label>
+                <Label for="user_password" text="Password" :required="dialogMode === 'Create'"/>
                 <InputText v-model="form.password" id="user_password" type="password"
-                    class="w-full" placeholder="Min. 8 characters" />
+                    class="w-full" placeholder="Min. 8 characters" :required="dialogMode === 'Create'"/>
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="user_position" class="text-sm font-bold text-slate-700">Position</label>
+                <Label for="user_position" text="Position"/>
                 <Select v-model="form.position_id" id="user_position" :options="positions" 
                          optionLabel="name" optionValue="id" placeholder="Select Position" class="w-full" />
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="user_division" class="text-sm font-bold text-slate-700">Division</label>
+                <Label for="user_division" text="Division"/>
                 <Select v-model="form.division_id" id="user_division" :options="divisions" 
                          optionLabel="code" optionValue="id" placeholder="Select Division" class="w-full" />
             </div>
 
             <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between px-1">
-                    <label class="text-sm font-bold text-slate-700">Assign Roles</label>
+                    <Label text="Assign Roles"/>
                     <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                         {{ form.roles.length }} selected
                     </span>

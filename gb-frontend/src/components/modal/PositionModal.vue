@@ -6,6 +6,7 @@
     import InputText from 'primevue/inputtext';
     import Button from 'primevue/button';
     import api from '@/axios/api';
+    import Label from '../shareable/Label.vue';
 
     const modal = useModalStore();
     const showToast = useShowToast();
@@ -88,9 +89,9 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="position_name" class="text-sm font-bold text-slate-700">Position Name</label>
+                <Label for="position_name" text="Position Name" :required="true"/>
                 <InputText v-model="form.name" id="position_name" type="text"
-                    class="w-full" placeholder="e.g. President" autofocus/>
+                    class="w-full" placeholder="e.g. President" autofocus required/>
             </div>
         </div>
         <template #footer>

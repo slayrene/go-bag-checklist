@@ -6,6 +6,7 @@
     import InputText from 'primevue/inputtext';
     import Button from 'primevue/button';
     import api from '@/axios/api';
+    import Label from '../shareable/Label.vue';
 
     const modal = useModalStore();
     const showToast = useShowToast();
@@ -47,16 +48,7 @@
         }
     };
 
-    const validateForm = () => {
-        if (!form.value.name.trim()) {
-            showToast('error', 'Category name is required.');
-            return false;
-        }
-        return true;
-    };
-
     const saveCategory = async () => {
-        if (!validateForm()) return;
 
         isSubmitting.value = true;
         try {
@@ -97,9 +89,9 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="category_name" class="text-sm font-bold text-slate-700">Category Name</label>
+                <Label for="category_name" text="Category Name" :required="true"/>
                 <InputText v-model="form.name" id="category_name" type="text"
-                    class="w-full" placeholder="e.g. Electronics" autofocus/>
+                    class="w-full" placeholder="e.g. Electronics" autofocus required/>
             </div>
         </div>
         <template #footer>

@@ -9,6 +9,7 @@
     import api from '@/axios/api';
     import { DatePicker } from 'primevue';
     import { useDateConverter } from '@/composables/dateConverter';
+    import Label from '../shareable/Label.vue';
 
     const { formatDateForApi } = useDateConverter();
     const modal = useModalStore();
@@ -104,24 +105,24 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="semester_name" class="text-sm font-bold text-slate-700">Semester Name</label>
+                <Label for="semester_name" text="Semester Name" :required="true"/>
                 <InputText v-model="form.name" id="semester_name" type="text"
-                    class="w-full" placeholder="e.g. First Semester" autofocus/>
+                    class="w-full" placeholder="e.g. First Semester" autofocus required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="semester_year" class="text-sm font-bold text-slate-700">Year</label>
+                <Label for="semester_year" text="Year" :required="true"/>
                 <InputNumber v-model="form.year" id="semester_year" 
-                            :min="2010" :max="2100" :use-grouping="false" class="w-full"/>
+                            :min="2010" :max="2100" :use-grouping="false" class="w-full" required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="semester_start_date" class="text-sm font-bold text-slate-700">Start Date</label>
+                <Label for="semester_start_date" text="Start Date" :required="true"/>
                 <DatePicker v-model="form.start_date" id="semester_start_date" 
-                         dateFormat="yy-mm-dd" class="w-full" :show-icon="true"/>
+                         dateFormat="yy-mm-dd" class="w-full" :show-icon="true" required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="semester_end_date" class="text-sm font-bold text-slate-700">End Date</label>
+                <Label for="semester_end_date" text="End Date" :required="true"/>
                 <DatePicker v-model="form.end_date" id="semester_end_date" 
-                         dateFormat="yy-mm-dd" class="w-full" :show-icon="true"/>
+                         dateFormat="yy-mm-dd" class="w-full" :show-icon="true" required/>
             </div>
         </div>
         <template #footer>
