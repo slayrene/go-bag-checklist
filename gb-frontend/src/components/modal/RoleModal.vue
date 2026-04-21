@@ -65,11 +65,6 @@
     };
 
     const saveRole = async () => {
-        if (!form.value.name.trim()) {
-            showToast('error', 'Role name is required.');
-            return;
-        }
-
         isSubmitting.value = true;
         const payload = {
             name: form.value.name.trim(),

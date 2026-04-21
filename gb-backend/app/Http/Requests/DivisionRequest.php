@@ -34,4 +34,16 @@ class DivisionRequest extends FormRequest
             'user_id'   => 'nullable|integer|exists:users,id',
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'code.required'  => 'The division code is required.',
+            'code.max'       => 'The division code must not exceed 255 characters.',
+            'code.unique'    => 'This division code already exists.',
+            'name.required'  => 'The division name is required.',
+            'name.max'       => 'The division name must not exceed 255 characters.',
+            'user_id.exists' => 'The selected division representative is invalid.',
+        ];
+    }
 }

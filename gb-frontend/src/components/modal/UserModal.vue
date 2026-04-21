@@ -71,26 +71,7 @@
         }
     };
 
-    const validateForm = () => {
-        const validations = [
-            { condition: !form.value.name.trim(), message: 'User name is required.' },
-            { condition: !form.value.email.trim(), message: 'Email is required.' },
-            { condition: !form.value.email.includes('@'), message: 'Email must be valid.' },
-            { condition: dialogMode.value === 'Create' && !form.value.password.trim(), message: 'Password is required for new users.' },
-            { condition: form.value.password && form.value.password.length < 8, message: 'Password must be at least 8 characters.' },        ];
-
-        for (const validation of validations) {
-            if (validation.condition) {
-                showToast('error', validation.message);
-                return false;
-            }
-        }
-        return true;
-    };
-
     const saveUser = async () => {
-        if (!validateForm()) return;
-
         isSubmitting.value = true;
 
         try {

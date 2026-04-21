@@ -32,4 +32,12 @@ class CategoryRequest extends FormRequest
             ],
         ];
     }
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'The category name is required.',
+            'name.max'      => 'The category name must not exceed 255 characters.',
+            'name.unique'   => 'This category name already exists.',
+        ];
+    }
 }

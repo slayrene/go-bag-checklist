@@ -64,25 +64,7 @@
         }
     };
 
-    const validateForm = () => {
-        const validations = [
-            { condition: !form.value.name.trim(), message: 'Item name is required.' },
-            { condition: form.value.prescribe_quantity === null, message: 'Prescribe quantity is required.' },
-            { condition: !form.value.category_id, message: 'Category is required.' },
-        ];
-
-        for (const validation of validations) {
-            if (validation.condition) {
-                showToast('error', validation.message);
-                return false;
-            }
-        }
-        return true;
-    };
-
     const saveItem = async () => {
-        if (!validateForm()) return;
-
         isSubmitting.value = true;
 
         try {
