@@ -253,7 +253,7 @@
                         <label class="text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                             Name of Go-bag Owner
                         </label>
-                        <p class="mt-1 text-sm font-semibold text-slate-900 py-1 px-2 bg-slate-100 rounded-sm border border-slate-300 dark:border-slate-600">
+                        <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200 py-1 px-2 bg-slate-100 dark:bg-slate-700 rounded-sm border border-slate-300 dark:border-slate-600">
                             {{ user?.name || 'N/A' }}
                         </p>
                     </div>
@@ -262,7 +262,7 @@
                         <label class="text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                             Division / Office
                         </label>
-                        <p class="mt-1 text-sm font-semibold text-slate-900 py-1 px-2 bg-slate-100 rounded-sm border border-slate-300 dark:border-slate-600">
+                        <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200 py-1 px-2 bg-slate-100 dark:bg-slate-700 rounded-sm border border-slate-300 dark:border-slate-600">
                             {{ user?.division?.name || 'No division assigned' }}
                         </p>
                     </div>
@@ -275,7 +275,7 @@
                             id="semester" 
                             ref="semesterRef" 
                             v-model="checklist.semester_id" 
-                            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-700"
+                            class="mt-1 w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-700 px-3 py-1 text-sm font-semibold text-slate-700 dark:text-slate-300 dark:border-slate-700"
                         >
                             <option value="">-- Select Semester --</option>
                             <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
@@ -416,9 +416,9 @@
                                         v-show="statusLabel(item.id, item.prescribe_quantity)"
                                         :class="[
                                             'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                                            statusLabel(item.id, item.prescribe_quantity) === 'OK' && 'bg-emerald-100 text-emerald-700',
-                                            statusLabel(item.id, item.prescribe_quantity) === 'PARTIAL' && 'bg-amber-100 text-amber-700',
-                                            statusLabel(item.id, item.prescribe_quantity) === 'LOW' && 'bg-rose-100 text-rose-700',
+                                            statusLabel(item.id, item.prescribe_quantity) === 'OK' && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+                                            statusLabel(item.id, item.prescribe_quantity) === 'PARTIAL' && 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+                                            statusLabel(item.id, item.prescribe_quantity) === 'LOW' && 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
                                         ]">
                                         {{ statusLabel(item.id, item.prescribe_quantity) }}
                                     </span>
