@@ -14,7 +14,6 @@ export function useUser() {
     loading.value = true
     error.value = null
 
-
     try {
       const response = await api.get('/v1/auth/me')
       if (!response.data.success) {
