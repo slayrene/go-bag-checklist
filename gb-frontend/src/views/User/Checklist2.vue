@@ -1,7 +1,7 @@
 <script setup>
     import UserLayout from '@/components/layout/UserLayout.vue'
     import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
-    import { onMounted, ref } from 'vue'
+    import { computed, onMounted, ref } from 'vue'
     import api from '@/axios/api'
     import { useSemester } from '@/composables/semester'
     import { useShowToast } from '@/composables/toast'
@@ -188,6 +188,53 @@
           target.classList.remove('ring-2', 'ring-red-500', 'ring-offset-1');
         }, 2000);
     };
+
+    const itemMap = computed(() => {
+        const map = {}
+
+        categories.value.forEach(category => {
+            category.items?.forEach(item => {
+                map[item.id] = item
+            })
+        })
+
+        return map
+    })
+
+    const stats = computed(() => {
+        const ids = Object.keys(itemMap.value)
+        const total = ids.length
+        let ok      = 0
+        let partial = 0
+        let low     = 0
+        let itemsWithValues = 0
+
+        // Count status and completion for all items
+        ids.forEach(id => {
+            const item = itemMap.value[id]
+
+            const prescribed = Number(item.prescribe_quantity || 0)
+            const initial    = checklist.value.initial[id]
+            const current    = checklist.value.current[id]
+
+            // Track items with any values for completion
+            if (initial || current) {
+                itemsWithValues++
+            }
+
+            // items with input
+            const status = statusLabel(id, prescribed)
+            if      (status === 'OK') ok++
+            else if (status === 'PARTIAL') partial++
+            else if (status === 'LOW') low++
+        })
+
+        const completion = total > 0
+            ? Math.round((itemsWithValues / total) * 100)
+            : 0
+        return { total, ok, partial, low, completion }
+    })
+
 </script>
 
 <template>
@@ -272,27 +319,35 @@
                 <!-- Stats Bar -->
                 <div class="grid grid-cols-7 gap-2 bg-blue-900 dark:bg-blue-950 text-white rounded-lg p-2">
                     <div class="text-center">
-                        <div class="text-xl font-bold">10</div>
+                        <div class="text-xl font-bold">{{ stats.total }}</div>
                         <div class="text-[8px] uppercase tracking-wide">Total Items</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-xl font-bold text-emerald-400">8</div>
+                        <div class="text-xl font-bold text-emerald-400">{{ stats.ok }}</div>
                         <div class="text-[8px] uppercase tracking-wide">OK</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-xl font-bold text-yellow-400">2</div>
+                        <div class="text-xl font-bold text-yellow-400">{{ stats.partial }}</div>
                         <div class="text-[8px] uppercase tracking-wide">Partial</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-xl font-bold text-rose-400">0</div>
+                        <div class="text-xl font-bold text-rose-400">{{ stats.low }}</div>
                         <div class="text-[8px] uppercase tracking-wide">Low/Miss</div>
                     </div>
-                    <div class="text-center space-y-1 grid-span-2">
+
+                    <div class="text-center col-span-3">
                         <div class="text-[8px] font-semibold">Completion</div>
-                        <div class="bg-blue-800 dark:bg-blue-900 rounded-full h-1 overflow-hidden">
-                        <div class="bg-yellow-500 h-full transition-all" ></div>
+
+                        <div class="bg-blue-800 dark:bg-blue-900 rounded-full h-1 overflow-hidden mt-1">
+                            <div
+                                class="bg-yellow-500 h-full transition-all"
+                                :style="{ width: stats.completion + '%' }"
+                            ></div>
                         </div>
-                        <div class="text-[8px] font-bold">%</div>
+
+                        <div class="text-[10px] font-bold mt-1">
+                            {{ stats.completion }}%
+                        </div>
                     </div>
                 </div>
             </div>
@@ -300,10 +355,10 @@
                 <div class="flex items-center justify-between border-b border-slate-300 dark:border-slate-700 px-4 py-2 bg-slate-50 dark:bg-slate-800">
                     <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100">Items:</h3>
                     <div class="flex gap-1">
-                        <button @click="expandAll" class="text-[10px] font-semibold px-2 py-1 rounded border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <button @click="expandAll" class="text-[10px] cursor-pointer font-semibold px-2 py-1 rounded border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                             ▼ Expand All
                         </button>
-                        <button @click="collapseAll" class="text-[10px] font-semibold px-2 py-1 rounded border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <button @click="collapseAll" class="text-[10px] cursor-pointer font-semibold px-2 py-1 rounded border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                             ▲ Collapse All
                         </button>
                     </div>
