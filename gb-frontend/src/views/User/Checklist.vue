@@ -7,8 +7,7 @@
     import { useShowToast } from '@/composables/toast'
     import { useUser } from '@/composables/user'
     import Input from '@/components/shareable/Input.vue'
-import Pending from '../Admin/Checklist/Pending.vue'
-import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
+    import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
 
     onMounted(async () => {
         await fetchPageData(); 
