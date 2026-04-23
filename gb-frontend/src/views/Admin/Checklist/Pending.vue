@@ -5,6 +5,7 @@
     import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
     import { onMounted, ref, watch } from 'vue';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
     onMounted(async () => {
         await fetchGobag();
@@ -52,12 +53,10 @@
 </script>
 
 <template>
-    <section class="mx-auto w-full max-w-7xl space-y-5">
-        <header class="space-y-1">
-            <p class="section-caption uppercase tracking-[0.16em]">Checklist Queue</p>
-            <h1 class="section-title font-extrabold">Pending Checklist</h1>
-        </header>
-
+    <ContentHeader
+        title="Checklist Queue"
+        description="Pending Checklist"
+    />
         <PendingSkeleton v-if="isLoading"/>
 
         <EmptyState
@@ -69,5 +68,4 @@
         <div v-else class="grid gap-4 md:grid-cols-3">
             <ChecklistCard :gobags="goBags" :open-on-click="true" />
         </div>
-    </section>
 </template>
