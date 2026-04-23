@@ -6,6 +6,7 @@
     import InputText from 'primevue/inputtext';
     import Button from 'primevue/button';
     import api from '@/axios/api';
+    import Label from '../shareable/Label.vue';
     import { useRolesPermission } from '@/composables/rolespermission';
     const { permissions, fetchPermissions } = useRolesPermission();
 
@@ -64,11 +65,6 @@
     };
 
     const saveRole = async () => {
-        if (!form.value.name.trim()) {
-            showToast('error', 'Role name is required.');
-            return;
-        }
-
         isSubmitting.value = true;
         const payload = {
             name: form.value.name.trim(),
@@ -112,14 +108,14 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="role_name" class="text-sm font-bold text-slate-700">Role Name</label>
+                <Label for="role_name" text="Role Name" :required="true"/>
                 <InputText v-model="form.name" id="role_name" type="text"
-                            class="w-full" placeholder="e.g. Personnel" autofocus/>
+                            class="w-full" placeholder="e.g. Personnel" autofocus required/>
             </div>
 
             <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between px-1">
-                    <label class="text-sm font-bold text-slate-700">Assign Permissions</label>
+                    <Label text="Assign Permissions" :required="true"/>
                     <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                         {{ form.permission_id.length }} selected
                     </span>

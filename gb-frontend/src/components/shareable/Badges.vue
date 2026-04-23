@@ -1,0 +1,43 @@
+<script setup>
+    const props = defineProps({
+        variant: {
+            type: String,
+            default: "emerald",
+        },
+        size: {
+            type: String,
+            default: "sm",
+        },
+    });
+
+    const sizes = {
+        sm: "text-[10px] px-2 py-0.5",
+        md: "text-xs px-2.5 py-1",
+    };
+
+    const variants = {
+        emerald:
+            "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-700",
+        yellow:
+            "bg-yellow-100 text-yellow-700 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-700",
+        rose:
+            "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-700",
+        blue:
+            "bg-blue-100 text-blue-700 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-700",
+        violet:
+            "bg-violet-100 text-violet-700 border-violet-300 dark:bg-violet-900/30 dark:text-violet-400 dark:border-violet-700",
+    };
+
+    const base = "inline-flex items-center rounded-full font-medium border";
+</script>
+
+<template>
+    <span
+        :class="[
+            base,
+            sizes[props.size] || sizes.sm,
+            variants[props.variant] || variants.emerald,
+        ]">
+        <slot />
+    </span>
+</template>

@@ -28,4 +28,16 @@ class RoleRequest extends FormRequest
             'permission_id.*' => ['integer', 'exists:permissions,id']
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required'         => 'The role name is required.',
+            'name.min'              => 'The role name must be at least 2 characters.',
+            'name.unique'           => 'This role name already exists.',
+            'permission_id.required' => 'At least one permission is required.',
+            'permission_id.array'    => 'Permissions must be a valid list.',
+            'permission_id.*.exists' => 'One or more selected permissions are invalid.',
+        ];
+    }
 }

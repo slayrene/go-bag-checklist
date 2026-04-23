@@ -9,6 +9,7 @@
     import Button from 'primevue/button';
     import api from '@/axios/api';
     import { Select } from 'primevue';
+    import Label from '../shareable/Label.vue';
 
     const modal = useModalStore();
     const showToast = useShowToast();
@@ -63,25 +64,7 @@
         }
     };
 
-    const validateForm = () => {
-        const validations = [
-            { condition: !form.value.name.trim(), message: 'Item name is required.' },
-            { condition: form.value.prescribe_quantity === null, message: 'Prescribe quantity is required.' },
-            { condition: !form.value.category_id, message: 'Category is required.' },
-        ];
-
-        for (const validation of validations) {
-            if (validation.condition) {
-                showToast('error', validation.message);
-                return false;
-            }
-        }
-        return true;
-    };
-
     const saveItem = async () => {
-        if (!validateForm()) return;
-
         isSubmitting.value = true;
 
         try {
@@ -126,19 +109,19 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="item_name" class="text-sm font-bold text-slate-700">Item Name</label>
+                <Label for="item_name" text="Item Name" :required="true"/>
                 <InputText v-model="form.name" id="item_name" type="text"
-                    class="w-full" placeholder="e.g. First Aid Kit" autofocus/>
+                    class="w-full" placeholder="e.g. First Aid Kit" autofocus required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="item_quantity" class="text-sm font-bold text-slate-700">Prescribe Quantity</label>
+                <Label for="item_quantity" text="Prescribe Quantity" :required="true"/>
                 <InputNumber v-model="form.prescribe_quantity" id="item_quantity" 
-                            :min="0" :use-grouping="false" class="w-full"/>
+                            :min="0" :use-grouping="false" class="w-full" required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="item_category" class="text-sm font-bold text-slate-700">Category</label>
+                <Label for="item_category" text="Category" :required="true"/>
                 <Select v-model="form.category_id" id="item_category" :options="categoryOptions" 
-                         optionLabel="label" optionValue="value" placeholder="Select Category" class="w-full"/>
+                         optionLabel="label" optionValue="value" placeholder="Select Category" class="w-full" required/>
             </div>
         </div>
         <template #footer>

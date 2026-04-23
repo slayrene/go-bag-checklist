@@ -22,6 +22,14 @@ const router = createRouter({
             }
         },
         {
+            path: '/checklist2',
+            name: 'checklist2',
+            component: () => import('@/views/User/Checklist2.vue'),
+            meta: {
+                requiresAuth: true
+            }
+        },
+        {
             path: '/gobag-history',
             name: 'gobagHistory',
             component: GobagHistory,

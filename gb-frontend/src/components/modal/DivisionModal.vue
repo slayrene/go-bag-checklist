@@ -8,6 +8,7 @@
     import api from '@/axios/api';
     import { useDivisions } from '@/composables/division';
     import { Select } from 'primevue';
+    import Label from '../shareable/Label.vue';
 
     const { fetchDivisions, fetchDivisionReps, divisionReps } = useDivisions();
     const modal = useModalStore();
@@ -110,17 +111,17 @@
         </template>
         <div class="flex flex-col gap-6 pt-2">
             <div class="flex flex-col gap-2">
-                <label for="division_code" class="text-sm font-bold text-slate-700">Division Code</label>
+                <Label for="division_code" text="Division Code" :required="true"/>
                 <InputText v-model="form.code" id="division_code" type="text"
-                    class="w-full" placeholder="e.g. ITMU" autofocus/>
+                    class="w-full" placeholder="e.g. ITMU" autofocus required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="division_name" class="text-sm font-bold text-slate-700">Division Name</label>
+                <Label for="division_name" text="Division Name" :required="true"/>
                 <InputText v-model="form.name" id="division_name" type="text"
-                    class="w-full" placeholder="e.g. Information Technology Management Unit"/>
+                    class="w-full" placeholder="e.g. Information Technology Management Unit" required/>
             </div>
             <div class="flex flex-col gap-2">
-                <label for="division_rep" class="text-sm font-bold text-slate-700">Division Representative</label>
+                <Label for="division_rep" text="Division Representative"/>
                 <Select v-model="form.user_id" 
                          id="division_rep"
                          :options="divisionReps" 

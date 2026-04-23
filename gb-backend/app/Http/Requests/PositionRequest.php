@@ -26,4 +26,13 @@ class PositionRequest extends FormRequest
             'name' => 'required|string|min:2|max:255',
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'The position name is required.',
+            'name.min'      => 'The position name must be at least 2 characters.',
+            'name.max'      => 'The position name must not exceed 255 characters.',
+        ];
+    }
 }

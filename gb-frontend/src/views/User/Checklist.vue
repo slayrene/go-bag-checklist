@@ -7,6 +7,7 @@
     import { useShowToast } from '@/composables/toast'
     import { useUser } from '@/composables/user'
     import Input from '@/components/shareable/Input.vue'
+    import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
 
     onMounted(async () => {
         await fetchPageData(); 
@@ -42,17 +43,13 @@
 
     // THESE VARIABLES ARE THE MOST CRUCIAL IN THIS PAGE (view)
     const categories = ref([]);
-    const divisions = ref([]);
     const checklist = ref(defaultChecklist());
 
     const fetchPageData = async () => {
       try {
-        const [categoryResponse, divisionResponse] = await Promise.all([
-           api.get('/v1/categories'),
-           api.get('/v1/divisions'),
-        ]);
+        const categoryResponse = await api.get('/v1/categories');
 
-        processPageData(categoryResponse, divisionResponse);
+        processPageData(categoryResponse);
 
       } catch (error) {
         console.error('Error fetching categories:', error);
@@ -63,10 +60,9 @@
     };
 
     // VALIDATE AND POPULATE DATA to categories AND divisions VARIABLES
-    const processPageData = (categoryResponse, divisionResponse) => {
-        if (categoryResponse.data?.success && divisionResponse.data?.success) {   
+    const processPageData = (categoryResponse) => {
+      if (categoryResponse.data?.success) {
             categories.value = categoryResponse.data.categories?.data || categoryResponse.data.categories || [];
-            divisions.value  = divisionResponse.data.divisions?.data || divisionResponse.data.divisions || [];
         }
     };
 
@@ -108,7 +104,6 @@
     };
 
     const handleSample = () => { console.log('Load sample data') };
-    const handleCsv = () => {  console.log('Export to CSV') };
     const handlePrint = () => { window.print() };
     const handleDraft = () => { console.log('Save as draft') };
 
@@ -197,49 +192,11 @@
 </script>
 
 <template>
-  <div v-if="isLoading" class="bg-slate-100 min-h-screen flex items-center justify-center">
-    <div class="w-full max-w-7xl px-4">
-      <div class="mb-6 text-center">
-        <p class="text-2xl font-bold text-slate-600 animate-bounce">Loading your checklist...</p>
-      </div>
-      <div class="space-y-4">
-        <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse space-y-3">
-            <div class="h-4 w-40 rounded-full bg-slate-200" />
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div class="h-12 rounded-lg bg-slate-200" />
-              <div class="h-12 rounded-lg bg-slate-200" />
-            </div>
-            <div class="h-12 rounded-lg bg-slate-200" />
-          </div>
-        </section>
-
-        <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse space-y-3">
-            <div class="h-4 w-48 rounded-full bg-slate-200" />
-            <div class="h-3 w-20 rounded-full bg-slate-200" />
-            <div class="space-y-2 pt-2">
-              <div class="h-10 rounded-2xl bg-slate-200" />
-              <div class="h-10 rounded-2xl bg-slate-200" />
-              <div class="h-10 rounded-2xl bg-slate-200" />
-            </div>
-          </div>
-        </section>
-
-        <section class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60">
-          <div class="animate-pulse flex flex-wrap justify-center gap-2">
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-            <div class="h-10 w-20 rounded-full bg-slate-200" />
-          </div>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <UserLayout v-else>
+  <UserLayout>
+    <PendingSkeleton v-if="isLoading"/>
     <div class="space-y-5">
-      <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
+      <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60 
+                    dark:bg-slate-900/50 dark:border-slate-700 dark:shadow-black/20">
         <div class="mb-4 flex items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-semibold">Profile details</h2>
@@ -248,23 +205,24 @@
           <span class="rounded-full bg-teal-700 px-3 py-1 text-[11px] font-semibold text-white">PERSONNEL</span>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 mb-4 items-stretch">
-          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p class="text-xs font-semibold text-slate-600">Personnel Name</p>
-            <p class="mt-1 text-sm font-semibold text-slate-900 leading-tight">{{ user?.name }}</p>
+          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 
+                    dark:bg-slate-800/60 dark:border-slate-600 px-4 py-3">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Personnel Name</p>
+            <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight">{{ user?.name }}</p>
           </div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <label for="division" class="text-xs font-semibold text-slate-600 block">Division *</label>
-            <select id="division" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">-- Select Division --</option>
-              <option v-for="division in divisions" :key="division.id" :value="division.id">
-                {{ division.name }}
-              </option>
-            </select>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 dark:bg-slate-800/60 dark:border-slate-600 px-4 py-3">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Division</p>
+            <div class="flex items-center justify-between gap-2 rounded-lg">
+              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ user?.division?.name || 'No division assigned' }}</p>
+            </div>
+            <p v-if="!user?.division?.name" class="text-[11px] text-amber-500 dark:text-amber-400">
+              Please contact us to link your division.
+            </p>
           </div>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <label for="semester" class="text-xs font-semibold text-slate-600">Semester *</label>
-          <select id="semester" ref="semesterRef" v-model="checklist.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 dark:bg-slate-800/60 dark:border-slate-600 px-4 py-3">
+          <label for="semester" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Semester *</label>
+          <select id="semester" ref="semesterRef" v-model="checklist.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-100 dark:bg-slate-700/70 dark:border-slate-600 dark:focus:ring-cyan-500/50">
             <option value="">-- Select Semester --</option>
             <option v-for="semester in semesters" :key="semester.id" :value="semester.id">
               {{ semester.name }}
@@ -273,12 +231,13 @@
         </div>
       </section>
 
-      <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
+      <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60 
+      dark:bg-slate-900/50 dark:border-slate-700 dark:shadow-black/20">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-xl font-semibold">Go-Bag Checklist</h2>
           <div class="flex gap-2 text-xs font-semibold">
-            <button @click="expandAll" class="rounded-full border border-slate-200 px-3 py-1.5 text-slate-600 transition hover:bg-slate-100">Expand all</button>
-            <button @click="collapseAll" class="rounded-full border border-slate-200 px-3 py-1.5 text-slate-600 transition hover:bg-slate-100">Collapse all</button>
+            <button @click="expandAll" class="rounded-full border border-slate-200 px-3 py-1.5 text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800/80">Expand all</button>
+            <button @click="collapseAll" class="rounded-full border border-slate-200 px-3 py-1.5 text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800/80">Collapse all</button>
           </div>
         </div>
 
@@ -286,48 +245,48 @@
           <article
             v-for="category in categories"
             :key="category.id"
-            class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50"
+            class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 dark:bg-slate-800/40 dark:border-slate-700"
           >
             <button
-              class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left"
+              class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left transition hover:bg-slate-100 dark:hover:bg-slate-700/40"
               @click="toggle(category.id)"
             >
               <div>
-                <p class="text-base font-semibold text-slate-900">{{ category.name || 'Category' }}</p>
-                <p class="text-xs text-slate-500">{{ `${category.items.length || 0} checklist items` }}</p>
+                <p class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ category.name || 'Category' }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ `${category.items.length || 0} checklist items` }}</p>
               </div>
-              <span class="text-slate-500">{{ openId === category.id || openId === 'all' ? '−' : '+' }}</span>
+              <span class="text-slate-500 dark:text-slate-400">{{ openId === category.id || openId === 'all' ? '−' : '+' }}</span>
             </button>
 
-            <div v-if="openId === category.id || openId === 'all'" class="space-y-2 border-t border-slate-200 bg-white p-3">
+            <div v-if="openId === category.id || openId === 'all'" class="space-y-2 border-t border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/30">
               <div
                 v-for="(item, index) in category.items"
                 :key="item.id"
                 :ref="el => { if (el) itemRefs[item.id] = el }"
-                class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                class="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-700/40">
                 <div class="mb-2 flex items-start justify-between gap-2">
                   <label class="flex items-center gap-2">
-                    <input type="checkbox" :value="item.id" class="h-4 w-4 accent-blue-600" v-model="checklist.item_id" />
-                    <span class="text-sm font-semibold text-slate-800">{{ item.name }}</span>
+                    <input type="checkbox" :value="item.id" class="h-4 w-4 accent-blue-600 dark:accent-cyan-500" v-model="checklist.item_id" />
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ item.name }}</span>
                   </label>
                   <span
                     v-show="statusLabel(item.id, item.prescribe_quantity)"
                     :class="[
                       'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                      statusLabel(item.id, item.prescribe_quantity) === 'ok' && 'bg-emerald-100 text-emerald-700',
-                      statusLabel(item.id, item.prescribe_quantity) === 'partial' && 'bg-amber-100 text-amber-700',
-                      statusLabel(item.id, item.prescribe_quantity) === 'low' && 'bg-rose-100 text-rose-700',
+                      statusLabel(item.id, item.prescribe_quantity) === 'ok' && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+                      statusLabel(item.id, item.prescribe_quantity) === 'partial' && 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+                      statusLabel(item.id, item.prescribe_quantity) === 'low' && 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
                     ]">
                     {{ statusLabel(item.id, item.prescribe_quantity) }}
                   </span>
                 </div>
 
                 <div class="space-y-2">
-                  <div class="hidden gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 sm:grid sm:grid-cols-4">
-                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Prescribed</div>
-                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Initial</div>
-                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Current</div>
-                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center">Remarks</div>
+                  <div class="hidden gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 sm:grid sm:grid-cols-4 dark:text-slate-400">
+                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center dark:bg-slate-700/60 dark:border-slate-600">Prescribed</div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center dark:bg-slate-700/60 dark:border-slate-600">Initial</div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center dark:bg-slate-700/60 dark:border-slate-600">Current</div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-center dark:bg-slate-700/60 dark:border-slate-600">Remarks</div>
                   </div>
 
                   <div class="grid gap-2 sm:grid-cols-4">
@@ -343,11 +302,11 @@
         </div>
       </section>
 
-      <section class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60">
+      <section class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60 
+                  dark:bg-slate-900/50 dark:border-slate-700 dark:shadow-black/20">
         <div class="flex flex-wrap items-center justify-center gap-2">
           <ChecklistActions label="Clear"   icon="pi pi-list"     variant="secondary"   @click="handleClear"/>
           <ChecklistActions label="Sample"  icon="pi pi-download" variant="secondary"   @click="handleSample"/>
-          <ChecklistActions label="CSV"     icon="pi pi-file-csv" variant="success"     @click="handleCsv"/>
           <ChecklistActions label="Print"   icon="pi pi-print"    variant="warning"     @click="handlePrint"/>
           <ChecklistActions label="Draft"   icon="pi pi-save"     variant="secondary"   @click="handleDraft"/>
           <ChecklistActions

@@ -157,7 +157,7 @@ class UserController extends Controller
     public function me(Request $request)
     {
         try {
-            $user = $request->user();
+            $user = $this->userService->me($request);
 
             if (!$user) {
                 return response()->json([
@@ -168,16 +168,7 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => true,
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'roles' => $user->getRoleNames(),
-                    'division' => $user->division ? [
-                        'id' => $user->division->id,
-                        'name' => $user->division->name,
-                    ] : null,
-                ],
+                'user' => $user,
             ]);
         } catch (\Exception $e) {
             return response()->json([

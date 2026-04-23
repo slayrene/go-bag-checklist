@@ -28,10 +28,15 @@ import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
         <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
             <DataTable :value="permissions" stripedRows tableStyle="min-width: 50rem">
-                <Column field="id" header="ID" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" :style="{ width: '5rem' }"/>
+                <Column field="id" header="ID" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
                 <Column field="name" header="Permission Name" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                     <template #body="slotProps">
                         <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
+                    </template>
+                </Column>
+                <Column field="description" header="Description" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+                    <template #body="slotProps">
+                        <span class="text-slate-600 font-medium">{{ slotProps.data.description }}</span>
                     </template>
                 </Column>
             </DataTable>
