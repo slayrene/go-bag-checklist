@@ -57,6 +57,20 @@
 
         props.gobag.items[index].is_checked = false;
     }
+    
+    // CLEAR ALL THE ITEM
+    const clearAll = () => {
+        props.gobag.items.forEach((item, index) => {
+            clearItem(index);
+        });
+    }
+
+    // HANDLE CLEAR BUTTON
+    const clearItem = (index) => {
+        if (! props.gobag.items[index]) return;
+
+        props.gobag.items[index].is_checked = '';
+    }
 
     /**
      * SEND PUT REQUEST TO BACKEND 
@@ -124,7 +138,7 @@
             </div>
 
             <div class="flex gap-2 px-6 py-1.5 border-b border-slate-200 bg-slate-50 justify-end">
-                <button 
+                <button @click="clearAll"
                         class="px-4 py-1 text-xs flex items-center font-medium rounded-lg border border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors">
                     <i class="pi pi-trash text-xs mr-1.5"></i>Clear All
                 </button>
