@@ -89,7 +89,7 @@
         <!-- Items-->
         <div class="px-6 py-4 border-t border-slate-200">
             <div class="flex items-center justify-between mb-3">
-                <div class="text-sm font-semibold text-slate-700">
+                <div class="text-xs font-semibold text-slate-700">
                     Items Checklist
                 </div>
                 <button @click.stop="toggleExpand(index)"

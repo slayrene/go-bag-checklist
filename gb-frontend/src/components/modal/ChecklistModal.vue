@@ -129,7 +129,7 @@
                     </p>
                     <p class="text-sm text-slate-500 mt-0.5">
                         <i class="pi pi-briefcase text-xs mr-1"></i>
-                        {{ gobag?.user?.division?.code || 'N/A' }} • {{ gobag?.items?.length || 0 }} items
+                        {{ gobag?.user?.division?.code }} • {{ gobag?.items?.length || 0 }} items
                     </p>
                 </div>
                 <button @click="modal.onClose" class="cursor-pointer text-slate-400 hover:text-slate-600 hover:bg-slate-100 w-8 h-8 flex items-center justify-center rounded-lg transition">
@@ -195,7 +195,7 @@
                             <p v-if="item?.remarks" class="text-sm text-slate-700 leading-relaxed bg-blue-50 border-l-4 border-blue-400 px-3 py-2.5 rounded-r-lg italic">
                                 "{{ item?.remarks }}"
                             </p>
-                            <p v-else class="text-sm text-slate-500 italic ml-2">No remarks provided</p>
+                            <p v-else class="text-xs text-slate-500 italic ml-2">No remarks provided</p>
                         </div>
                         <div class="flex gap-2 justify-end">
                             <button @click="checkItem(index)"

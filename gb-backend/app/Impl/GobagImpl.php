@@ -213,7 +213,11 @@ class GobagImpl implements GobagService
         return [
             'id'     => $gobag->id,
             'status' => $gobag->status,
-            'user'   => $gobag->user->only('name'),
+            'user'   => [
+                'name'      => $gobag->user->name,
+                'email'     => $gobag->user->email,
+                'division'  => $gobag->user->divisions[0] ?? null,
+            ],
             'items'  => $gobag->items->map(fn($item) => [
                 'name'       => $item->name,
                 'initial'    => $item->pivot->initial,
