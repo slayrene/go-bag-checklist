@@ -47,7 +47,7 @@ const theme = themeMap[props.theme] || themeMap.teal
 		<div :class="['inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]', theme.miniTitle]">
 			<span :class="['w-5 h-0.5', theme.line]"></span>{{ props.miniTitle }}
 		</div>
-		<h2 :class="['text-4xl sm:text-5xl font-black leading-tight', theme.title]" v-html="props.title"></h2>
-		<p :class="['text-lg max-w-2xl leading-relaxed', theme.desc]">{{ props.description }}</p>
+		<h2 :class="['text-4xl sm:text-5xl font-black tracking-tight', theme.title]" v-html="props.title"></h2>
+		<p :class="['text-lg max-w-4xl leading-relaxed', theme.desc]">{{ props.description }}</p>
 	</div>
 </template>
