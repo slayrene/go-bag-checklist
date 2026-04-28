@@ -5,13 +5,13 @@
     import api from '@/axios/api'
     import { useSemester } from '@/composables/semester'
     import { useShowToast } from '@/composables/toast'
-    import { useUser } from '@/composables/user'
+    import { useAuthStore } from '@/stores/auth'
     import Badges from '@/components/shareable/Badges.vue'
 
     onMounted(async () => {
         await fetchPageData(); 
         await fetchSemesters();
-        await fetchCurrentUser();
+        await auth.fetchUser();
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
@@ -26,8 +26,8 @@
     const initialRefs = ref({});
     const currentRefs = ref({});
 
-    // COMPOSABLES
-    const { user, fetchCurrentUser} = useUser();
+    // COMPOSABLES & STORES
+    const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
 
@@ -254,7 +254,7 @@
                             Name of Go-bag Owner
                         </label>
                         <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200 py-1 px-2 bg-slate-100 dark:bg-slate-700 rounded-sm border border-slate-300 dark:border-slate-600">
-                            {{ user?.name || 'N/A' }}
+                            {{ auth.user?.name || 'N/A' }}
                         </p>
                     </div>
 
@@ -263,7 +263,7 @@
                             Division / Office
                         </label>
                         <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200 py-1 px-2 bg-slate-100 dark:bg-slate-700 rounded-sm border border-slate-300 dark:border-slate-600">
-                            {{ user?.division?.name || 'No division assigned' }}
+                            {{ auth.user?.division?.name || 'No division assigned' }}
                         </p>
                     </div>
 

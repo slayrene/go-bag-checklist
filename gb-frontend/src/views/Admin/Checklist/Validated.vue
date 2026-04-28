@@ -1,11 +1,11 @@
 <script setup>
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import { useDateConverter } from '@/composables/dateConverter';
     import api from '@/axios/api';
     import { onMounted, ref } from 'vue';
     import { useShowToast } from '@/composables/toast';
-    import ChecklistCardv2 from '@/components/ui/ChecklistCardv2.vue';
+    import ChecklistCard from '@/components/ui/ChecklistCard.vue';
+    
     const showToast = useShowToast();
 
     const validatedGobags = ref([]);
@@ -53,7 +53,7 @@
         />
 
         <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <ChecklistCardv2 :validated-gobags="validatedGobags" />
+            <ChecklistCard :gobags="validatedGobags"/>
         </div>
     </section>
 </template>

@@ -95,12 +95,13 @@
             </div>
         </div>
         <template #footer>
-            <div class="flex justify-end gap-3">
-                <Button label="Cancel" severity="secondary" outlined @click="modal.onClose"
-                    class="p-button-sm px-6 py-2"/>
-                <Button :label="dialogMode === 'Create' ? 'Create Category' : 'Update Category'"
-                        :loading="isSubmitting" severity="primary" class="p-button-sm px-6 py-2"
-                        @click="saveCategory"
+            <div class="w-full">
+                <Button
+                    :label="dialogMode === 'Create' ? 'Create Category' : 'Update Category'"
+                    :loading="isSubmitting"
+                    severity="primary"
+                    class="w-full p-button-sm px-6 py-2"
+                    @click="saveCategory"
                 />
             </div>
         </template>

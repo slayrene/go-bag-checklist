@@ -47,7 +47,7 @@
         v-for="(gobag, index) in gobags"
         :key="`pending-checklist-${index}`"
         @click="openOnClick && modal.onOpen('checklist', gobag)"
-        class="rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-200"
+        class="rounded-xl border border-slate-200 bg-white shadow-sm"
         :class="openOnClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg' : 'cursor-default'"
     >
         <div class="flex items-center justify-between gap-4 px-6 py-3 border-b border-slate-200">

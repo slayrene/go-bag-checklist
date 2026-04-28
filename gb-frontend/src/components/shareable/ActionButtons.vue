@@ -1,6 +1,4 @@
 <script setup>
-    import { defineProps, defineEmits } from 'vue';
-
     defineProps({
         data: {
             type: Object,
@@ -14,12 +12,12 @@
 <template>
     <div class="flex items-center gap-1">
         <button 
-            @click="$emit('edit', data)" class="inline-flex items-center justify-center p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-all cursor-pointer" 
+            @click="$emit('edit', data)" class="inline-flex items-center justify-center p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-800 transition-all cursor-pointer" 
                 title="Edit">
             <i class="pi pi-pencil text-sm"></i>
         </button>
         <button 
-            @click="$emit('delete', data)" class="inline-flex items-center justify-center p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-all hover:shadow-sm cursor-pointer" 
+            @click="$emit('delete', data)" class="inline-flex items-center justify-center p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-800 transition-all hover:shadow-sm cursor-pointer" 
                 title="Delete">
             <i class="pi pi-trash text-sm"></i>
         </button>

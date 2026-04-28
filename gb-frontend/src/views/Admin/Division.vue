@@ -38,7 +38,7 @@
     } = useDelete('/v1/divisions', fetchDivisions, 'division');
     
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
-    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template> 
@@ -80,16 +80,10 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :template="{
-                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-            }"
+            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange">
-        </Paginator>
+            @page="handlePageChange"></Paginator>
     </div>
     <ConfirmationDialog
         ref="confirmationDialog"

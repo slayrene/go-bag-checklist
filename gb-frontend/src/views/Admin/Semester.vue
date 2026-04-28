@@ -37,7 +37,7 @@
     } = useDelete('/v1/semesters', fetchSemesters, 'semester');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
-    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
@@ -59,6 +59,21 @@
                     <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
                 </template>
             </Column>
+            <Column field="year"    header="Year"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 10rem">
+                <template #body="slotProps">
+                    <span class="font-medium text-slate-700">{{ slotProps.data.year }}</span>   
+                </template>
+            </Column>
+            <Column field="start_date"    header="Start Date"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                <template #body="slotProps">
+                    <span class="text-slate-600">{{ slotProps.data.start_date }}</span>
+                </template>
+            </Column>
+            <Column field="end_date"    header="End Date"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                <template #body="slotProps">
+                    <span class="text-slate-600">{{ slotProps.data.end_date }}</span>
+                </template>
+            </Column>
             <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                 <template #body="slotProps">
                     <ActionButtons
@@ -70,17 +85,10 @@
             </Column>
         </DataTable>
         <Paginator
-            v-model:first="first"
-            :template="{
-                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-            }"
+            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange">
-        </Paginator>
+            @page="handlePageChange"></Paginator>
     </div>
     <ConfirmationDialog
         ref="confirmationDialog"
