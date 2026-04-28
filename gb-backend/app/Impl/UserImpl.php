@@ -135,12 +135,13 @@ class UserImpl implements UserService
         $division = $this->getCurrentDivision($user);
 
         return [
-            'id' => $user->id,
-            'name' => $user->name,
+            'id'    => $user->id,
+            'name'  => $user->name,
             'email' => $user->email,
             'roles' => $user->getRoleNames(),
-            'division' => $division ? [
-                'id' => $division->id,
+            'permissions' => $user->getAllPermissions()->pluck('name'),
+            'division'    => $division ? [
+                'id'   => $division->id,
                 'name' => $division->name,
                 'code' => $division->code,
             ] : null,

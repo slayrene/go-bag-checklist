@@ -1,6 +1,7 @@
 <script setup>
     import Avatar from 'primevue/avatar';
     import Button from 'primevue/button';
+    import Can from './Can.vue';
     import Drawer from 'primevue/drawer';
     import NavItem from './NavItem.vue';
     import ThemeToggle from './ThemeToggle.vue';
@@ -101,10 +102,12 @@
 
                     <div class="flex-1 overflow-y-auto px-4 py-4">
                         <section class="mb-7 space-y-1">
-                            <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard',             to: 'dashboard'}"/>
-                            <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist',     to: 'pending-checklist', badge: pendingBadge, }"/>
-                            <NavItem :is-active="activeNav === 'validated Checklist'"   :item="{label: 'Validated Checklist',   to: 'validated-checklist'   }"/>
-                            <NavItem :is-active="activeNav === 'reports'"               :item="{label: 'Reports'}"/>
+                            <NavItem :is-active="activeNav === 'dashboard'"            :item="{label: 'Dashboard',          to: 'dashboard'}"/>
+                            <Can perform="pending checklist">
+                                <NavItem :is-active="activeNav === 'pendingChecklist'" :item="{label: 'Pending Checklist',  to: 'pending-checklist', badge: pendingBadge, }"/>
+                            </Can>
+                            <NavItem :is-active="activeNav === 'validated Checklist'"  :item="{label: 'Validated Checklist', to: 'validated-checklist'   }"/>
+                            <NavItem :is-active="activeNav === 'reports'"              :item="{label: 'Reports'}"/>
                         </section>
 
                         <section v-if="viewMasterData">

@@ -1,7 +1,9 @@
 import { ref } from 'vue'
 import api from '@/axios/api'
+import { useValidatePermissionStore } from '@/stores/validatePermission';
 
 export function useUser() {
+  const permissionsStore  = useValidatePermissionStore();
   const user = ref(null)
   const users = ref([])
   const error = ref(null)
@@ -16,11 +18,14 @@ export function useUser() {
 
     try {
       const response = await api.get('/v1/auth/me')
+
       if (!response.data.success) {
         console.error('Error fetching current user:', response.data.message)
         return
       }
+      
       user.value = response.data.user
+      permissionsStore.permissions = response.data?.user?.permissions;
     } catch (err) {
       error.value = err.message || 'Unknown error'
       console.error('Error fetching current user:', err)
