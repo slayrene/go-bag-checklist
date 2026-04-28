@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useUser } from '@/composables/user'
+import { useAuthStore } from '@/stores/auth'
 
 import URLNotFound from '@/views/errors/URLNotFound.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -121,17 +121,17 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from) => {
-    const { user, fetchCurrentUser } = useUser()
+    const auth = useAuthStore()
     const requiresAuth = to.meta?.requiresAuth
     const requiredRole = to.meta?.requiresRole
     
     // Fetch user if not already loaded
-    if (!user.value) {
-        await fetchCurrentUser()
+    if (!auth.user) {
+        await auth.fetchUser()
     }
    
     // Check if route requires authentication
-    if (requiresAuth && !user.value) {
+    if (requiresAuth && !auth.user) {
         return {
             name: 'home'
         }
@@ -139,7 +139,7 @@ router.beforeEach(async (to, from) => {
    
     // Check if user has the required role
     if (requiredRole && Array.isArray(requiredRole)) {
-        if (!user.value || !requiredRole.some(role => user.value.roles?.includes(role))) {
+        if (!auth.user || !requiredRole.some(role => auth.user.roles?.includes(role))) {
             return { name: 'home' }
         }
     }

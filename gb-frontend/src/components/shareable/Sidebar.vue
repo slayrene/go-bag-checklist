@@ -8,12 +8,10 @@
     import { useModalStore } from '@/stores/modal';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { useAuthStore } from '@/stores/auth';
-    import { useUser } from '@/composables/user';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import api from '@/axios/api';
     const theme = useThemeStore();
     const auth = useAuthStore();
-    const { user, fetchCurrentUser } = useUser();
 
     defineProps({
         activeNav: {
@@ -23,7 +21,7 @@
 
     onMounted(async() => {
         await fetchPendingBadge();
-        await fetchCurrentUser();
+        await auth.fetchUser();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
@@ -51,7 +49,7 @@
     const sidebar = useSidebarVisibleStore();
 
     const viewMasterData = computed(() => {
-        return user.value?.roles?.includes('Super Admin');
+        return auth.user?.roles?.includes('Super Admin');
     });
 
     const fetchPendingBadge = async () => {
@@ -160,8 +158,8 @@
                             <a href="#" class="flex items-center gap-3 flex-1">
                                 <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ user?.name || 'User' }}</p>
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ user?.roles?.[0] || 'Administrator' }}</p>
+                                    <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ auth.user?.roles?.[0] || 'Administrator' }}</p>
                                 </div>
                             </a>
                             <button type="button"  aria-label="Logout"

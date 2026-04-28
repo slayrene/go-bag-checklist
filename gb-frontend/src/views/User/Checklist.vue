@@ -5,14 +5,16 @@
     import api from '@/axios/api'
     import { useSemester } from '@/composables/semester'
     import { useShowToast } from '@/composables/toast'
-    import { useUser } from '@/composables/user'
+    import { useAuthStore } from '@/stores/auth'
     import Input from '@/components/shareable/Input.vue'
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
 
     onMounted(async () => {
-        await fetchPageData(); 
-        await fetchSemesters();
-        await fetchCurrentUser();
+      await Promise.all([
+        fetchPageData(),
+        fetchSemesters(),
+        auth.fetchUser()
+      ])
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
@@ -27,8 +29,8 @@
     const initialRefs = ref({});
     const currentRefs = ref({});
 
-    // COMPOSABLES
-    const { user, fetchCurrentUser} = useUser();
+    // COMPOSABLES & STORES
+    const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
 
@@ -208,14 +210,14 @@
           <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 
                     dark:bg-slate-800/60 dark:border-slate-600 px-4 py-3">
             <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Personnel Name</p>
-            <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight">{{ user?.name }}</p>
+            <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight">{{ auth.user?.name }}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50 dark:bg-slate-800/60 dark:border-slate-600 px-4 py-3">
             <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Division</p>
             <div class="flex items-center justify-between gap-2 rounded-lg">
-              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ user?.division?.name || 'No division assigned' }}</p>
+              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ auth.user?.division?.name || 'No division assigned' }}</p>
             </div>
-            <p v-if="!user?.division?.name" class="text-[11px] text-amber-500 dark:text-amber-400">
+            <p v-if="!auth.user?.division?.name" class="text-[11px] text-amber-500 dark:text-amber-400">
               Please contact us to link your division.
             </p>
           </div>
