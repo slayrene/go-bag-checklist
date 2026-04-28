@@ -65,7 +65,7 @@ import ContentHeader from '@/components/shareable/ContentHeader.vue';
             <Column header="Permissions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                 <template #body="slotProps">
                     <div class="flex flex-wrap gap-1.5">
-                        <Badges v-for="permission in slotProps.data.permissions" :key="permission" variant="blue" size="md">
+                        <Badges v-for="permission in slotProps.data.permissions" :key="permission" variant="slate" size="md">
                             {{ permission.name }}
                         </Badges>
                         <span v-if="!slotProps.data.permissions?.length" class="text-xs text-slate-400 italic">No permissions assigned</span>
