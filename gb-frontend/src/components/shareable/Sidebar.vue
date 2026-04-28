@@ -9,6 +9,7 @@
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { useAuthStore } from '@/stores/auth';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { useGetInitials } from '@/composables/useGetInitials';
     import api from '@/axios/api';
     const theme = useThemeStore();
     const auth = useAuthStore();
@@ -47,6 +48,7 @@
 
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
+    const { userInitials } = useGetInitials();
 
     const viewMasterData = computed(() => {
         return auth.user?.roles?.includes('Super Admin');
@@ -163,7 +165,7 @@
                     <footer class="border-t border-(--brand-sidebar-border) px-5 py-4">
                         <div class="flex items-center justify-between gap-2 rounded-xl border border-(--brand-sidebar-border) bg-(--brand-sidebar-hover) px-3 py-2.5 transition hover:brightness-110">
                             <a href="#" class="flex items-center gap-3 flex-1">
-                                <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
+                                <Avatar :label="userInitials" shape="circle" />
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
                                     <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p>
