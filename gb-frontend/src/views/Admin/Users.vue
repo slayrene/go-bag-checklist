@@ -112,17 +112,12 @@
                 </template>
             </Column>
             <Column field="history" header="Gobag History" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
-                <template #body="slotProps">
-                    <button
-                        v-if="slotProps.data.gobags"
-                        @click="showUserGobags(slotProps.data?.id)"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
-                    >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                        </svg>
+                <template #body="slotProps">    
+                    <Badges v-if="slotProps.data.gobags" variant="blue" size="md" shape="minimal"
+                            @click="showUserGobags(slotProps.data?.id)" class="cursor-pointer hover:scale-101 transition-transform flex items-center">
+                        <i class="pi pi-history !text-xs mr-1 leading-none"></i>
                         View History
-                    </button>
+                    </Badges>
                     <EmptyField v-else>No gobag submitted</EmptyField>
                 </template>
             </Column>

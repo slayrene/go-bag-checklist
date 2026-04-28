@@ -8,6 +8,10 @@
             type: String,
             default: "sm",
         },
+        shape: {
+            type: String,
+            default: "rounded",
+        }
     });
 
     const sizes = {
@@ -38,6 +42,12 @@
             "bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-700",
     };
 
+    const shapes = {
+        rounded: "rounded-full",
+        box: "rounded-none",
+        minimal: "rounded-md",
+    };
+
     const base = "inline-flex items-center rounded-full font-medium border";
 </script>
 
@@ -47,6 +57,7 @@
             base,
             sizes[props.size] || sizes.sm,
             variants[props.variant] || variants.emerald,
+            shapes[props.shape] || shapes.rounded,
         ]">
         <slot />
     </span>
