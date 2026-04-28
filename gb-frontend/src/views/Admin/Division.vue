@@ -5,6 +5,7 @@
     import { Button, Paginator } from 'primevue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
@@ -12,12 +13,14 @@
     import { useDivisions } from '@/composables/division';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchDivisions(1);
     });
 
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, async () => {
         await fetchDivisions();
@@ -43,7 +46,8 @@
 
 <template> 
     <ContentHeader :title="'Division'" :description="'Division Management'">
-        <Button v-if="!loading" @click="modal.onOpen('division')" label="Add Division" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+        <AddButton button-text="Add Division" :disabled="!permission.can('add')" @click="modal.onOpen('division')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('division')" label="Add Division" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
 
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />

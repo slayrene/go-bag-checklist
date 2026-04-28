@@ -20,7 +20,6 @@ class RolePermissionSeeder extends Seeder
             'edit'        => 'Ability to modify existing records.',
             'add'         => 'Ability to create new records in the system.',
             'delete'      => 'Ability to remove records from the database.',
-            'dashboard'   => 'Access to Dashboard.',
             'pending checklist'   => 'Access to Pending Checklist page.',
             'validated checklist' => 'Access to Validated Checklist page.',
             'reports'       => 'Access to Reports page.',

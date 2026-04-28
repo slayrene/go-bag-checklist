@@ -7,7 +7,9 @@
     import TabPanels from 'primevue/tabpanels';
     import TabPanel from 'primevue/tabpanel';
     import EmptyState from '@/components/shareable/EmptyState.vue';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
@@ -19,6 +21,7 @@
     });
 
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     // Watch for refetch trigger from modal store
     watch(() => modal.refetch, async () => {
@@ -57,7 +60,8 @@
                     {{ categories.length }} categories • {{ totalItems }} total items
                 </p>
             </header>
-            <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  />
+            <AddButton button-text="Add Item" :disabled="!permission.can('add')" @click="modal.onOpen('item')"/>
+            <!-- <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  /> -->
         </div>
         <LoadingSkeleton :loading="loading" />
         <EmptyState v-if="!loading && categories.length === 0"

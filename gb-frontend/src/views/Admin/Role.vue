@@ -8,15 +8,18 @@
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import { useModalStore } from '@/stores/modal';
     import { useRolesPermission } from '@/composables/rolespermission';
     import { useDelete } from '@/composables/useDelete';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchRoles(1);
     });
 
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, () => {
         fetchRoles();
@@ -50,7 +53,8 @@
                     {{ roles.length }} role<span v-if="roles.length !== 1">s</span>
                 </p>
             </header>
-            <Button v-if="!loading" label="Add Role" icon="pi pi-plus" @click="modal.onOpen('role', {})" class="bg-black! text-white! p-button-sm"/>
+            <AddButton button-text="Add Role" :disabled="!permission.can('add')" @click="modal.onOpen('role', {})"/>
+            <!-- <Button v-if="!loading" label="Add Role" icon="pi pi-plus" @click="modal.onOpen('role', {})" class="bg-black! text-white! p-button-sm"/> -->
         </div>
 
         <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />

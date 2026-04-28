@@ -2,6 +2,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { Button, Paginator } from 'primevue';
@@ -14,6 +15,7 @@
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchUsers(1);
@@ -22,6 +24,7 @@
 
     const { users, loading, fetchUsers, totalRecords, rows } = useUser();
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
     const userGobags = ref({});
     const confirmationDialog = ref(null);
     const first = ref(0);
@@ -65,7 +68,8 @@
 
 <template>
     <ContentHeader :title="'Admin'" :description="'Users Management'">
-        <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/>
+        <AddButton button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="10" />
     <EmptyState v-else-if="users.length === 0"

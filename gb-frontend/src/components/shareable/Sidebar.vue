@@ -51,10 +51,6 @@
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
 
-    const viewMasterData = computed(() => {
-        return user.value?.roles?.includes('Super Admin');
-    });
-
     const fetchPendingBadge = async () => {
         try {
             const response = await api.get('/v1/gobags/pending-count');
@@ -106,33 +102,40 @@
                             <Can perform="pending checklist">
                                 <NavItem :is-active="activeNav === 'pendingChecklist'" :item="{label: 'Pending Checklist',  to: 'pending-checklist', badge: pendingBadge, }"/>
                             </Can>
-                            <NavItem :is-active="activeNav === 'validated Checklist'"  :item="{label: 'Validated Checklist', to: 'validated-checklist'   }"/>
-                            <NavItem :is-active="activeNav === 'reports'"              :item="{label: 'Reports'}"/>
+                            <Can perform="validated checklist">
+                                <NavItem :is-active="activeNav === 'validated Checklist'" :item="{label: 'Validated Checklist', to: 'validated-checklist'   }"/>
+                            </Can>
+                            <Can perform="reports">
+                                <NavItem :is-active="activeNav === 'reports'" :item="{label: 'Reports'}"/>
+                            </Can>
                         </section>
 
-                        <section v-if="viewMasterData">
-                            <button type="button"
-                                    class="flex w-full items-center justify-between cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-[0.16em] text-(--brand-sidebar-muted) transition hover:bg-(--brand-sidebar-hover)"
-                                    :aria-expanded="isMasterDataOpen"
-                                    @click="isMasterDataOpen = !isMasterDataOpen">
-                                <span>Master Data</span>
-                                <i
-                                    class="pi pi-chevron-down text-xs transition-transform duration-200"
-                                    :class="{ 'rotate-180': isMasterDataOpen }"
-                                ></i>
-                            </button>
+                        <Can perform="master data">
+                            <section>
+                                <button type="button"
+                                        class="flex w-full items-center justify-between cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-[0.16em] text-(--brand-sidebar-muted) transition hover:bg-(--brand-sidebar-hover)"
+                                        :aria-expanded="isMasterDataOpen"
+                                        @click="isMasterDataOpen = !isMasterDataOpen">
+                                    <span>Master Data</span>
+                                    <i
+                                        class="pi pi-chevron-down text-xs transition-transform duration-200"
+                                        :class="{ 'rotate-180': isMasterDataOpen }"
+                                    ></i>
+                                </button>
 
-                            <nav v-show="isMasterDataOpen" class="space-y-1 pb-2">
-                                <NavItem :is-active="activeNav === 'users'"         :item="{label: 'Users',         to: 'users'}"/>
-                                <NavItem :is-active="activeNav === 'divisions'"     :item="{label: 'Divisions',     to: 'divisions'}"/>
-                                <NavItem :is-active="activeNav === 'items'"         :item="{label: 'Items',         to: 'items'}"/>
-                                <NavItem :is-active="activeNav === 'roles'"         :item="{label: 'Roles',         to: 'roles'}"/>
-                                <NavItem :is-active="activeNav === 'permissions'"   :item="{label: 'Permissions',   to: 'permissions'}"/>
-                                <NavItem :is-active="activeNav === 'categories'"    :item="{label: 'Categories',    to: 'categories'}"/>
-                                <NavItem :is-active="activeNav === 'semester'"      :item="{label: 'Semester',      to: 'semester'}"/>
-                                <NavItem :is-active="activeNav === 'positions'"     :item="{label: 'Positions',     to: 'positions'}"/>
-                            </nav>
-                        </section>
+                                <nav v-show="isMasterDataOpen" class="space-y-1 pb-2">
+                                    <NavItem :is-active="activeNav === 'users'"         :item="{label: 'Users',         to: 'users'}"/>
+                                    <NavItem :is-active="activeNav === 'divisions'"     :item="{label: 'Divisions',     to: 'divisions'}"/>
+                                    <NavItem :is-active="activeNav === 'items'"         :item="{label: 'Items',         to: 'items'}"/>
+                                    <NavItem :is-active="activeNav === 'roles'"         :item="{label: 'Roles',         to: 'roles'}"/>
+                                    <NavItem :is-active="activeNav === 'permissions'"   :item="{label: 'Permissions',   to: 'permissions'}"/>
+                                    <NavItem :is-active="activeNav === 'categories'"    :item="{label: 'Categories',    to: 'categories'}"/>
+                                    <NavItem :is-active="activeNav === 'semester'"      :item="{label: 'Semester',      to: 'semester'}"/>
+                                    <NavItem :is-active="activeNav === 'positions'"     :item="{label: 'Positions',     to: 'positions'}"/>
+                                </nav>
+                            </section>
+                        </Can>
+
                         <section>
                             <button type="button" class="flex w-full items-center justify-between cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-[0.16em] text-(--brand-sidebar-muted) transition hover:bg-(--brand-sidebar-hover)"
                                     :aria-expanded="isSettingsOpen"

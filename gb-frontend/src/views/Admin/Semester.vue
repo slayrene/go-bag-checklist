@@ -2,6 +2,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
     import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
@@ -11,12 +12,14 @@
     import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchSemesters(1);
     });
 
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, async () => {
         await fetchSemesters();
@@ -42,7 +45,8 @@
 
 <template>
     <ContentHeader :title="'Semester'" :description="'Semester Management'">
-        <Button v-if="!loading" @click="modal.onOpen('semester')" label="Add Semester" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+        <AddButton button-text="Add Semester" :disabled="!permission.can('add')" @click="modal.onOpen('semester')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('semester')" label="Add Semester" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
 
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />

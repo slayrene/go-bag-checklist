@@ -2,6 +2,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { Button, Paginator } from 'primevue';
@@ -12,6 +13,7 @@
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import PositionModal from '@/components/modal/PositionModal.vue';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchPositions(1);
@@ -19,6 +21,7 @@
 
     // MODAL STORE
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, () => {
         fetchPositions();
@@ -46,7 +49,8 @@
 
 <template>
     <ContentHeader :title="'Positions'" :description="'Position Management'">
-        <Button v-if="!loading" @click="modal.onOpen('position')" label="Add Position" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+        <AddButton button-text="Add Position" :disabled="!permission.can('add')" @click="modal.onOpen('position')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('position')" label="Add Position" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
 
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />

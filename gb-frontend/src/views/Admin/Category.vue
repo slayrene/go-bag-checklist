@@ -3,6 +3,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
+    import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
     import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
@@ -11,12 +12,14 @@
     import { useDelete } from '@/composables/useDelete';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
+    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchCategories(1);
     });
 
     const modal = useModalStore();
+    const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, async () => {
         await fetchCategories();
@@ -43,7 +46,8 @@
 <template>
     <!-- <section class="app-page mx-auto w-full max-w-7xl px-8 py-8"> </section> -->
     <ContentHeader :title="'Category'" :description="'Category Management'">
-        <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/>
+        <AddButton button-text="Add Category" :disabled="!permission.can('add')" @click="modal.onOpen('category')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
 
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
