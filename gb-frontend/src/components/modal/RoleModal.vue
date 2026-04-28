@@ -121,7 +121,7 @@
                     </span>
                 </div>
                 
-                <div class="overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-1.5 shadow-inner">
+                <div class="overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-1.5 shadow-inner dark:bg-slate-900">
                     <div class="grid grid-cols-1 gap-1">
                         <label v-for="permission in permissions" :key="permission.id"
                             class="group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 transition-all">

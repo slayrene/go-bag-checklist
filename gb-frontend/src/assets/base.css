@@ -155,3 +155,130 @@ body {
   color: #fff;
   box-shadow: 0 12px 24px rgba(15, 62, 107, 0.25);
 }
+
+.dark .bg-white {
+  background-color: var(--panel);
+}
+
+.dark .bg-slate-50 {
+  background-color: var(--panel2);
+}
+
+.dark .bg-slate-100 {
+  background-color: color-mix(in oklab, var(--panel2) 80%, black 20%);
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: var(--tx);
+}
+
+.dark .text-slate-600 {
+  color: var(--tx2);
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: var(--tx3);
+}
+
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: var(--line);
+}
+
+.dark .shadow-sm,
+.dark .shadow {
+  box-shadow: var(--shadow-soft);
+}
+
+.dark .p-component,
+.dark .p-component * {
+  color: inherit;
+}
+
+.dark .p-dialog,
+.dark .p-overlaypanel,
+.dark .p-card,
+.dark .p-sidebar,
+.dark .p-menu,
+.dark .p-menubar,
+.dark .p-tieredmenu {
+  background: var(--panel);
+  color: var(--tx);
+  border-color: var(--line);
+}
+
+.dark .p-dialog .p-dialog-header,
+.dark .p-dialog .p-dialog-footer,
+.dark .p-overlaypanel .p-overlaypanel-content {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.dark .p-inputtext,
+.dark .p-inputtextarea,
+.dark .p-dropdown,
+.dark .p-multiselect,
+.dark .p-calendar,
+.dark .p-password,
+.dark .p-inputgroup .p-inputgroup-addon {
+  background: var(--panel2);
+  color: var(--tx);
+  border-color: var(--line2);
+}
+
+.dark .p-dropdown-panel,
+.dark .p-multiselect-panel,
+.dark .p-calendar .p-datepicker {
+  background: var(--panel);
+  color: var(--tx);
+  border-color: var(--line);
+}
+
+.dark .p-button {
+  border-color: var(--line2);
+}
+
+.dark .p-button.p-button-text {
+  color: var(--tx2);
+}
+
+.dark .p-button.p-button-secondary {
+  background: var(--panel2);
+  color: var(--tx2);
+}
+
+.dark .p-datatable,
+.dark .p-datatable .p-datatable-header,
+.dark .p-datatable .p-datatable-footer,
+.dark .p-datatable .p-datatable-thead > tr > th,
+.dark .p-datatable .p-datatable-tbody > tr > td {
+  background: var(--panel);
+  color: var(--tx);
+  border-color: var(--line);
+}
+
+.dark .p-datatable .p-datatable-thead > tr > th {
+  background: var(--panel2);
+}
+
+.dark .p-paginator {
+  background: var(--panel);
+  color: var(--tx2);
+  border-color: var(--line);
+}
+
+.dark .p-paginator .p-paginator-page,
+.dark .p-paginator .p-paginator-first,
+.dark .p-paginator .p-paginator-prev,
+.dark .p-paginator .p-paginator-next,
+.dark .p-paginator .p-paginator-last {
+  color: var(--tx2);
+}
+
+.dark .p-confirm-dialog .p-dialog-content {
+  background: var(--panel);
+  color: var(--tx);
+}
