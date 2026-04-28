@@ -146,7 +146,6 @@ onBeforeUnmount(() => {
                 : 'hidden md:flex'
             ]"
           >
-            <a href="#features" class="px-3 py-2 rounded-md hover:text-slate-900 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-white/10">Features</a>
             <a href="#how" class="px-3 py-2 rounded-md hover:text-slate-900 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-white/10">How It Works</a>
             <a href="#faqs" class="px-3 py-2 rounded-md hover:text-slate-900 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-white/10">FAQs</a>
           </div>
