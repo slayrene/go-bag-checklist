@@ -1,58 +1,208 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Go Bag Monitoring Checklist API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+RESTful API for the DOST PCIEERD DMERT Go Bag monitoring checklist. The service supports Microsoft Azure login, token-based auth via Sanctum, role and permission management, and CRUD operations for checklist resources.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Azure AD login via Socialite (Microsoft Azure provider)
+- Sanctum API tokens for frontend/API authentication
+- Role and permission support with Spatie Laravel Permission
+- CRUD for categories, items, divisions, semesters, and roles
+- Gobag submission and listing endpoints
+- Seeded data for local demos and test runs
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Layer | Technology |
+|---|---|
+| Framework | Laravel 13 |
+| Language | PHP 8.3+ |
+| Authentication | Sanctum + Socialite (Microsoft Azure) |
+| Authorization | Spatie Laravel Permission |
+| Testing | Pest |
+| Database | SQLite by default (or any Laravel-supported database) |
+| Assets | Vite + Tailwind |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Database Schema (high level)
 
-## Agentic Development
+- users: Azure-authenticated users
+- categories: go bag categories
+- items: category-linked checklist items
+- divisions: organizational divisions
+- semesters: academic periods
+- gobags: checklist entries and seeded inventory records
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## API Base URL
+
+All API routes are prefixed with:
+
+- `/api/v1`
+
+Example local base URL:
+
+- `http://localhost:8000/api/v1`
+
+---
+
+## API Endpoints
+
+
+All endpoints are prefixed with `/api/v1`.
+
+
+### Auth
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/auth/azure/redirect` | Returns Azure sign-in redirect response |
+| GET | `/auth/azure/callback` | Handles Azure callback, creates/updates user, issues Sanctum token, then redirects to frontend URL with token query params |
+| GET | `/auth/me` | Returns authenticated user profile (requires `auth:sanctum`) |
+| POST | `/auth/logout` | Revokes current token (requires `auth:sanctum`) |
+
+### Categories
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/categories` | List categories |
+| GET | `/categories/{id}` | Show category |
+| POST | `/categories` | Create category |
+| PUT | `/categories/{id}` | Update category |
+| DELETE | `/categories/{id}` | Delete category |
+
+### Items
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/items` | List items |
+| GET | `/items/{id}` | Show item |
+| POST | `/items` | Create item |
+| PUT | `/items/{id}` | Update item |
+| DELETE | `/items/{id}` | Delete item |
+
+### Divisions
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/divisions` | List divisions |
+| GET | `/divisions/{id}` | Show division |
+| POST | `/divisions` | Create division |
+| PUT | `/divisions/{id}` | Update division |
+| DELETE | `/divisions/{id}` | Delete division |
+
+### Semesters
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/semesters` | List semesters |
+| GET | `/semesters/{id}` | Show semester |
+| POST | `/semesters` | Create semester |
+| PUT | `/semesters/{id}` | Update semester |
+| DELETE | `/semesters/{id}` | Delete semester |
+
+### Roles
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/roles` | List roles |
+| GET | `/roles/{id}` | Show role |
+| POST | `/roles` | Create role |
+| PUT | `/roles/{id}` | Update role |
+| DELETE | `/roles/{id}` | Delete role |
+
+### Gobags
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/gobags` | List gobag records |
+| GET | `/gobags/validated` | List validated gobag records (requires `auth:sanctum`) |
+| GET | `/gobags/pending-count` | Get total pending gobag count |
+| POST | `/gobags` | Submit gobag checklist (requires `auth:sanctum`) |
+| PUT | `/gobags/validate/{id}` | Validate a gobag checklist record (requires `auth:sanctum`) |
+
+---
+
+## Azure and Frontend Environment Variables
+
+Set these values in `.env`:
+
+| Variable | Description |
+|---|---|
+| `AZURE_CLIENT_ID` | Azure app registration client ID |
+| `AZURE_CLIENT_SECRET` | Azure app registration client secret |
+| `AZURE_REDIRECT_URI` | Backend callback URL (must match Azure app redirect URI) |
+| `AZURE_TENANT_ID` | Azure tenant ID |
+| `FRONTEND_URL` | Frontend URL where callback redirects after login (example: `http://localhost:5173`) |
+| `PROXY` | Optional proxy value used by Azure provider |
+
+Auth callback behavior:
+
+1. User signs in through Azure.
+2. API creates/updates local user.
+3. API creates Sanctum token.
+4. API redirects to `FRONTEND_URL/?token=...&provider=azure`.
+
+---
+
+## Getting Started
+
+### Prerequisites
+- PHP 8.3+
+- Composer
+- Node.js 18+ and npm
+- SQLite (default) or another Laravel-supported database
+
+### Installation
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone repository
+git clone <repo-url>
+cd go-bag/gb-backend
 
-php artisan boost:install
+# 2. Install PHP dependencies
+composer install
+
+# 3. Create environment file
+cp .env.example .env
+# On Windows (PowerShell), use:
+# Copy-Item .env.example .env
+
+# 4. Configure .env
+# Set DB values and Azure variables above
+
+# 5. Generate app key
+php artisan key:generate
+
+# 6. Run migrations and seeders
+php artisan migrate --seed
+
+# 7. (Optional) Create storage symlink
+php artisan storage:link
+
+# 8. Install frontend/tooling dependencies for Vite
+npm install
+
+# 9. Start local development services (server + queue + vite)
+composer dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Running Tests
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Run all tests (Pest)
+composer test
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Useful Commands
 
-## Security Vulnerabilities
+- Clear config cache: `php artisan config:clear`
+- Fresh database: `php artisan migrate:fresh --seed`
+- Queue listener: `php artisan queue:listen --tries=1`
+- Run app server only: `php artisan serve`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

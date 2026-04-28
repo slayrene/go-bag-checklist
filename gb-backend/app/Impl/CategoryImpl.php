@@ -1,0 +1,68 @@
+<?php
+
+
+namespace App\Impl;
+
+
+use App\DTOs\CategoryDTO;
+use App\Services\CategoryService;
+use App\Models\Category;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
+
+class CategoryImpl implements CategoryService
+{
+    public function index(): LengthAwarePaginator
+    {
+        return Category::select('id', 'name', 'created_at')
+            ->with('items')
+            ->orderBy('name')
+            ->paginate(10)
+            ->through(fn (Category $category) => $this->convertToDTO($category));
+    }
+
+    public function show($id): array
+    {
+        $category = Category::findOrFail($id);
+
+        return $category->toArray();
+    }
+
+    public function store(FormRequest $request): void
+    {
+        $dto = CategoryDTO::fromRequest($request->validated());
+
+        DB::transaction(function () use ($dto) {
+            Category::create($dto->toArray());
+        });
+    }
+
+    public function update(FormRequest $request, $id): void
+    {
+        $dto = CategoryDTO::fromRequest($request->validated());
+
+        DB::transaction(function () use ($dto, $id) {
+            $category = Category::findOrFail($id);
+            $category->update($dto->toArray());
+        });
+    }
+
+    public function delete($id): void
+    {
+        DB::transaction(function () use ($id) {
+            Category::findOrFail($id)->delete();
+        });
+    }
+
+    private function convertToDTO(Category $category)
+    {
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'created_at' => $category->created_at,
+            'items' => $category->items ?? [],
+        ];
+    }
+}
+
