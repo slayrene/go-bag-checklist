@@ -59,6 +59,21 @@
                     <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
                 </template>
             </Column>
+            <Column field="year"    header="Year"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 10rem">
+                <template #body="slotProps">
+                    <span class="font-medium text-slate-700">{{ slotProps.data.year }}</span>   
+                </template>
+            </Column>
+            <Column field="start_date"    header="Start Date"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                <template #body="slotProps">
+                    <span class="text-slate-600">{{ slotProps.data.start_date }}</span>
+                </template>
+            </Column>
+            <Column field="end_date"    header="End Date"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                <template #body="slotProps">
+                    <span class="text-slate-600">{{ slotProps.data.end_date }}</span>
+                </template>
+            </Column>
             <Column header="Actions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 8rem">
                 <template #body="slotProps">
                     <ActionButtons
