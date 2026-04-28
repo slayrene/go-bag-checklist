@@ -75,16 +75,10 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :template="{
-                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-            }"
+            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange">
-        </Paginator>
+            @page="handlePageChange"></Paginator>
     </div>
     <PositionModal />
     <ConfirmationDialog
