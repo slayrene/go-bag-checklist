@@ -68,7 +68,7 @@
 
 <template>
     <ContentHeader :title="'Admin'" :description="'Users Management'">
-        <AddButton button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
+        <AddButton v-if="!loading" button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="10" />
