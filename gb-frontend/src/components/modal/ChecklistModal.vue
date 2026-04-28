@@ -119,20 +119,20 @@
 
 <template>
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-        <div class="rounded-xl w-full max-w-3xl bg-white shadow-2xl flex flex-col max-h-[95vh]">
-            <div class="flex items-start justify-between px-6 py-4 border-b border-slate-200 bg-linear-to-r from-slate-50 to-white">
+        <div class="rounded-xl w-full max-w-3xl bg-white shadow-2xl flex flex-col max-h-[95vh] dark:bg-slate-900 dark:text-slate-100">
+            <div class="flex items-start justify-between px-6 py-4 border-b border-slate-200 bg-linear-to-r from-slate-50 to-white dark:border-slate-700 dark:from-slate-900 dark:to-slate-900">
                 <div class="flex-1">
-                    <p class="font-bold text-lg text-slate-900">{{ gobag?.user.name }}</p>
-                    <p class="text-sm text-slate-500 mt-1">
+                    <p class="font-bold text-lg text-slate-900 dark:text-slate-100">{{ gobag?.user.name }}</p>
+                    <p class="text-sm text-slate-500 mt-1 dark:text-slate-400">
                         <i class="pi pi-calendar text-xs mr-1"></i>
                         Submitted: {{ dateConverter(gobag?.created_at) }}
                     </p>
-                    <p class="text-sm text-slate-500 mt-0.5">
+                    <p class="text-sm text-slate-500 mt-0.5 dark:text-slate-400">
                         <i class="pi pi-briefcase text-xs mr-1"></i>
                         {{ gobag?.user?.division?.code }} • {{ gobag?.items?.length || 0 }} items
                     </p>
                 </div>
-                <button @click="modal.onClose" class="cursor-pointer text-slate-400 hover:text-slate-600 hover:bg-slate-100 w-8 h-8 flex items-center justify-center rounded-lg transition">
+                <button @click="modal.onClose" class="cursor-pointer text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 w-8 h-8 flex items-center justify-center rounded-lg">
                     <i class="pi pi-times text-lg"></i>
                 </button>
             </div>
@@ -143,11 +143,11 @@
                     <i class="pi pi-trash text-xs mr-1.5"></i>Clear All
                 </button>
                 <button @click="checkAll"
-                        class="px-4 py-1 text-xs flex items-center font-medium rounded-lg border border-green-300 text-green-700 bg-green-50 hover:bg-green-100 cursor-pointer transition-colors">
+                        class="px-4 py-1 text-xs flex items-center font-medium rounded-lg border border-green-300 text-green-700 bg-green-50 hover:bg-green-100 cursor-pointer">
                     <i class="pi pi-check text-xs mr-1.5"></i>Check All
                 </button>
                 <button @click="xAll"
-                        class="px-4 py-1 text-xs font-medium flex items-center rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer transition-colors">
+                        class="px-4 py-1 text-xs font-medium flex items-center rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer">
                     <i class="pi pi-times text-xs mr-1.5"></i>Reject All
                 </button>
             </div>

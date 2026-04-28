@@ -13,7 +13,7 @@ class SemesterImpl implements SemesterService
 {
 	public function index(): LengthAwarePaginator
 	{
-		return Semester::select('id', 'name', 'year', 'created_at')
+		return Semester::select('id', 'name', 'year', 'start_date', 'end_date', 'created_at')
 			->orderByDesc('year')
 			->paginate(10)
 			->through(fn (Semester $semester) => $this->convertToDTO($semester));
@@ -58,6 +58,8 @@ class SemesterImpl implements SemesterService
 			'id' => $semester->id,
 			'name' => $semester->name,
 			'year' => $semester->year,
+			'start_date' => $semester->start_date,
+			'end_date' => $semester->end_date,
 			'created_at' => $semester->created_at,
 		];
 	}

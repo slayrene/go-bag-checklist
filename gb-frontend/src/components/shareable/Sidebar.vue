@@ -9,12 +9,11 @@
     import { useModalStore } from '@/stores/modal';
     import { useSidebarVisibleStore } from '@/stores/sidebarVisible';
     import { useAuthStore } from '@/stores/auth';
-    import { useUser } from '@/composables/user';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { useGetInitials } from '@/composables/useGetInitials';
     import api from '@/axios/api';
     const theme = useThemeStore();
     const auth = useAuthStore();
-    const { user, fetchCurrentUser } = useUser();
 
     defineProps({
         activeNav: {
@@ -24,7 +23,7 @@
 
     onMounted(async() => {
         await fetchPendingBadge();
-        await fetchCurrentUser();
+        await auth.fetchUser();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
@@ -50,6 +49,7 @@
 
     const isMasterDataOpen = ref(true);
     const sidebar = useSidebarVisibleStore();
+    const { userInitials } = useGetInitials();
 
     const fetchPendingBadge = async () => {
         try {
@@ -147,7 +147,7 @@
                                 ></i>
                             </button>
 
-                            <nav v-show="isSettingsOpen" class="space-y-1 pb-2">
+                            <nav v-show="isSettingsOpen" class="space-y-1 pb-2 ml-5">
                                 <button type="button" class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1 text-left hover:bg-(--brand-sidebar-hover)"
                                     @click="theme.toggleTheme">
                                     <span class="text-sm font-medium text-(--brand-sidebar-text)">
@@ -164,10 +164,10 @@
                     <footer class="border-t border-(--brand-sidebar-border) px-5 py-4">
                         <div class="flex items-center justify-between gap-2 rounded-xl border border-(--brand-sidebar-border) bg-(--brand-sidebar-hover) px-3 py-2.5 transition hover:brightness-110">
                             <a href="#" class="flex items-center gap-3 flex-1">
-                                <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
+                                <Avatar :label="userInitials" shape="circle" />
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ user?.name || 'User' }}</p>
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ user?.roles?.[0] || 'Administrator' }}</p>
+                                    <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p>
                                 </div>
                             </a>
                             <button type="button"  aria-label="Logout"

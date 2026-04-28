@@ -19,25 +19,19 @@ const router = createRouter({
             path: '/checklist',
             name: 'checklist',
             component: () => import('@/views/User/Checklist.vue'),
-            meta: {
-                requiresAuth: true
-            }
+            meta: { requiresAuth: true }
         },
         {
             path: '/checklist2',
             name: 'checklist2',
             component: () => import('@/views/User/Checklist2.vue'),
-            meta: {
-                requiresAuth: true
-            }
+            meta: { requiresAuth: true }
         },
         {
             path: '/gobag-history',
             name: 'gobagHistory',
             component: GobagHistory,
-            meta: {
-                requiresAuth: true
-            }
+            meta: { requiresAuth: true }
         },
         {
             path: '/403',
@@ -56,9 +50,7 @@ const router = createRouter({
                     path: 'dashboard', 
                     name: 'dashboard',   
                     component: () => import('@/views/Admin/Dashboard.vue'),
-                    meta: { 
-                        requiresRole: ['Super Admin', 'Division Rep.']   
-                    }
+                    meta: { requiresRole: ['Super Admin', 'Division Rep.'] }
                 },
                 { 
                     path: 'pending-checklist', 
@@ -140,32 +132,29 @@ router.beforeEach(async (to, from) => {
     const { user, fetchCurrentUser } = useUser()
     const permissionStore = useValidatePermissionStore()
 
-    // ✅ FIX: Always fetch user if permissions store is empty,
-    // not just when user is null — handles page refresh edge case
+    // Fetch user if not loaded or permissions store is empty (handles page refresh)
     if (!user.value || permissionStore.permissions.length === 0) {
         await fetchCurrentUser()
     }
 
-    // ✅ FIX: Use to.matched to walk ALL route records (parent + child)
-    // so meta defined on parent routes (like requiresRole on /admin)
-    // is not silently ignored when navigating to a child route
+    // Walk ALL matched route records (parent + child) to merge meta
     const requiresAuth       = to.matched.some(r => r.meta?.requiresAuth)
     const requiredRoles      = to.matched.flatMap(r => r.meta?.requiresRole ?? [])
     const requiredPermission = to.matched.map(r => r.meta?.requiresPermission).find(Boolean)
 
-    // Check authentication
+    // 1. Check authentication
     if (requiresAuth && !user.value) {
         return { name: 'home' }
     }
 
-    // Check role
+    // 2. Check role
     if (requiredRoles.length > 0) {
         if (!user.value || !requiredRoles.some(role => user.value.roles?.includes(role))) {
             return { name: 'home' }
         }
     }
 
-    // Check permission
+    // 3. Check permission
     if (requiredPermission && !permissionStore.can(requiredPermission)) {
         return { name: 'UnathorizedAccess' }
     }

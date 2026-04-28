@@ -6,7 +6,6 @@
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { Button, Paginator } from 'primevue';
-    import Tag from 'primevue/tag';
     import api from '@/axios/api';
     import { watch, onMounted, ref } from 'vue';
     import { useUser } from '@/composables/user';
@@ -16,6 +15,7 @@
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
+    import Badges from '@/components/shareable/Badges.vue';
 
     onMounted(async () => {
         await fetchUsers(1);
@@ -63,7 +63,7 @@
     }
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
-    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
@@ -98,43 +98,31 @@
             <Column header="Division" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
                 <template #body="slotProps">
                     <div class="flex flex-wrap gap-1.5">
-                        <Tag v-if="slotProps.data.division" 
-                            :value="slotProps.data.division.code" 
-                            severity="info" 
-                            class="bg-blue-50 text-blue-600 font-medium px-2 py-0.5 text-xs"
-                        />
+                        <Badges v-if="slotProps.data.division" variant="blue" size="md">
+                            {{ slotProps.data.division.code }}
+                        </Badges>
                         <EmptyField v-else>No division assigned</EmptyField>
                     </div>
                 </template>
             </Column>
-
-            <Column field="history" header="Gobag History" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
-                <template #body="slotProps">
-                    <button
-                        v-if="slotProps.data.gobags"
-                        @click="showUserGobags(slotProps.data?.id)"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
-                    >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                        </svg>
-                        View History
-                    </button>
-                    <EmptyField v-else>No gobag submitted</EmptyField>
-                </template>
-            </Column>
-
             <Column header="Roles"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 15rem">
                 <template #body="slotProps">
                     <div class="flex flex-wrap gap-1.5">
-                        <Tag v-for="role in slotProps.data.roles" 
-                            :key="role" 
-                            :value="role" 
-                            severity="secondary" 
-                            class="bg-slate-100 text-slate-600 font-medium px-2 py-0.5 text-xs"
-                        />
+                        <Badges v-for="role in slotProps.data.roles" :key="role" variant="emerald" size="md">
+                            {{ role }}
+                        </Badges>
                         <EmptyField v-if="!slotProps.data.roles?.length">No roles assigned</EmptyField>
                     </div>
+                </template>
+            </Column>
+            <Column field="history" header="Gobag History" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" style="width: 12rem">
+                <template #body="slotProps">    
+                    <Badges v-if="slotProps.data.gobags" variant="blue" size="md" shape="minimal"
+                            @click="showUserGobags(slotProps.data?.id)" class="cursor-pointer hover:scale-101 transition-transform flex items-center">
+                        <i class="pi pi-history text-xs! mr-1 leading-none"></i>
+                        View History
+                    </Badges>
+                    <EmptyField v-else>No gobag submitted</EmptyField>
                 </template>
             </Column>
 
@@ -150,16 +138,10 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :template="{
-                '640px': 'PrevPageLink CurrentPageReport NextPageLink',
-                '960px': 'FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink',
-                '1300px': 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink',
-                default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageDropdown JumpToPageInput'
-            }"
+            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange">
-        </Paginator>
+            @page="handlePageChange"></Paginator>
     </div>
 
     <ConfirmationDialog
