@@ -52,6 +52,13 @@
         return auth.user?.roles?.includes('Super Admin');
     });
 
+    const displayRole = computed(() => {
+        const roles = auth.user?.roles || [];
+        if (roles.includes('Super Admin')) return 'Super Admin';
+        if (roles.includes('Division Rep.')) return 'Division Representative.';
+        return roles[0] || 'Administrator';
+    });
+
     const fetchPendingBadge = async () => {
         try {
             const response = await api.get('/v1/gobags/pending-count');
@@ -159,7 +166,7 @@
                                 <Avatar image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" shape="circle" />
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ auth.user?.roles?.[0] || 'Administrator' }}</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p>
                                 </div>
                             </a>
                             <button type="button"  aria-label="Logout"
