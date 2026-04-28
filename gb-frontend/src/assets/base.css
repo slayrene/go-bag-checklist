@@ -156,6 +156,18 @@ body {
   box-shadow: 0 12px 24px rgba(15, 62, 107, 0.25);
 }
 
+.p-paginator {
+    font-size: 0.75rem;
+}
+.p-paginator .p-paginator-page,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-last {
+    min-width: 2rem;
+    height: 2rem;
+}
+
 .dark .bg-white {
   background-color: var(--panel);
 }
