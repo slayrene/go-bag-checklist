@@ -3,7 +3,7 @@ import { useUser } from '@/composables/user'
 import { useValidatePermissionStore } from '@/stores/validatePermission'
 
 import URLNotFound from '@/views/errors/URLNotFound.vue'
-import UnathorizedAccess from '@/views/errors/UnathorizedAccess.vue'
+import UnauthorizedAccess from '@/views/errors/UnauthorizedAccess.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import GobagHistory from '@/views/User/GobagHistory.vue'
 
@@ -35,8 +35,8 @@ const router = createRouter({
         },
         {
             path: '/403',
-            name: 'UnathorizedAccess',
-            component: UnathorizedAccess
+            name: 'UnauthorizedAccess',
+            component: UnauthorizedAccess
         },
         {
             path: '/admin',
@@ -156,7 +156,7 @@ router.beforeEach(async (to, from) => {
 
     // 3. Check permission
     if (requiredPermission && !permissionStore.can(requiredPermission)) {
-        return { name: 'UnathorizedAccess' }
+        return { name: 'UnauthorizedAccess' }
     }
 })
 
