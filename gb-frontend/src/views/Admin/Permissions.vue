@@ -14,7 +14,7 @@ import ContentHeader from '@/components/shareable/ContentHeader.vue';
     });
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
-    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4';
+    const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
