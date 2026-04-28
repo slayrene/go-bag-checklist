@@ -115,7 +115,7 @@
                 <template #body="slotProps">    
                     <Badges v-if="slotProps.data.gobags" variant="blue" size="md" shape="minimal"
                             @click="showUserGobags(slotProps.data?.id)" class="cursor-pointer hover:scale-101 transition-transform flex items-center">
-                        <i class="pi pi-history !text-xs mr-1 leading-none"></i>
+                        <i class="pi pi-history text-xs! mr-1 leading-none"></i>
                         View History
                     </Badges>
                     <EmptyField v-else>No gobag submitted</EmptyField>
