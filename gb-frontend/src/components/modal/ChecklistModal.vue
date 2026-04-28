@@ -192,7 +192,7 @@
                             <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2 flex items-center">
                                 <i class="pi pi-comment text-sm mr-1.5"></i>Personnel Remarks
                             </p>
-                            <p v-if="item?.remarks" class="text-sm text-slate-700 leading-relaxed bg-blue-50 border-l-4 border-blue-400 px-3 py-2.5 rounded-r-lg italic">
+                            <p v-if="item?.remarks" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-blue-50 dark:bg-blue-900 dark:border-l-4 border-blue-400 px-3 py-2.5 rounded-r-lg italic">
                                 "{{ item?.remarks }}"
                             </p>
                             <p v-else class="text-xs text-slate-500 italic ml-2">No remarks provided</p>

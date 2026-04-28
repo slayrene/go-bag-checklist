@@ -2,8 +2,7 @@
     import { onMounted, ref, watch } from 'vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import { Button, Paginator } from 'primevue';
-    import Tag from 'primevue/tag';
+    import { Paginator } from 'primevue';
     import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
@@ -13,6 +12,7 @@
     import { useRolesPermission } from '@/composables/rolespermission';
     import { useDelete } from '@/composables/useDelete';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
+    import Badges from '@/components/shareable/Badges.vue';
 
     onMounted(async () => {
         await fetchRoles(1);
@@ -72,9 +72,12 @@
             </Column>
             <Column header="Permissions" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
                 <template #body="slotProps">
-                    <div class="flex flex-wrap gap-1.5">
-                        <Badges v-for="permission in slotProps.data.permissions" :key="permission" variant="slate" size="md">
-                            {{ permission.name }}
+                    <div class="flex flex-wrap gap-1.5 w-1/2">
+                        <Badges v-for="permission in slotProps.data.permissions" 
+                                :key="permission" 
+                                variant="gray" 
+                                size="md">
+                                {{ permission.name }}
                         </Badges>
                         <span v-if="!slotProps.data.permissions?.length" class="text-xs text-slate-400 italic">No permissions assigned</span>
                     </div>
