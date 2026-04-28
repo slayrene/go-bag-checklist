@@ -98,7 +98,7 @@
                     </header>
 
                     <div class="flex-1 overflow-y-auto px-4 py-4">
-                        <section class="mb-7 space-y-1">
+                        <section class="mb-2 space-y-1">
                             <NavItem :is-active="activeNav === 'dashboard'"             :item="{label: 'Dashboard',             to: 'dashboard'}"/>
                             <NavItem :is-active="activeNav === 'pendingChecklist'"      :item="{label: 'Pending Checklist',     to: 'pending-checklist', badge: pendingBadge, }"/>
                             <NavItem :is-active="activeNav === 'validated Checklist'"   :item="{label: 'Validated Checklist',   to: 'validated-checklist'   }"/>
@@ -117,7 +117,7 @@
                                 ></i>
                             </button>
 
-                            <nav v-show="isMasterDataOpen" class="space-y-1 pb-2">
+                            <nav v-show="isMasterDataOpen" class="space-y-1 pb-2 ml-5">
                                 <NavItem :is-active="activeNav === 'users'"         :item="{label: 'Users',         to: 'users'}"/>
                                 <NavItem :is-active="activeNav === 'divisions'"     :item="{label: 'Divisions',     to: 'divisions'}"/>
                                 <NavItem :is-active="activeNav === 'items'"         :item="{label: 'Items',         to: 'items'}"/>
@@ -139,7 +139,7 @@
                                 ></i>
                             </button>
 
-                            <nav v-show="isSettingsOpen" class="space-y-1 pb-2">
+                            <nav v-show="isSettingsOpen" class="space-y-1 pb-2 ml-5">
                                 <button type="button" class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1 text-left hover:bg-(--brand-sidebar-hover)"
                                     @click="theme.toggleTheme">
                                     <span class="text-sm font-medium text-(--brand-sidebar-text)">
