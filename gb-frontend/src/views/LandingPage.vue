@@ -86,8 +86,16 @@ onMounted(() => {
   }
 
   if (auth.isLoggedIn) {
-    router.replace({
-      path: '/checklist',
+    auth.fetchUser().then(() => {
+      if (auth.isAdmin) {
+        router.replace({
+          path: '/admin/dashboard',
+        })
+      } else {
+        router.replace({
+          path: '/checklist',
+        })
+      }
     })
     return
   }
