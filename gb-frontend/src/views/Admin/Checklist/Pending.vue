@@ -2,12 +2,10 @@
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import UnathorizedAccess from '@/views/errors/UnathorizedAccess.vue';
     import { useModalStore } from '@/stores/modal';
     import api from '@/axios/api';
     import { onMounted, ref, watch } from 'vue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
-    import { useValidatePermissionStore } from '@/stores/validatePermission';
 
     onMounted(async () => {
         await fetchGobag();
@@ -15,7 +13,6 @@
 
     // STORES
     const modal = useModalStore();
-    const permission = useValidatePermissionStore();
 
     // GOBAG LIST
     const goBags = ref([]);
@@ -56,23 +53,19 @@
 </script>
 
 <template>
-    <div v-if="permission.can('pending checklist')">
-        <ContentHeader
-            title="Checklist Queue"
-            description="Pending Checklist"
+    <ContentHeader
+        title="Checklist Queue"
+        description="Pending Checklist"
+    />
+        <PendingSkeleton v-if="isLoading"/>
+
+        <EmptyState
+            v-else-if="goBags.length === 0"
+            title="No pending checklist yet."
+            description="All go bags are currently up to date."
         />
-            <PendingSkeleton v-if="isLoading"/>
 
-            <EmptyState
-                v-else-if="goBags.length === 0"
-                title="No pending checklist yet."
-                description="All go bags are currently up to date."
-            />
-
-            <div v-else class="grid gap-4 md:grid-cols-3">
-                <ChecklistCard :gobags="goBags" :open-on-click="true" />
-            </div>
-    </div>
-
-    <UnathorizedAccess v-else/>
+        <div v-else class="grid gap-4 md:grid-cols-3">
+            <ChecklistCard :gobags="goBags" :open-on-click="true" />
+        </div>
 </template>
