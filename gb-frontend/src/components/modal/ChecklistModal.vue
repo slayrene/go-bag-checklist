@@ -3,7 +3,8 @@
     import { useDateConverter } from '@/composables/dateConverter';
     import { useShowToast } from '@/composables/toast'
     import api from '@/axios/api';
-    import { computed } from 'vue';
+    import { computed, ref } from 'vue';
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
 
     const props = defineProps({
         gobag: {
@@ -26,6 +27,7 @@
     // COMPOSABLE
     const { dateConverter } = useDateConverter();
     const showToast = useShowToast();
+    const confirmationDialog = ref(null);
 
     // MODAL STORE
     const modal = useModalStore();
@@ -40,7 +42,7 @@
     // HANDLE CHECK BUTTON
     const checkItem = (index) => {
         if (! props.gobag.items[index]) return;
-        
+
         props.gobag.items[index].is_checked = true;
     }
 
@@ -57,7 +59,7 @@
 
         props.gobag.items[index].is_checked = false;
     }
-    
+
     // CLEAR ALL THE ITEM
     const clearAll = () => {
         props.gobag.items.forEach((item, index) => {
@@ -77,6 +79,10 @@
      * TO VALIDATE THE GOBAG 
      **/ 
     const handleValidation = async() => {
+        confirmationDialog.value?.showConfirm('Are you sure you want to validate this go bag? Once validated, it cannot be edited again.');
+    }
+
+    const performValidation = async() => {
         try {
             const payload = processPayload();
             const response = await api.put(`/v1/gobags/validate/${props.gobag?.id}`, payload);
@@ -89,6 +95,14 @@
             showToast('error', err?.message || error.message || 'Request failed.');
         }
     }
+
+    const handleConfirmValidation = () => {
+        performValidation();
+    };
+
+    const handleRejectValidation = () => {
+        showToast('info', 'Validation cancelled.');
+    };
 
     /**
      * ITERATATES THROUGH ITEMS 
@@ -187,6 +201,7 @@
                         </div>
                     </div>
 
+
                     <div class="mb-4 pt-3 border-t border-slate-200 flex items-start justify-between gap-4">
                         <div>
                             <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2 flex items-center">
@@ -246,4 +261,12 @@
             </div>
         </div>
     </div>
+    <ConfirmationDialog
+      ref="confirmationDialog"
+      header="Confirm Validation"
+      :acceptLabel="'Validate Gobag'"
+      acceptSeverity="success"
+      @accept="handleConfirmValidation"
+      @reject="handleRejectValidation"
+    />
 </template>
