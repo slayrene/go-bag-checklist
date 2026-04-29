@@ -1,6 +1,5 @@
 <script setup>
     import { useValidatePermissionStore } from '@/stores/validatePermission';
-    import { defineProps, defineEmits } from 'vue';
 
     defineProps({
         data: {
