@@ -7,7 +7,7 @@
     const props = defineProps({
         message: {
             type: String,
-            required: true
+            default: 'Are you sure?'
         },
         header: {
             type: String,

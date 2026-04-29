@@ -8,6 +8,7 @@
     import { useAuthStore } from '@/stores/auth'
     import Input from '@/components/shareable/Input.vue'
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 
     onMounted(async () => {
       await Promise.all([
@@ -33,6 +34,7 @@
     const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const confirmationDialog = ref(null);
 
     // DEFAULT VALUE OF CHECKLIST
     const defaultChecklist = () => ({
@@ -112,6 +114,18 @@
     // HANLDE POST REQUEST FOR GOBAG
     const handleSubmit = async () => {
         if (!validate()) return;
+        confirmationDialog.value?.showConfirm('Are you sure you want to submit this checklist?');
+    };
+
+    const handleConfirmSubmit = () => {
+        submitChecklist();
+    };
+
+    const handleRejectSubmit = () => {
+        showToast('info', 'Submission cancelled.');
+    };
+
+    const submitChecklist = async () => {
         isSubmitting.value = true;
 
         try {
@@ -128,6 +142,7 @@
 
             if (response.data?.success) {
                 showToast('success', response.data?.message);
+                handleClear();
             }
         }
         catch (error) {
@@ -322,5 +337,14 @@
         </div>
       </section>
     </div>
+    <ConfirmationDialog
+      ref="confirmationDialog"
+      header="Confirm Submission"
+      :acceptLabel="'Submit Gobag'"
+      acceptSeverity="success"
+      rejectSeverity="secondary"
+      @accept="handleConfirmSubmit"
+      @reject="handleRejectSubmit"
+    />
   </UserLayout>
 </template>
