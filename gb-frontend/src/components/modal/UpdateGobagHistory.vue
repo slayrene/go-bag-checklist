@@ -6,11 +6,13 @@
     import Input from '@/components/shareable/Input.vue'
     import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
     import api from '@/axios/api'
+    import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 
     // INITIALIZE STORES AND COMPOSABLES
     const modalStore = useModalStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const confirmationDialog = ref(null);
 
     // DEFINE COMPONENT PROPS
     const props = defineProps({
@@ -52,7 +54,18 @@
     const handleUpdate = async () => {
         // VALIDATE FORM BEFORE PROCEEDING TO API CALL
         if (!validateForm()) return;
+        confirmationDialog.value?.showConfirm('Are you sure you want to update this go bag? This action cannot be undone.');
+    }
 
+    const handleConfirmUpdate = () => {
+        performUpdate();
+    };
+
+    const handleRejectUpdate = () => {
+        showToast('info', 'Update cancelled.');
+    };
+
+    const performUpdate = async() => {
         isUpdating.value = true
         try {
             const payload = buildPayload();
@@ -297,4 +310,12 @@
 
     </div>
   </div>
+  <ConfirmationDialog
+    ref="confirmationDialog"
+    header="Update Confirmation"
+    :acceptLabel="'Update Gobag'"
+    acceptSeverity="success"
+    @accept="handleConfirmUpdate"
+    @reject="handleRejectUpdate"
+  />
 </template>
