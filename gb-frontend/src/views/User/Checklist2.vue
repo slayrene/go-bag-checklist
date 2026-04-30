@@ -465,7 +465,7 @@
       :acceptLabel="'Submit'"
       acceptSeverity="success"
       rejectSeverity="secondary"
-      @accept="handleConfirmSubmit"
+      @accept="submitChecklist()"
       @reject="handleRejectSubmit"
     />
 

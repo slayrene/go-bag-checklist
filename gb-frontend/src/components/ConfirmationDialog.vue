@@ -60,7 +60,3 @@
         showConfirm
     });
 </script>
-
-<template>
-    <ConfirmDialog></ConfirmDialog>
-</template>

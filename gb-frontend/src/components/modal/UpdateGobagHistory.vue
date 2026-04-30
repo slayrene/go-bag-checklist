@@ -57,10 +57,6 @@
         confirmationDialog.value?.showConfirm('Are you sure you want to update this go bag? This action cannot be undone.');
     }
 
-    const handleConfirmUpdate = () => {
-        performUpdate();
-    };
-
     const handleRejectUpdate = () => {
         showToast('info', 'Update cancelled.');
     };
@@ -315,7 +311,7 @@
     header="Update Confirmation"
     :acceptLabel="'Update Gobag'"
     acceptSeverity="success"
-    @accept="handleConfirmUpdate"
+    @accept="performUpdate()"
     @reject="handleRejectUpdate"
   />
 </template>

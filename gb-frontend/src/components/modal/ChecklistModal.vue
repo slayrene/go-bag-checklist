@@ -96,10 +96,6 @@
         }
     }
 
-    const handleConfirmValidation = () => {
-        performValidation();
-    };
-
     const handleRejectValidation = () => {
         showToast('info', 'Validation cancelled.');
     };
@@ -266,7 +262,7 @@
       header="Confirm Validation"
       :acceptLabel="'Validate Gobag'"
       acceptSeverity="success"
-      @accept="handleConfirmValidation"
+      @accept="performValidation()"
       @reject="handleRejectValidation"
     />
 </template>
