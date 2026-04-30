@@ -10,7 +10,6 @@
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
 
@@ -26,7 +25,6 @@
     });
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-    const confirmationDialog = ref(null);
     const first = ref(0);
 
     const handlePageChange = (event) => {
@@ -36,7 +34,7 @@
     const { 
         currentItemToDelete: currentCategoryToDelete, 
         deleteItem: deleteCategory, 
-        handleDeleteConfirm 
+        isDeleting
     } = useDelete('/v1/categories', fetchCategories, 'category');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -69,7 +67,7 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('category', slotProps.data)"
-                        @delete="deleteCategory(slotProps.data, confirmationDialog)"
+                        @delete="deleteCategory(slotProps.data)"
                     />
                 </template>
             </Column>
@@ -81,10 +79,4 @@
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
     </div>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this category?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>
