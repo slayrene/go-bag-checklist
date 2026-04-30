@@ -4,7 +4,7 @@
     import { useShowToast } from '@/composables/toast'
     import api from '@/axios/api';
     import { computed, ref } from 'vue';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     const props = defineProps({
         gobag: {
@@ -27,10 +27,13 @@
     // COMPOSABLE
     const { dateConverter } = useDateConverter();
     const showToast = useShowToast();
-    const confirmationDialog = ref(null);
+    const { showConfirm } = useConfirmDialog();
 
     // MODAL STORE
     const modal = useModalStore();
+
+    // STATE
+    const isValidating = ref(false);
 
     // CHECKS ALL THE ITEM
     const checkAll = () => {
@@ -78,11 +81,24 @@
      * SEND PUT REQUEST TO BACKEND 
      * TO VALIDATE THE GOBAG 
      **/ 
-    const handleValidation = () => {
-        confirmationDialog.value?.showConfirm('Are you sure you want to validate this go bag? Once validated, it cannot be edited again.');
+    const handleValidation = async () => {
+        if (isValidating.value) return;
+        
+        await showConfirm({
+            message: 'Are you sure you want to validate this go bag?',
+            acceptLabel: 'Validate Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await performValidation();
+            },
+            onReject: () => {
+                showToast('info', 'Validation cancelled.');
+            }
+        });
     }
 
     const performValidation = async() => {
+        isValidating.value = true;
         try {
             const payload = processPayload();
             const response = await api.put(`/v1/gobags/validate/${props.gobag?.id}`, payload);
@@ -94,11 +110,10 @@
 
             showToast('error', err?.message || error.message || 'Request failed.');
         }
+        finally {
+            isValidating.value = false;
+        }
     }
-
-    const handleRejectValidation = () => {
-        showToast('info', 'Validation cancelled.');
-    };
 
     /**
      * ITERATATES THROUGH ITEMS 
@@ -257,12 +272,4 @@
             </div>
         </div>
     </div>
-    <ConfirmationDialog
-      ref="confirmationDialog"
-      header="Confirm Validation"
-      :acceptLabel="'Validate Gobag'"
-      acceptSeverity="success"
-      @accept="performValidation"
-      @reject="handleRejectValidation"
-    />
 </template>
