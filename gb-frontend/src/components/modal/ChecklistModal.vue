@@ -78,7 +78,7 @@
      * SEND PUT REQUEST TO BACKEND 
      * TO VALIDATE THE GOBAG 
      **/ 
-    const handleValidation = async() => {
+    const handleValidation = () => {
         confirmationDialog.value?.showConfirm('Are you sure you want to validate this go bag? Once validated, it cannot be edited again.');
     }
 
@@ -262,7 +262,7 @@
       header="Confirm Validation"
       :acceptLabel="'Validate Gobag'"
       acceptSeverity="success"
-      @accept="performValidation()"
+      @accept="performValidation"
       @reject="handleRejectValidation"
     />
 </template>
