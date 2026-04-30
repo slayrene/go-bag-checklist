@@ -3,7 +3,6 @@
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { Paginator } from 'primevue';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
@@ -26,7 +25,6 @@
     });
 
     const { roles, loading, fetchRoles, totalRecords, rows } = useRolesPermission();
-    const confirmationDialog = ref(null);
     const first = ref(0);
     
     const handlePageChange = (event) => {
@@ -36,7 +34,6 @@
     const { 
         currentItemToDelete: currentRoleToDelete, 
         deleteItem: deleteRole, 
-        handleDeleteConfirm 
     } = useDelete('/v1/roles', fetchRoles, 'role');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -102,11 +99,4 @@
             @page="handlePageChange"
         ></Paginator>
     </div>
-
-    <ConfirmationDialog 
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this role?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

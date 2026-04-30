@@ -12,7 +12,6 @@
     import AddButton from '@/components/shareable/AddButton.vue';
     import { useCategories } from '@/composables/categories';
     import { useModalStore } from '@/stores/modal';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useDelete } from '@/composables/useDelete';
 
@@ -29,7 +28,6 @@
     });
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-    const confirmationDialog = ref(null);
     const first = ref(0);
     
     const handlePageChange = (event) => {
@@ -39,7 +37,6 @@
     const { 
         currentItemToDelete, 
         deleteItem, 
-        handleDeleteConfirm 
     } = useDelete('/v1/items', fetchCategories, 'item');
 
     // Computed total items count
@@ -100,10 +97,4 @@
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
     </section>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this item?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>
