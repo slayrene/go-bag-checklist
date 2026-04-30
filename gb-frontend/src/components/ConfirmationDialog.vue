@@ -37,9 +37,12 @@
 
     const emit = defineEmits(['accept', 'reject']);
 
-    const showConfirm = (message = props.message) => {
+    const showConfirm = (message) => {
+
+        const finalMessage = message ?? props.message;
+
         confirm.require({
-            message,
+            message: finalMessage,
             header: props.header,
             icon: props.icon,
             rejectProps: {
