@@ -3,14 +3,13 @@
     import UserLayout from '@/components/layout/UserLayout.vue';
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
-    import { Button } from 'primevue';
     import { useDateConverter } from '@/composables/dateConverter';
     import { useGetInitial } from '@/composables/getInitial';
     import { useShowToast } from '@/composables/toast';
     import { useModalStore } from '@/stores/modal';
     import { onMounted, ref, watch } from 'vue';
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     onMounted(async () => {
         await fetchUser();
@@ -19,14 +18,14 @@
     // COMPOSABLES
     const { dateConverter } = useDateConverter();
     const getInitial    = useGetInitial();
-    const toast = useShowToast();
+    const showToast = useShowToast();
     const modal = useModalStore();
+    const { showConfirm } = useConfirmDialog();
 
     // REACTIVE VARIABLES
     const gobags = ref([]);
     const user = ref([]);
     const isLoading = ref(true);
-    const confirmationDialog = ref(null);
     const currentGobagToDelete = ref(null);
         
     /**
@@ -66,7 +65,16 @@
 
     const handleDelete = (gobag) => {
         currentGobagToDelete.value = gobag;
-        confirmationDialog.value?.showConfirm('Are you sure you want to delete this go-bag?');
+        showConfirm({
+            message: 'Are you sure you want to delete this go bag? This action cannot be undone.',
+            acceptLabel: 'Yes, Delete',
+            onAccept: async () => {
+                await handleDeleteConfirm();
+            },
+            onReject: () => {
+                showToast('info', 'Delete cancelled.');
+            }
+        });
     };
 
     const handleDeleteConfirm = async () => {
@@ -79,7 +87,7 @@
             processDeleteResponse(response);
         }
         catch (error) {
-            toast('error', error.response?.data?.message || 'Failed to delete go-bag.');
+            showToast('error', error.response?.data?.message || 'Failed to delete go-bag.');
         }
         finally {
             currentGobagToDelete.value = null;
@@ -103,7 +111,7 @@
 
     const processDeleteResponse = (response) => {
         if (response.data?.success) {
-            toast('success', response.data?.message);
+            showToast('success', response.data?.message);
             modal.refetch++;
         }
     };
@@ -127,12 +135,5 @@
                 @delete="handleDelete($event)"
             />
         </div>
-
-        <ConfirmationDialog
-            ref="confirmationDialog"
-            message="Are you sure you want to delete this go-bag?"
-            header="Confirm Delete"
-            @accept="handleDeleteConfirm"
-        />
     </UserLayout>
 </template>
