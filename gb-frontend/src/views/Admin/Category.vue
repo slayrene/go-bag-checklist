@@ -25,7 +25,6 @@
     });
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-    const first = ref(0);
 
     const handlePageChange = (event) => {
         fetchCategories(event.page + 1);
@@ -73,7 +72,6 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>

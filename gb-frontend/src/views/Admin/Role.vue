@@ -25,7 +25,6 @@
     });
 
     const { roles, loading, fetchRoles, totalRecords, rows } = useRolesPermission();
-    const first = ref(0);
     
     const handlePageChange = (event) => {
         fetchRoles(event.page + 1);
@@ -93,7 +92,6 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"

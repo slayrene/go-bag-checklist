@@ -25,7 +25,6 @@
     });
 
     const { semesters, loading, fetchSemesters, totalRecords, rows } = useSemester();
-    const first = ref(0);
     
     const handlePageChange = (event) => {
         fetchSemesters(event.page + 1);
@@ -86,7 +85,6 @@
             </Column>
         </DataTable>
         <Paginator
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
