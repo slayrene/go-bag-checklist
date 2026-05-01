@@ -10,9 +10,11 @@
     import { useConfirmDialog } from '@/composables/confirmation';
 
     onMounted(async () => {
-        await fetchPageData(); 
-        await fetchSemesters();
-        await auth.fetchUser();
+        await Promise.all([
+            fetchPageData(), 
+            fetchSemesters(), 
+            auth.fetchUser()
+        ])
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)

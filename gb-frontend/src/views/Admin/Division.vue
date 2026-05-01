@@ -26,7 +26,6 @@
     });
 
     const { divisions, loading, fetchDivisions, totalRecords, rows } = useDivisions();
-    const first = ref(0);
 
     const handlePageChange = (event) => {
         fetchDivisions(event.page + 1);
@@ -81,7 +80,6 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
