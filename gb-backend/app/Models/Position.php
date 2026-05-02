@@ -24,6 +24,6 @@ class Position extends Model
             ->logAll()              // logs all attributes
             ->logOnlyDirty()       // only changed fields
             ->useLogName('Position')
-            ->setDescriptionForEvent(fn(string $eventName) => "Position was {$eventName}");
+            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
     }
 }

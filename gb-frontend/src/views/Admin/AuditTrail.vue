@@ -7,6 +7,7 @@
   import LoadingSkeleton from "@/components/shareable/LoadingSkeleton.vue";
   import api from "@/axios/api";
   import Paginator from "primevue/paginator";
+  import Badges from "@/components/shareable/Badges.vue";
   import { useDateConverter } from "@/composables/dateConverter";
 
   onMounted(() => {
@@ -86,8 +87,25 @@
           </p>  
         </template>
       </Column>
-      <Column field="description" header="Action"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" />
-      <Column field="log_name"    header="Module"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" />
+      <Column field="description" header="Action" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+        <template #body="slotProps">
+          <Badges v-if="slotProps.data.description"
+            :variant="{
+              created: 'emerald',
+              updated: 'blue',
+              deleted: 'red'
+            }[slotProps.data.description] || 'yellow'">
+            {{ slotProps.data.description.charAt(0).toUpperCase() + slotProps.data.description.slice(1) }}
+          </Badges>
+        </template>
+      </Column>
+      <Column header="Description"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+        <template #body="slotProps">
+          <span class="">
+            {{ slotProps.data.log_name }} {{ slotProps.data.description }}
+          </span>
+        </template>
+      </Column>
     </DataTable>
     <Paginator v-model:first="first"
               :rows="rows"
