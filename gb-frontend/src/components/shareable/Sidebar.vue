@@ -1,7 +1,7 @@
 <script setup>
     import Avatar from 'primevue/avatar';
     import Button from 'primevue/button';
-    import Can from './Can.vue';
+    import Can from '../utils/Can.vue';
     import Drawer from 'primevue/drawer';
     import NavItem from './NavItem.vue';
     import ThemeToggle from './ThemeToggle.vue';
