@@ -76,7 +76,10 @@
             v-model:first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange"></Paginator>
+            @page="handlePageChange"
+            template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+            currentPageReportTemplate="Showing {first}–{last} of {totalRecords} entries"
+        />
     </div>
     <PositionModal />
 </template>
