@@ -14,7 +14,6 @@
       await Promise.all([
         fetchPageData(),
         fetchSemesters(),
-        auth.fetchUser()
       ])
     });
 
@@ -215,6 +214,7 @@
 <template>
   <UserLayout>
     <PendingSkeleton v-if="isLoading"/>
+
     <div class="space-y-5">
       <section class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60 
                     dark:bg-slate-900/50 dark:border-slate-700 dark:shadow-black/20">
