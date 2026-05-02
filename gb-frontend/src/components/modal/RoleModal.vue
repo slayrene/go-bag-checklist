@@ -4,10 +4,11 @@
     import { onMounted, ref, computed } from 'vue';
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
-    import Button from 'primevue/button';
     import api from '@/axios/api';
     import Label from '../shareable/Label.vue';
     import { useRolesPermission } from '@/composables/rolespermission';
+    import AddButton from '../shareable/AddButton.vue';
+    
     const { permissions, fetchPermissions } = useRolesPermission();
 
     onMounted(() => {
@@ -145,13 +146,10 @@
         </div>
         <template #footer>
             <div class="w-full">
-                <Button
-                    :label="dialogMode === 'Create' ? 'Create Role' : 'Update Role'"
-                    :loading="isSubmitting"
-                    severity="primary"
-                    class="w-full p-button-sm px-6 py-2"
-                    @click="saveRole"
-                />
+                <AddButton :buttonText="`${dialogMode} Role`"
+                            :mode="dialogMode"
+                            :loading="isSubmitting" class="w-full"
+                            @click="saveRole"/>
             </div>
         </template>
     </Dialog>

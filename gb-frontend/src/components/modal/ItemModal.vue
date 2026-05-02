@@ -6,10 +6,10 @@
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
     import InputNumber from 'primevue/inputnumber';
-    import Button from 'primevue/button';
     import api from '@/axios/api';
     import { Select } from 'primevue';
     import Label from '../shareable/Label.vue';
+    import AddButton from '../shareable/AddButton.vue';
 
     const modal = useModalStore();
     const showToast = useShowToast();
@@ -131,13 +131,10 @@
         </div>
         <template #footer>
             <div class="w-full">
-                <Button
-                    :label="dialogMode === 'Create' ? 'Create Item' : 'Update Item'"
-                    :loading="isSubmitting"
-                    severity="primary"
-                    class="w-full p-button-sm px-6 py-2"
-                    @click="saveItem"
-                />
+                <AddButton :buttonText="`${dialogMode} Item`"
+                            :mode="dialogMode"
+                            :loading="isSubmitting" class="w-full"
+                            @click="saveItem"/>
             </div>
         </template>
     </Dialog>

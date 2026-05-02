@@ -5,11 +5,11 @@
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
     import InputNumber from 'primevue/inputnumber';
-    import Button from 'primevue/button';
     import api from '@/axios/api';
     import { DatePicker } from 'primevue';
     import { useDateConverter } from '@/composables/dateConverter';
     import Label from '../shareable/Label.vue';
+    import AddButton from '../shareable/AddButton.vue';
 
     const { formatDateForApi } = useDateConverter();
     const modal = useModalStore();
@@ -132,13 +132,10 @@
         </div>
         <template #footer>
             <div class="w-full">
-                <Button
-                    :label="dialogMode === 'Create' ? 'Create Semester' : 'Update Semester'"
-                    :loading="isSubmitting"
-                    severity="primary"
-                    class="w-full p-button-sm px-6 py-2"
-                    @click="saveSemester"
-                />
+                <AddButton :buttonText="`${dialogMode} Semester`"
+                            :mode="dialogMode"
+                            :loading="isSubmitting" class="w-full"
+                            @click="saveSemester"/>
             </div>
         </template>
     </Dialog>

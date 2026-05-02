@@ -4,11 +4,11 @@
     import { onMounted, ref, computed } from 'vue';
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
-    import Button from 'primevue/button';
     import api from '@/axios/api';
     import { useDivisions } from '@/composables/division';
     import { Select } from 'primevue';
     import Label from '../shareable/Label.vue';
+    import AddButton from '../shareable/AddButton.vue';
 
     const { fetchDivisions, fetchDivisionReps, divisionReps } = useDivisions();
     const modal = useModalStore();
@@ -138,13 +138,10 @@
         </div>
         <template #footer>
             <div class="w-full">
-                <Button
-                    :label="dialogMode === 'Create' ? 'Create Division' : 'Update Division'"
-                    :loading="isSubmitting"
-                    severity="primary"
-                    class="w-full p-button-sm px-6 py-2"
-                    @click="saveDivision"
-                />
+                <AddButton :buttonText="`${dialogMode} Division`"
+                            :mode="dialogMode"
+                            :loading="isSubmitting" class="w-full"
+                            @click="saveDivision"/>
             </div>
         </template>
     </Dialog>
