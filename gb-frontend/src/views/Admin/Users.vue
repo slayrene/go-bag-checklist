@@ -18,7 +18,6 @@
 
     onMounted(async () => {
         await fetchUsers(1);
-        console.log(users.value)
     });
 
     const { users, loading, fetchUsers, totalRecords, rows } = useUser();

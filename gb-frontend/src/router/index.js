@@ -1,11 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useUser } from '@/composables/user'
+import { useAuthStore } from '@/stores/auth'
 import { useValidatePermissionStore } from '@/stores/validatePermission'
 
 import URLNotFound from '@/views/errors/URLNotFound.vue'
 import UnauthorizedAccess from '@/views/errors/UnauthorizedAccess.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import GobagHistory from '@/views/User/GobagHistory.vue'
+import NoDivisionAssigned from '@/views/User/NoDivisionAssigned.vue'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,13 +20,13 @@ const router = createRouter({
             path: '/checklist',
             name: 'checklist',
             component: () => import('@/views/User/Checklist.vue'),
-            meta: { requiresAuth: true }
+            meta: { requiresAuth: true, requiredDivison: true }
         },
         {
             path: '/checklist2',
             name: 'checklist2',
             component: () => import('@/views/User/Checklist2.vue'),
-            meta: { requiresAuth: true }
+            meta: { requiresAuth: true, requiredDivison: true }
         },
         {
             path: '/gobag-history',
@@ -37,6 +38,11 @@ const router = createRouter({
             path: '/403',
             name: 'UnauthorizedAccess',
             component: UnauthorizedAccess
+        },
+        {
+            path: '/no-division',
+            name: 'noDivision',
+            component: NoDivisionAssigned
         },
         {
             path: '/admin',
@@ -129,27 +135,28 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from) => {
-    const { user, fetchCurrentUser } = useUser()
+    const authStore = useAuthStore()
     const permissionStore = useValidatePermissionStore()
 
     // Fetch user if not loaded or permissions store is empty (handles page refresh)
-    if (!user.value || permissionStore.permissions.length === 0) {
-        await fetchCurrentUser()
+    if (authStore.isLoggedIn && (!authStore.user || permissionStore.permissions.length === 0)) {
+        await authStore.fetchUser()
     }
 
     // Walk ALL matched route records (parent + child) to merge meta
     const requiresAuth       = to.matched.some(r => r.meta?.requiresAuth)
+    const requiredDivison    = to.matched.some(r => r.meta?.requiredDivison)
     const requiredRoles      = to.matched.flatMap(r => r.meta?.requiresRole ?? [])
     const requiredPermission = to.matched.map(r => r.meta?.requiresPermission).find(Boolean)
 
     // 1. Check authentication
-    if (requiresAuth && !user.value) {
+    if (requiresAuth && !authStore.isLoggedIn) {
         return { name: 'home' }
     }
 
     // 2. Check role
     if (requiredRoles.length > 0) {
-        if (!user.value || !requiredRoles.some(role => user.value.roles?.includes(role))) {
+        if (!authStore.user || !requiredRoles.some(role => authStore.user.roles?.includes(role))) {
             return { name: 'home' }
         }
     }
@@ -157,6 +164,11 @@ router.beforeEach(async (to, from) => {
     // 3. Check permission
     if (requiredPermission && !permissionStore.can(requiredPermission)) {
         return { name: 'UnauthorizedAccess' }
+    }
+
+    // 4. CHECK IF USER HAS DIVISION
+    if (requiredDivison && !authStore.hasDivision) {
+        return { name : 'noDivision'}
     }
 })
 

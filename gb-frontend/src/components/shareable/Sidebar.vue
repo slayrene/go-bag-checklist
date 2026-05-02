@@ -23,7 +23,6 @@
 
     onMounted(async() => {
         await fetchPendingBadge();
-        await auth.fetchUser();
         updateViewport();
         window.addEventListener('resize', updateViewport);
     });
@@ -167,7 +166,7 @@
                                 <Avatar :label="userInitials" shape="circle" />
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p>
+                                    <!-- <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p> -->
                                 </div>
                             </a>
                             <button type="button"  aria-label="Logout"
