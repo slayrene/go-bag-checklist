@@ -51,7 +51,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/gobags/{id}', 'show')->can('read');
             Route::get('/gobags/user/{id}', 'userGobags');
             Route::post('/gobags', 'store')->can('add');
-            Route::put('/gobags/{id}', 'update')->can('update');
+            Route::put('/gobags/{id}', 'update')->can('edit');
             Route::put('/gobags/validate/{id}', 'validateGobag')->can('edit');
             Route::delete('/gobags/{id}', 'delete')->can('delete');
         });

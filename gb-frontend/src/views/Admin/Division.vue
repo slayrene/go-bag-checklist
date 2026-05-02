@@ -9,7 +9,6 @@
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import { useDivisions } from '@/composables/division';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
@@ -26,9 +25,7 @@
         await fetchDivisions();
     });
 
-    const confirmationDialog = ref(null);
     const { divisions, loading, fetchDivisions, totalRecords, rows } = useDivisions();
-    const first = ref(0);
 
     const handlePageChange = (event) => {
         fetchDivisions(event.page + 1);
@@ -37,7 +34,6 @@
     const { 
         currentItemToDelete: currentDivisionToDelete, 
         deleteItem: deleteDivision, 
-        handleDeleteConfirm 
     } = useDelete('/v1/divisions', fetchDivisions, 'division');
     
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -84,15 +80,8 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
     </div>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this division?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

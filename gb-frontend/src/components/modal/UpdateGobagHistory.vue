@@ -6,11 +6,13 @@
     import Input from '@/components/shareable/Input.vue'
     import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
     import api from '@/axios/api'
-
+    import { useConfirmDialog } from '@/composables/confirmation';
+    
     // INITIALIZE STORES AND COMPOSABLES
     const modalStore = useModalStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // DEFINE COMPONENT PROPS
     const props = defineProps({
@@ -52,7 +54,22 @@
     const handleUpdate = async () => {
         // VALIDATE FORM BEFORE PROCEEDING TO API CALL
         if (!validateForm()) return;
+        if (isUpdating.value) return;
 
+        await showConfirm({
+            message: 'Are you sure you want to update this go bag?',
+            acceptLabel: 'Update Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await performUpdate();
+            },
+            onReject: () => {
+                showToast('info', 'Update cancelled.');
+            }
+        });
+    };
+
+    const performUpdate = async() => {
         isUpdating.value = true
         try {
             const payload = buildPayload();
@@ -294,7 +311,6 @@
           @click="handleUpdate"
         />
       </div>
-
     </div>
   </div>
 </template>

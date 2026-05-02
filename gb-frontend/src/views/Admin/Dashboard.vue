@@ -50,7 +50,7 @@
     <ContentHeader :title="'Admin'" :description="'Dashboard Overview'"/>
     <div  class="space-y-5">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <DashboardCard title="Total Submissions"    :value="gobags"     desc="All time submissions" />
+            <DashboardCard title="Total Submissions"    :value="gobags"     desc="Greatest of All Time (Casey)" />
             <DashboardCard title="Validated"            :value="validated"  desc="Submissions approved" valueColor="text-green-600 dark:text-green-400" />
             <DashboardCard title="Pending Validation"   :value="pendings"   desc="Awaiting review"      valueColor="text-amber-600 dark:text-amber-400" />
             <DashboardCard title="Total Users"          :value="users"      desc="Active users"         valueColor="text-blue-600 dark:text-blue-400" />

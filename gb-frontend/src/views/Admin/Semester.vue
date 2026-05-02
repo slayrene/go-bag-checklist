@@ -4,13 +4,12 @@
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
-    import { Button, Paginator } from 'primevue';
+    import { Paginator } from 'primevue';
     import Column from 'primevue/column';
     import { useSemester } from '@/composables/semester';
     import { onMounted, ref, watch } from 'vue';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
 
@@ -26,8 +25,6 @@
     });
 
     const { semesters, loading, fetchSemesters, totalRecords, rows } = useSemester();
-    const confirmationDialog = ref(null);
-    const first = ref(0);
     
     const handlePageChange = (event) => {
         fetchSemesters(event.page + 1);
@@ -36,7 +33,6 @@
     const { 
         currentItemToDelete: currentSemesterToDelete, 
         deleteItem: deleteSemester, 
-        handleDeleteConfirm 
     } = useDelete('/v1/semesters', fetchSemesters, 'semester');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -89,15 +85,8 @@
             </Column>
         </DataTable>
         <Paginator
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"></Paginator>
     </div>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this semester?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

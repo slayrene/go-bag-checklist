@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import FAQs from '@/components/ui/FAQs.vue'
 import LandingPageHeader from '@/components/shareable/LandingPageHeader.vue'
 import ThemeToggle from '@/components/shareable/ThemeToggle.vue'
@@ -8,7 +7,6 @@ import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
 
 const navOpen = ref(false)
-const router = useRouter()
 const theme = useThemeStore()
 const auth = useAuthStore()
 
@@ -70,35 +68,6 @@ let observer = null
 
 onMounted(() => {
   theme.initializeTheme()
-  auth.restoreSession()
-
-  const params    = new URLSearchParams(window.location.search)
-  const authToken = params.get('token')
-
-  if (authToken) {
-    auth.setToken(authToken)
-    params.delete('token')
-    params.delete('provider')
-
-    const query = params.toString()
-    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
-    window.history.replaceState({}, '', nextUrl)
-  }
-
-  if (auth.isLoggedIn) {
-    auth.fetchUser().then(() => {
-      if (auth.isAdmin) {
-        router.replace({
-          path: '/admin/dashboard',
-        })
-      } else {
-        router.replace({
-          path: '/checklist',
-        })
-      }
-    })
-    return
-  }
 
   observer = new IntersectionObserver(
     entries => {
