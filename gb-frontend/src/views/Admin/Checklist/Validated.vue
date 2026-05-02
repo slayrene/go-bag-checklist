@@ -5,7 +5,8 @@
     import { onMounted, ref } from 'vue';
     import { useShowToast } from '@/composables/toast';
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
-    
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
+   
     const showToast = useShowToast();
 
     const validatedGobags = ref([]);
@@ -38,22 +39,22 @@
 </script>
 
 <template>
-    <section class="mx-auto w-full max-w-7xl space-y-5">
-        <header class="space-y-1">
-            <p class="section-caption uppercase tracking-[0.16em]">Checklist History</p>
-            <h1 class="section-title font-extrabold">Validated Go Bags</h1>
-        </header>
+    <ContentHeader
+        title="Checklist History"
+        description="Validated Go Bags"
+    />
+   
+    <PendingSkeleton v-if="isLoading" />
 
-        <PendingSkeleton v-if="isLoading" />
 
-        <EmptyState
-            v-else-if="validatedGobags.length === 0"
-            title="No validated go bags yet."
-            description="Validated submissions will appear here once reviewed."
-        />
+    <EmptyState
+        v-else-if="validatedGobags.length === 0"
+        title="No validated go bags yet."
+        description="Validated submissions will appear here once reviewed."
+    />
 
-        <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <ChecklistCard :gobags="validatedGobags"/>
-        </div>
-    </section>
+
+    <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ChecklistCard :gobags="validatedGobags"/>
+    </div>
 </template>
