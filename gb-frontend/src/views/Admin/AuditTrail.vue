@@ -1,30 +1,54 @@
 <script setup>
   import { onMounted, ref } from "vue";
-  import DataTable from 'primevue/datatable';
   import Column from "primevue/column";
+  import DataTable from "primevue/datatable";
   import ContentHeader from "@/components/shareable/ContentHeader.vue";
-  import LoadingSkeleton from "@/components/shareable/LoadingSkeleton.vue";
   import EmptyState from "@/components/shareable/EmptyState.vue";
+  import LoadingSkeleton from "@/components/shareable/LoadingSkeleton.vue";
+  import api from "@/axios/api";
+  import Paginator from "primevue/paginator";
+  import { useDateConverter } from "@/composables/dateConverter";
 
   onMounted(() => {
+    fetchAuditLogs(1);
   });
 
-  const auditLogs = ref([
-    {
-      timestamp: "2026-05-02 10:15",
-      user: "Juan Dela Cruz",
-      action: "CREATE",
-      module: "Checklist",
-      details: "Created checklist item"
-    },
-    {
-      timestamp: "2026-05-02 10:20",
-      user: "Maria Santos",
-      action: "UPDATE",
-      module: "Division",
-      details: "Assigned division to checklist"
+  const { dateConverter, formatTime } = useDateConverter();
+  const auditLogs = ref([]);
+  const loading = ref(false);
+  const first = ref(0);
+  const rows = ref(10);
+  const totalRecords = ref(0);
+  const currentPage = ref(1);
+
+  const fetchAuditLogs = async (page = 1) => {
+    loading.value = true;
+    try {
+      const response = await api.get('/v1/audit-logs', {
+        params: { page }
+      });
+
+      if (response.data.success) {
+        const paginationData  = response.data.auditLogs
+
+        auditLogs.value       = paginationData.data || []
+        totalRecords.value    = paginationData.total || 0
+        currentPage.value     = paginationData.current_page || 1
+        rows.value            = paginationData.per_page || 10
+      } else {
+        console.error('Error fetching audit logs:', response.data.message)
+      }
+
+    } catch (error) {
+      console.error('Error fetching audit logs:', error);
+    } finally {
+      loading.value = false;
     }
-  ]);
+  };
+
+  const handlePageChange = (event) => {
+      fetchAuditLogs(event.page + 1);
+  };
 
   const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
   const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
@@ -34,20 +58,40 @@
   <ContentHeader :title="'Admin'" :description="'Audit Trail'"/>
   <LoadingSkeleton v-if="loading" :loading="loading" :rows="10" />
   <EmptyState v-else-if="auditLogs.length === 0"
-              title="No users yet."
-              description="Create your first user to get started."
+              title="No audit logs yet."
+              description="Audit logs will appear here as system activities occur."
   />
   <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
     <DataTable :value="auditLogs"
-                stripedRows
-                responsiveLayout="scroll"
-                tableStyle="min-width: 50rem">
-
-      <Column field="timestamp" header="Date & Time"  :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
-      <Column field="user"      header="User"         :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
-      <Column field="action"    header="Action"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
-      <Column field="module"    header="Module"       :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
-      <Column field="details"   header="Details"      :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
+              stripedRows
+              responsiveLayout="scroll"
+              tableStyle="min-width: 50rem">
+      <Column field="created_at" header="Date & Time" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+        <template #body="slotProps">
+          <div class="flex flex-col leading-tight">
+            <span class="text-sm font-medium text-gray-900">
+              {{ dateConverter(slotProps.data.created_at) }}
+            </span>
+            <span class="text-xs text-gray-500">
+              {{ formatTime(slotProps.data.created_at) }}
+            </span>
+          </div>
+        </template>
+      </Column>
+      <Column header="User" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+        <template #body="slotProps">
+              {{ slotProps.data.causer?.name ?? 'System' }}
+          <p class="text-xs text-slate-500">
+            {{ slotProps.data.causer?.roles?.map(r => r.name).join(', ') ?? 'No role' }}
+          </p>  
+        </template>
+      </Column>
+      <Column field="description" header="Action"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" />
+      <Column field="log_name"    header="Module"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass" />
     </DataTable>
+    <Paginator v-model:first="first"
+              :rows="rows"
+              :totalRecords="totalRecords"
+              @page="handlePageChange"/>
   </div>
 </template>
