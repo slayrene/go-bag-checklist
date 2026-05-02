@@ -157,6 +157,7 @@
                                         <ThemeToggle />
                                     </div>
                                 </button>
+                                <NavItem :is-active="activeNav === 'audit-trail'"     :item="{label: 'AuditTrail',     to: 'audit-trail'}"/>
                             </nav>
                         </section>
                     </div>
