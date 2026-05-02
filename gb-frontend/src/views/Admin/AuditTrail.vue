@@ -51,6 +51,22 @@
       fetchAuditLogs(event.page + 1);
   };
 
+  const getActionVariant = (log) => {
+    const action = (
+      log?.properties?.event ||
+      log?.event ||
+      log?.description?.split(' ')?.[0] || ''
+    ).toLowerCase();
+
+    return {
+      created: 'emerald',
+      updated: 'blue',
+      deleted: 'red',
+      submitted: 'emerald',
+      validated: 'violet',
+    }[action] || 'yellow';
+  };
+
   const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
   const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
@@ -89,12 +105,7 @@
       </Column>
       <Column field="description" header="Action" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
         <template #body="slotProps">
-          <Badges v-if="slotProps.data.description"
-            :variant="{
-              created: 'emerald',
-              updated: 'blue',
-              deleted: 'red'
-            }[slotProps.data.description] || 'yellow'">
+          <Badges v-if="slotProps.data.description" :variant="getActionVariant(slotProps.data)">
             {{ slotProps.data.description.charAt(0).toUpperCase() + slotProps.data.description.slice(1) }}
           </Badges>
         </template>
