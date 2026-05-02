@@ -7,11 +7,14 @@
     import { useShowToast } from '@/composables/toast'
     import { useAuthStore } from '@/stores/auth'
     import Badges from '@/components/shareable/Badges.vue'
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     onMounted(async () => {
-        await fetchPageData(); 
-        await fetchSemesters();
-        await auth.fetchUser();
+        await Promise.all([
+            fetchPageData(), 
+            fetchSemesters(), 
+            auth.fetchUser()
+        ])
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
@@ -30,6 +33,7 @@
     const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // DEFAULT VALUE OF CHECKLIST
     const defaultChecklist = () => ({
@@ -109,6 +113,18 @@
     // HANLDE POST REQUEST FOR GOBAG
     const handleSubmit = async () => {
         if (!validate()) return;
+
+        showConfirm({
+            message: 'Are you sure you want to submit this checklist?',
+            acceptLabel: 'Submit Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await submitChecklist();
+            },
+        });
+    };
+
+    const submitChecklist = async () => {
         isSubmitting.value = true;
 
         try {
@@ -445,5 +461,4 @@
             </div>
         </div>
     </UserLayout>
-
 </template>

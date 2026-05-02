@@ -8,6 +8,7 @@
     import { useAuthStore } from '@/stores/auth'
     import Input from '@/components/shareable/Input.vue'
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue'
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     onMounted(async () => {
       await Promise.all([
@@ -33,6 +34,7 @@
     const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // DEFAULT VALUE OF CHECKLIST
     const defaultChecklist = () => ({
@@ -112,6 +114,22 @@
     // HANLDE POST REQUEST FOR GOBAG
     const handleSubmit = async () => {
         if (!validate()) return;
+        if (isSubmitting.value) return;
+
+        await showConfirm({
+            message: 'Are you sure you want to submit this checklist?',
+            acceptLabel: 'Submit Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await submitChecklist();
+            },
+            onReject: () => {
+                showToast('info', 'Submission cancelled.');
+            }
+        });
+    };
+
+    const submitChecklist = async () => {
         isSubmitting.value = true;
 
         try {
@@ -128,6 +146,7 @@
 
             if (response.data?.success) {
                 showToast('success', response.data?.message);
+                handleClear();
             }
         }
         catch (error) {

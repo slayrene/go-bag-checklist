@@ -3,7 +3,8 @@
     import { useDateConverter } from '@/composables/dateConverter';
     import { useShowToast } from '@/composables/toast'
     import api from '@/axios/api';
-    import { computed } from 'vue';
+    import { computed, ref } from 'vue';
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     const props = defineProps({
         gobag: {
@@ -26,9 +27,13 @@
     // COMPOSABLE
     const { dateConverter } = useDateConverter();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // MODAL STORE
     const modal = useModalStore();
+
+    // STATE
+    const isValidating = ref(false);
 
     // CHECKS ALL THE ITEM
     const checkAll = () => {
@@ -40,7 +45,7 @@
     // HANDLE CHECK BUTTON
     const checkItem = (index) => {
         if (! props.gobag.items[index]) return;
-        
+
         props.gobag.items[index].is_checked = true;
     }
 
@@ -57,7 +62,7 @@
 
         props.gobag.items[index].is_checked = false;
     }
-    
+
     // CLEAR ALL THE ITEM
     const clearAll = () => {
         props.gobag.items.forEach((item, index) => {
@@ -76,7 +81,24 @@
      * SEND PUT REQUEST TO BACKEND 
      * TO VALIDATE THE GOBAG 
      **/ 
-    const handleValidation = async() => {
+    const handleValidation = async () => {
+        if (isValidating.value) return;
+        
+        await showConfirm({
+            message: 'Are you sure you want to validate this go bag?',
+            acceptLabel: 'Validate Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await performValidation();
+            },
+            onReject: () => {
+                showToast('info', 'Validation cancelled.');
+            }
+        });
+    }
+
+    const performValidation = async() => {
+        isValidating.value = true;
         try {
             const payload = processPayload();
             const response = await api.put(`/v1/gobags/validate/${props.gobag?.id}`, payload);
@@ -87,6 +109,9 @@
             const err = error.response?.data;
 
             showToast('error', err?.message || error.message || 'Request failed.');
+        }
+        finally {
+            isValidating.value = false;
         }
     }
 
@@ -186,6 +211,7 @@
                             </span>
                         </div>
                     </div>
+
 
                     <div class="mb-4 pt-3 border-t border-slate-200 flex items-start justify-between gap-4">
                         <div>
