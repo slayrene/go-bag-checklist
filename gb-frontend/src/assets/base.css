@@ -11,32 +11,20 @@
   --tx: #0b1628;
   --tx2: #334155;
   --tx3: #6b7a91;
-  --acc: #0f766e;
-  --acc2: #0d9488;
-  --acc-dim: rgba(15, 118, 110, 0.1);
-  --acc-glow: rgba(13, 148, 136, 0.26);
-  --red: #dc2626;
-  --green: #059669;
-  --yellow: #d97706;
-  --mono: 'JetBrains Mono', monospace;
   --sans: 'Manrope', sans-serif;
   --brand-primary: #1b3f6b;
   --brand-primary-2: #0f2e50;
-  --brand-muted: #6a7b93;
-  --brand-surface: #f8fbff;
   --brand-sidebar-bg: #10273f;
   --brand-sidebar-border: rgba(255, 255, 255, 0.1);
   --brand-sidebar-text: #edf3fd;
   --brand-sidebar-muted: #a7bad4;
   --brand-sidebar-hover: rgba(255, 255, 255, 0.1);
   --shadow-soft: 0 12px 32px rgba(15, 33, 58, 0.08);
-  --shadow-elevated: 0 20px 48px rgba(15, 33, 58, 0.16);
 }
 
 .dark {
   --bg: #08111d;
   --bg2: #0f1a2b;
-  --bg3: #14233a;
   --panel: #111d2f;
   --panel2: #17263a;
   --line: rgba(255, 255, 255, 0.06);
@@ -44,24 +32,14 @@
   --tx: #eef5ff;
   --tx2: #b7c7de;
   --tx3: #6f82a0;
-  --acc: #2dd4bf;
-  --acc2: #14b8a6;
-  --acc-dim: rgba(45, 212, 191, 0.1);
-  --acc-glow: rgba(20, 184, 166, 0.25);
-  --red: #f87171;
-  --green: #34d399;
-  --yellow: #fbbf24;
   --brand-primary: #8db9f5;
   --brand-primary-2: #73a4e8;
-  --brand-muted: #8ea3c0;
-  --brand-surface: #172638;
   --brand-sidebar-bg: #0c1726;
   --brand-sidebar-border: rgba(255, 255, 255, 0.08);
   --brand-sidebar-text: #dce9fc;
   --brand-sidebar-muted: #87a3c9;
   --brand-sidebar-hover: rgba(141, 185, 245, 0.12);
   --shadow-soft: 0 12px 30px rgba(4, 10, 18, 0.4);
-  --shadow-elevated: 0 22px 56px rgba(4, 10, 18, 0.54);
 }
 
 html {
@@ -129,7 +107,6 @@ body {
 
 .app-page {
   min-height: 100vh;
-  color: var(--tx);
 }
 
 .surface-card {
@@ -139,27 +116,9 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-.surface-muted {
-  border: 1px solid var(--line);
-  background: var(--panel2);
-  border-radius: 0.9rem;
-}
-
-.section-title {
-  font-size: clamp(1.25rem, 1.2rem + 0.4vw, 1.55rem);
-  letter-spacing: -0.02em;
-  color: var(--tx);
-}
-
-.section-caption {
-  color: var(--tx3);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
 .ui-input {
   width: 100%;
-  border-radius: 0.85rem;
+  border-radius: 0.50rem;
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--tx);
@@ -170,20 +129,8 @@ body {
 
 .ui-input:focus-visible {
   outline: none;
-  border-color: color-mix(in oklab, var(--acc) 65%, white 35%);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 22%, transparent 78%);
-}
-
-.btn-soft {
-  border: 1px solid var(--line);
-  background: var(--panel2);
-  color: var(--tx2);
-}
-
-.btn-brand {
-  background: linear-gradient(125deg, var(--brand-primary), var(--brand-primary-2));
-  color: #fff;
-  box-shadow: 0 12px 24px rgba(15, 62, 107, 0.25);
+  border-color: color-mix(in oklab, var(--brand-primary) 65%, white 35%);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-primary) 22%, transparent 78%);
 }
 
 .p-paginator {
