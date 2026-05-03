@@ -102,7 +102,7 @@ class GobagImpl implements GobagService
         $dto = GobagDTO::fromRequest($request->validated());
 
         // START TRANSACTION
-        DB::transaction(function() use($dto) {
+        $gobag = DB::transaction(function() use($dto) {
             // CREATE GOBAG USING DTO
             $gobag = Gobag::create($dto->toArray());
 
@@ -111,7 +111,16 @@ class GobagImpl implements GobagService
 
             // ATTACH ITEMS TO NEWLY CREATED GOBAG
             $gobag->items()->attach($items);
+
+            return $gobag;
         });
+
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->withProperties([
+                                'event' => 'submitted',
+                            ])
+                            ->log('Submitted a new gobag');
     }
 
     public function update(FormRequest $request, $id): void
@@ -119,7 +128,7 @@ class GobagImpl implements GobagService
         // CONVERT INPUT REQUEST TO DTO
         $dto = GobagDTO::fromRequest($request->validated());
 
-        DB::transaction(function () use ($dto, $id) {
+        $gobag = DB::transaction(function () use ($dto, $id) {
             // FIND GOBAG TO UPDATE
             $gobag = Gobag::findOrFail($id, ['id']);
 
@@ -134,7 +143,16 @@ class GobagImpl implements GobagService
 
             // SYNC ITEM LIST AND PIVOT VALUES
             $gobag->items()->sync($items);
+
+            return $gobag;
         });
+
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->withProperties([
+                                'event' => 'updated',
+                            ])
+                            ->log('Updated a gobag');
     }
 
     // VALIDATE SUBMITTED GOBAG
@@ -144,7 +162,7 @@ class GobagImpl implements GobagService
         $dto = ValidateGobagDTO::formRequest($request->validated());
         $status = $this->processStatus($dto);
 
-        DB::transaction(function() use($id, $dto, $status) {
+        $gobag = DB::transaction(function() use($id, $dto, $status) {
             // FIND GOBAG AND GET ONLY THE ID
             $gobag = Gobag::where('id', $id)->first(['id']);
 
@@ -156,16 +174,34 @@ class GobagImpl implements GobagService
             
             // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
             $gobag->items()->syncWithoutDetaching($updates);
+
+            return $gobag;
         });
 
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->withProperties([
+                                'event' => 'validated',
+                            ])
+                            ->log('Validated a gobag');
         return $status;
     }
 
     public function delete($id): void
     {
-        DB::transaction(function () use ($id) {
-            Gobag::findOrFail($id)->delete();
+        $gobag = Gobag::findOrFail($id);
+
+        DB::transaction(function () use ($gobag) {
+            $gobag->delete();
         });
+
+        activity('[Gobag]')
+            ->causedBy(auth()->user())
+            ->performedOn($gobag)
+            ->withProperties([
+                'event' => 'deleted',
+            ])
+            ->log('Deleted a gobag');
     }
 
     // MAP (FLAT) ITEMS, QUANTITY, AND REMARKS

@@ -9,6 +9,7 @@ use App\Http\Controllers\api\v1\PositionController;
 use App\Http\Controllers\api\v1\RoleController;
 use App\Http\Controllers\api\v1\SemesterController;
 use App\Http\Controllers\api\v1\UserController;
+use App\Http\Controllers\api\v1\AuditTrailController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -98,6 +99,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/positions', 'store')->can('add');
             Route::put('/positions/{id}', 'update')->can('edit');
             Route::delete('/positions/{id}', 'delete')->can('delete');
+        });
+        Route::controller(AuditTrailController::class)->group(function () {
+            Route::get('/audit-logs', 'index');
         });
     });
 });

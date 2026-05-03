@@ -133,14 +133,23 @@ class UserController extends Controller
                 ]
             )->assignRole(in_array($azureUser->getEmail(), $superAdminEmail) ? 'Super Admin' : 'Personnel');
 
+            $isNewUser = $user->wasRecentlyCreated;
+
             // Log them into Laravel
             Auth::login($user);
+            
+            activity('[Auth]')
+                ->causedBy($user)
+                ->log($isNewUser
+                    ? 'New user created and logged in via Azure'
+                    : 'User logged in via Azure'
+                );
 
             // Create a token for your Vue Frontend (if using Sanctum)
             $token = $user->createToken('auth_token')->plainTextToken;
 
             $redirectUrl = rtrim(config('services.azure.frontend_redirect', '/'), '/');
-
+            
             return redirect()->away($redirectUrl . '/?' . http_build_query([
                 'token'    => $token,
                 'provider' => 'azure',
@@ -181,12 +190,15 @@ class UserController extends Controller
     public function logout(Request $request)
     {
         try {
-            $request->user()->currentAccessToken()->delete();
+            $user = $request->user();
+            $user->currentAccessToken()->delete();
 
+            activity('[Auth]')->causedBy($user)->log('User logged out');
             return response()->json([
                 'success' => true,
                 'message' => 'Logged out successfully',
             ]);
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

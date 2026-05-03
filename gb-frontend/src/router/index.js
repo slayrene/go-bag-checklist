@@ -125,6 +125,17 @@ const router = createRouter({
                     component: () => import('@/views/Admin/Division.vue'),
                     meta: { requiresPermission: 'master data' }
                 },
+                { 
+                    path: 'divisions', 
+                    name: 'divisions', 
+                    component: () => import('@/views/Admin/Division.vue'),
+                    meta: { requiresPermission: 'master data' }
+                },
+                { 
+                    path: 'audit-trail', 
+                    name: 'auditTrail', 
+                    component: () => import('@/views/Admin/AuditTrail.vue'),
+                }
             ]
         },
         {
