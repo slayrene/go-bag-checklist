@@ -271,3 +271,24 @@ body {
   background: var(--panel);
   color: var(--tx);
 }
+
+.dark .p-tabs,
+.dark .p-tabs .p-tabpanels {
+  background: var(--panel);
+  color: var(--tx);
+  border-color: var(--line);
+}
+
+.dark .p-tabs .p-tablist {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+
+.p-inputtext.p-component {
+  border-color: #96abc5 !important;
+}
+
+.p-inputtext.p-component:enabled:focus {
+  border-color: rgb(28, 191, 212) !important;
+  box-shadow: 0 0 0 1px rgba(78, 207, 207, 0.22) !important;
+}

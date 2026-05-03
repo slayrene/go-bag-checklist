@@ -183,10 +183,8 @@
         <Button
             v-if="!sidebar.visible"
             icon="pi pi-bars"
-            rounded
-            outlined
             :class="[
-                'left-4 top-4 z-30',
+                'left-4 top-4 z-30 text-xs bg-cyan-800! border-none! text-white! hover:bg-cyan-700!',
                 isMobile ? 'fixed' : 'absolute',
             ]"
             aria-label="Open menu"

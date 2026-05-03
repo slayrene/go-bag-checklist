@@ -68,17 +68,24 @@
         </TabList>
         <TabPanels>
             <TabPanel v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
-                <div class="space-y-3">
+                <div class="space-y-1">
                     <div v-for="item in category.items" :key="item.id"
                         class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 hover:bg-slate-50">
-                        <div class="flex-1">
-                            <h4 class="font-medium text-slate-900">{{ item.name }}</h4>
-                        </div>
-                        <ActionButtons
-                            :data="item"
-                            @edit="modal.onOpen('item', item)"
-                            @delete="deleteItem(item, confirmationDialog)"
-                        />
+                    <div class="flex items-center gap-2 flex-1 text-sm">
+                        <span class="text-slate-700 text-xs">
+                            Quantity: <span class="font-bold text-cyan-800 text-md">{{ item.prescribe_quantity }}</span>
+                        </span>
+                        <span class="text-slate-400">|</span>
+                        <span class="font-semibold text-slate-800 ml-1">
+                            {{ item.name }}
+                        </span>
+                    </div>
+
+                    <ActionButtons
+                        :data="item"
+                        @edit="modal.onOpen('item', item)"
+                        @delete="deleteItem(item, confirmationDialog)"
+                    />
                     </div>
                 </div>
             </TabPanel>

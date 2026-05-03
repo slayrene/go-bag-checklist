@@ -5,7 +5,7 @@
     import { useRolesPermission } from '@/composables/rolespermission';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
-import ContentHeader from '@/components/shareable/ContentHeader.vue';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
     
     const { permissions, loading, fetchPermissions } = useRolesPermission();
 
@@ -18,28 +18,26 @@ import ContentHeader from '@/components/shareable/ContentHeader.vue';
 </script>
 
 <template>
-    <section class="app-page mx-auto w-full max-w-7xl px-8 py-8">
-        <ContentHeader title="Admin" description="Permissions" />
-        <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
-        <EmptyState v-else-if="permissions.length === 0"
-                    title="No permissions yet."
-                    description="Create your first permission to manage access."
-        />
+    <ContentHeader title="Admin" description="Permissions" />
+    <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
+    <EmptyState v-else-if="permissions.length === 0"
+                title="No permissions yet."
+                description="Create your first permission to manage access."
+    />
 
-        <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
-            <DataTable :value="permissions" stripedRows tableStyle="min-width: 50rem">
-                <Column field="id" header="ID" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
-                <Column field="name" header="Permission Name" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
-                    <template #body="slotProps">
-                        <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
-                    </template>
-                </Column>
-                <Column field="description" header="Description" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
-                    <template #body="slotProps">
-                        <span class="text-slate-600 font-medium">{{ slotProps.data.description }}</span>
-                    </template>
-                </Column>
-            </DataTable>
-        </div>
-    </section>
+    <div v-else class="surface-card border border-slate-200 overflow-hidden rounded-2xl shadow-sm">
+        <DataTable :value="permissions" stripedRows tableStyle="min-width: 50rem">
+            <Column field="id" header="ID" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass"/>
+            <Column field="name" header="Permission Name" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+                <template #body="slotProps">
+                    <span class="font-semibold text-slate-700">{{ slotProps.data.name }}</span>
+                </template>
+            </Column>
+            <Column field="description" header="Description" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
+                <template #body="slotProps">
+                    <span class="text-slate-600 font-medium">{{ slotProps.data.description }}</span>
+                </template>
+            </Column>
+        </DataTable>
+    </div>
 </template>
