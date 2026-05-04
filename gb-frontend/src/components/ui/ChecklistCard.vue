@@ -78,8 +78,8 @@
                 </div>
             </div>
             <div class="shrink-0">
-                <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
-                    {{ gobag?.semester?.name }}
+                <Badges :variant=" gobag?.status === 'validated' ? 'green' : gobag?.status === 'pending' ? 'yellow' : 'red' " size="md">
+                    {{ gobag?.status === 'validated' ? 'Validated' : gobag?.status === 'pending' ? 'Pending Validation' : 'Rejected' }}
                 </Badges>
             </div>
         </div>
@@ -139,8 +139,8 @@
 
         <div v-if="withActions" class="mt-auto flex items-center justify-between gap-2 px-6 py-3 bg-slate-50 border-t border-slate-200 rounded-b-lg" @click.stop>
             <div>
-                <Badges :variant=" gobag?.status === 'validated' ? 'green' : 'yellow' " size="md">
-                    {{ gobag?.status === 'validated' ? 'Validated' : 'Pending Validation' }}
+                <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
+                    {{ gobag?.semester?.name }}
                 </Badges>
             </div>
             <div>
