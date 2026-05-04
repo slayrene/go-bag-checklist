@@ -411,7 +411,7 @@
                                 :class="['grid gap-0 px-2 py-1.5 text-xs border-b border-slate-200 dark:border-slate-700', index % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-slate-50 dark:bg-slate-900']"
                                 style="grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.5fr;">
                                 <div class="flex items-center gap-1">
-                                    <input type="checkbox" :value="item.id" v-model="checklist.item_id" class="accent-emerald-500" />
+                                    <input type="checkbox" :value="item.id" v-model="checklist.item_id" class="accent-emerald-600 cursor-pointer" />
                                     <span class="font-semibold text-slate-900 dark:text-slate-100 text-[11px]">{{ item.name }}</span>
                                 </div>
                                 <div class="text-center">

@@ -95,6 +95,8 @@
             :rows="rows"
             :totalRecords="totalRecords"
             @page="handlePageChange"
-        ></Paginator>
+            template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+            currentPageReportTemplate="Showing {first}–{last} of {totalRecords} entries"
+        />
     </div>
 </template>

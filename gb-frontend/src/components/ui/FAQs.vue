@@ -33,8 +33,8 @@
 				</span>
 			</button>
 			<div v-if="openFaq === index"
-				class="px-5 pb-5 text-sm leading-7 text-[#4a5568] dark:text-slate-300">
-				{{ faq.a }}
+				class="ml-5 px-5 pb-5 text-sm leading-7 text-[#4a5568] dark:text-slate-300">
+				<span>{{ faq.a }}</span>
 			</div>
 		</div>
 	</div>

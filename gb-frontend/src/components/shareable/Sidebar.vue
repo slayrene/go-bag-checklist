@@ -167,7 +167,6 @@
                                 <Avatar :label="userInitials" shape="circle" />
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-(--brand-sidebar-text) truncate">{{ auth.user?.name || 'User' }}</p>
-                                    <!-- <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--brand-sidebar-muted) truncate">{{ displayRole }}</p> -->
                                 </div>
                             </a>
                             <button type="button"  aria-label="Logout"
@@ -184,10 +183,8 @@
         <Button
             v-if="!sidebar.visible"
             icon="pi pi-bars"
-            rounded
-            outlined
             :class="[
-                'left-4 top-4 z-30',
+                'left-4 top-4 z-30 text-xs bg-cyan-800! border-none! text-white! hover:bg-cyan-700!',
                 isMobile ? 'fixed' : 'absolute',
             ]"
             aria-label="Open menu"
