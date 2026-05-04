@@ -15,6 +15,7 @@
         "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
         "socialiteproviders/microsoft-azure": "*",
+        "spatie/laravel-activitylog": "*",
         "spatie/laravel-permission": "*"
     },
     "require-dev": {
