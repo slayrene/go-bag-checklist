@@ -77,11 +77,14 @@
                     </p>
                 </div>
             </div>
-            <div class="shrink-0">
-                <Badges :variant=" gobag?.status === 'validated' ? 'green' : gobag?.status === 'pending' ? 'yellow' : 'red' " size="md">
-                    {{ gobag?.status === 'validated' ? 'Validated' : gobag?.status === 'pending' ? 'Pending Validation' : 'Rejected' }}
+            <div v-if="withActions" class="shrink-0">
+                <Badges :variant=" gobag?.status === 'validated' ? 'green' : gobag?.status === 'submitted' ? 'yellow' : 'red' " size="md">
+                    {{ gobag?.status === 'validated' ? 'Validated' : gobag?.status === 'submitted' ? 'Pending' : 'Rejected' }}
                 </Badges>
             </div>
+            <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
+                {{ gobag?.semester?.name }}
+            </Badges>
         </div>
 
         <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">

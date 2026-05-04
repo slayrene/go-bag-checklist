@@ -260,6 +260,7 @@ class GobagImpl implements GobagService
                 'current'    => $item->pivot->current,
                 'is_checked' => $item->pivot->is_checked,
                 'remarks'    => $item->pivot->remarks,
+                'div_rep_remarks' => $item->pivot->div_rep_remarks,
             ]),
             'semester'   => $gobag->semester->only('name'),
             'created_at' => $gobag->created_at,

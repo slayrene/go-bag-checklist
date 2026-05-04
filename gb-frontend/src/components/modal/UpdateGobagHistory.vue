@@ -310,6 +310,15 @@
                   <Input type="number" min="0" v-model="editForm.current[item.id]" />
                   <Input v-model="editForm.remarks[item.id]" />
                 </div>
+                <div class="mt-1 flex gap-2 rounded-xl bg-rose-50 border border-rose-100 p-2.5">
+                  <i class="pi pi-comment text-rose-500 mt-0.5 text-xs"></i>
+                  <div class="flex flex-col">
+                    <span class="text-[10px] font-bold uppercase text-rose-400 leading-none mb-1">DMERT Rep Feedback</span>
+                    <p class="text-xs text-rose-700 italic leading-snug">
+                      <!-- "{{ props.gobag?.items?.div_rep_remarks ?? 'No feedback for this item.' }}" -->
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
