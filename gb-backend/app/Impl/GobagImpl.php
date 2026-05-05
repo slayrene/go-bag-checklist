@@ -50,7 +50,7 @@ class GobagImpl implements GobagService
     // RETURNS PAGINATED VALIDATED GOBAG
     public function validatedGobags(): LengthAwarePaginator
     {
-        return $this->paginateGobagsByStatus('validated');
+        return $this->paginateGobagsByStatus('validated', request()->query('division_id'));
     }
 
     public function getCount(): int
