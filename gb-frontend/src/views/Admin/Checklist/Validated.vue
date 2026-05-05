@@ -2,18 +2,32 @@
     import PendingSkeleton from '@/components/shareable/PendingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import api from '@/axios/api';
-    import { onMounted, ref } from 'vue';
+    import { computed, onMounted, ref, watch } from 'vue';
     import { useShowToast } from '@/composables/toast';
     import ChecklistCard from '@/components/ui/ChecklistCard.vue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
-   
+    import { useAuthStore } from '@/stores/auth';
+    import { useDivisions } from '@/composables/division';
+    import { Select } from 'primevue';
+
+    onMounted(async () => {
+        await Promise.all([
+            fetchDivisions(), 
+            fetchAllValidatedGobags()
+        ]);
+    });
+    
     const showToast = useShowToast();
+    const authStore = useAuthStore();
+    const { divisions, fetchDivisions } = useDivisions();
 
     const validatedGobags = ref([]);
     const isLoading = ref(true);
+    const selectedDivision = ref();
 
-    onMounted(async () => {
-        await fetchAllValidatedGobags();
+    // WATCH SELECTED DIVISION AND REFETCH
+    watch(() => selectedDivision.value, () => {
+        fetchAllValidatedGobags();
     });
 
     const processResponse = (response) => {
@@ -26,7 +40,8 @@
 
     const fetchAllValidatedGobags = async () => {
         try {
-            const response = await api.get('/v1/gobags/validated');
+            const params = { division_id: selectedDivision.value } || {};
+            const response = await api.get('/v1/gobags/validated', { params });
             processResponse(response);
         }
         catch (error) {
@@ -41,20 +56,27 @@
 <template>
     <ContentHeader
         title="Checklist History"
-        description="Validated Go Bags"
-    />
+        description="Validated Go Bags">
+        <div v-if="authStore.isAdminOrChairperson && divisions.length > 0">
+            <Select v-model="selectedDivision"
+                    :options="divisions"
+                    optionLabel="code" 
+                    optionValue="id"
+                    placeholder="All divisions"
+                    class="w-full text-sm"
+            />
+        </div>
+    </ContentHeader>
    
-    <PendingSkeleton v-if="isLoading" />
-
-
-    <EmptyState
-        v-else-if="validatedGobags.length === 0"
-        title="No validated go bags yet."
-        description="Validated submissions will appear here once reviewed."
-    />
-
-
-    <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <ChecklistCard :gobags="validatedGobags"/>
+    <div class="space-y-4">
+        <PendingSkeleton v-if="isLoading" />
+        <EmptyState
+            v-else-if="validatedGobags.length === 0"
+            title="No validated go bags yet."
+            description="Validated submissions will appear here once reviewed."
+        />
+        <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ChecklistCard :gobags="validatedGobags"/>
+        </div>
     </div>
 </template>

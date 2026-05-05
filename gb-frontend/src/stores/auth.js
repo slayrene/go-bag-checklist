@@ -15,6 +15,10 @@ export const useAuthStore = defineStore('auth', {
       const roles = (state.user?.roles || []).map(role => String(role).trim())
       return roles.includes('Super Admin') || roles.includes('Division Rep.')
     },
+    isAdminOrChairperson: (state) => {
+      const roles = (state.user?.roles || []).map(role => String(role).trim())
+      return roles.includes('Super Admin') || roles.includes('Chairperson')
+    },
     hasDivision: (state) => !!state.user?.division,
   },
 
