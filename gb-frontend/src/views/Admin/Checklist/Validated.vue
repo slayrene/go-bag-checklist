@@ -30,11 +30,6 @@
         fetchAllValidatedGobags();
     });
 
-    const isAdminOrChairperson = computed(() => {
-        const roles = authStore.user?.roles ?? [];
-        return roles.includes('Super Admin') || roles.includes('Chairperson');
-    });
-
     const processResponse = (response) => {
         if (response.data?.success) {
             validatedGobags.value = Array.isArray(response.data?.gobags?.data)
@@ -62,7 +57,7 @@
     <ContentHeader
         title="Checklist History"
         description="Validated Go Bags">
-        <div v-if="isAdminOrChairperson && divisions.length > 0">
+        <div v-if="authStore.isAdminOrChairperson && divisions.length > 0">
             <Select v-model="selectedDivision"
                     :options="divisions"
                     optionLabel="code" 

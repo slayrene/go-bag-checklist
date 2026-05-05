@@ -33,12 +33,6 @@
     // DIVISION FILTER
     const selectedDivision = ref();
 
-    // CHECK IF USER HAS ADMIN ROLES
-    const isAdminOrChairperson = computed(() => {
-        const roles = authStore.user?.roles ?? [];
-        return roles.includes('Super Admin') || roles.includes('Chairperson');
-    });
-
     /**
      * THIS LISTENS TO EVERY CHANGES 
      * OF MODAL STATE/PROPERTY "refetch"
@@ -82,7 +76,7 @@
         title="Checklist Queue"
         description="Pending Checklist"> 
 
-        <div v-if="isAdminOrChairperson && divisions.length > 0">
+        <div v-if="authStore.isAdminOrChairperson && divisions.length > 0">
             <Select v-model="selectedDivision"
                     :options="divisions"
                     optionLabel="code" 
