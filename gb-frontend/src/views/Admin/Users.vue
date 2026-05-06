@@ -57,12 +57,17 @@
         }
     }
 
+    const handleFilterChange = ({ search, entries }) => {
+        fetchUsers(1, search, entries);
+    };
+
+
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
-    <ContentHeader :title="'Admin'" :description="'Users Management'">
+    <ContentHeader @filter-change="handleFilterChange" :title="'Admin'" :description="'Users Management'">
         <AddButton v-if="!loading" button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

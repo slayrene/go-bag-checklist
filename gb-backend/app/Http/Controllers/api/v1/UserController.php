@@ -22,9 +22,12 @@ class UserController extends Controller
         $this->userService = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $users = $this->userService->index();
+        $search  = $request->string('search') ?? '';
+        $entries = $request->integer('entries') ?? 10;
+
+        $users = $this->userService->index($search, $entries);
 
         return response()->json([
             'success' => true,

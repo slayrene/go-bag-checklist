@@ -12,7 +12,7 @@ export function useDivisions() {
   const rows = ref(10)
   const { users, fetchUsers } = useUser()
 
-  const fetchDivisions = async (page = 1, search, entries) => {
+  const fetchDivisions = async (page = 1, search = '', entries = 10) => {
     loading.value = true
     error.value = null
 

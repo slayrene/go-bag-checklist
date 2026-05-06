@@ -34,12 +34,12 @@ export function useUser() {
     }
   }
 
-  const fetchUsers = async (page = 1) => {
+  const fetchUsers = async (page = 1, search = '', entries = 10) => {
     loading.value = true
     error.value = null
     try {
       const response = await api.get('/v1/users', {
-        params: { page }
+        params: { page, search, entries }
       })
       if (!response.data.success) {
         console.error('Error fetching users:', response.data.message)
