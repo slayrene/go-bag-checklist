@@ -12,13 +12,13 @@ export function useDivisions() {
   const rows = ref(10)
   const { users, fetchUsers } = useUser()
 
-  const fetchDivisions = async (page = 1) => {
+  const fetchDivisions = async (page = 1, search, entries) => {
     loading.value = true
     error.value = null
 
     try {
       const response = await api.get('/v1/divisions', {
-        params: { page }
+        params: { page, search, entries }
       })
 
       if (response.data.success) {

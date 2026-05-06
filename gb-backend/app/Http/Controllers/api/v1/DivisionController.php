@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DivisionRequest;
 use App\Services\DivisionService;
+use Illuminate\Http\Request;
 
 class DivisionController extends Controller
 {
@@ -15,9 +16,12 @@ class DivisionController extends Controller
         $this->divisionService = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $divisions = $this->divisionService->index();
+        $search  = $request->string('search') ?? '';
+        $entries = $request->integer('entries') ?? 10;
+        
+        $divisions = $this->divisionService->index($search, $entries);
 
         return response()->json([
             'success' => true,
