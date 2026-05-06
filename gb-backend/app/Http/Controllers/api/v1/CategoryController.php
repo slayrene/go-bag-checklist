@@ -6,6 +6,7 @@ use App\DTOs\CategoryDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
 use App\Services\CategoryService;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -16,9 +17,12 @@ class CategoryController extends Controller
         $this->categoryService = $service;
 	}
 
-	public function index()
+	public function index(Request $request)
 	{
-        $categories = $this->categoryService->index();
+		$search  = $request->string('search') ?? '';
+        $entries = $request->integer('entries') ?? 10;
+
+        $categories = $this->categoryService->index($search, $entries);
 
         return response()->json([
             'success'    => true,

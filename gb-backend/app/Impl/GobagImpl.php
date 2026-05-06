@@ -277,7 +277,10 @@ class GobagImpl implements GobagService
     {
         $query = Gobag::whereRelation('user', fn($query) => 
             $query->where('name', 'LIKE', '%'.$inputControl['search'].'%')
-        )->where('status', $status);
+        )
+        ->orWhereRelation('semester', fn($query) => 
+            $query->where('name', 'LIKE', '%'.$inputControl['search'].'%'))
+        ->where('status', $status);
 
         // Apply division-based filtering
         $accessibleUserIds = $this->getAuthorizedUserIds();
