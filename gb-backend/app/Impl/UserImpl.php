@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class UserImpl implements UserService
 {
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
         return User::with([ 'position:id,name', 'divisions:id,name,code'])
                     ->withCount('gobags')

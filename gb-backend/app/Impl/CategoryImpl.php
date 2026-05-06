@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryImpl implements CategoryService
 {
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
         return Category::select('id', 'name', 'created_at')
             ->with('items')

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class PositionImpl implements PositionService
 {
-	public function index(): LengthAwarePaginator
+	public function index(string $search, int $entries): LengthAwarePaginator
 	{
 		return Position::select('id', 'name', 'created_at')
 			->orderByDesc('created_at')

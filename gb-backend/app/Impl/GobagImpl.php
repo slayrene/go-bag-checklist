@@ -42,9 +42,14 @@ class GobagImpl implements GobagService
     }
 
     // RETURNS PAGINATED GOBAG
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
-        return $this->paginateGobagsByStatus('submitted', request()->query('division_id'));
+        $inputControl = [
+            'search' => $search,
+            'entries' => $entries
+        ];
+
+        return $this->paginateGobagsByStatus('submitted', $inputControl, request()->query('division_id'));
     }
 
     // RETURNS PAGINATED VALIDATED GOBAG
@@ -268,9 +273,11 @@ class GobagImpl implements GobagService
     }
 
     // Apply division-based filtering to a query
-    private function paginateGobagsByStatus(string $status, ?int $divisionId = null): LengthAwarePaginator
+    private function paginateGobagsByStatus(string $status, array $inputControl, ?int $divisionId = null): LengthAwarePaginator
     {
-        $query = Gobag::where('status', $status);
+        $query = Gobag::whereRelation('user', fn($query) => 
+            $query->where('name', 'LIKE', '%'.$inputControl['search'].'%')
+        )->where('status', $status);
 
         // Apply division-based filtering
         $accessibleUserIds = $this->getAuthorizedUserIds();
@@ -280,7 +287,7 @@ class GobagImpl implements GobagService
 
         $this->scopeByDivision($query, $divisionId);
 
-        return $query->paginate(10, [
+        return $query->paginate($inputControl['entries'], [
             'id',
             'user_id',
             'semester_id',

@@ -48,9 +48,9 @@
         fetchGobag();
     });
 
-    const fetchGobag = async () => {
+    const fetchGobag = async (search = '', entries = 10) => {
         try {
-            const params = { division_id: selectedDivision.value };
+            const params = {search, entries, division_id: selectedDivision.value };
             const response = await api.get('/v1/gobags', { params });
             processResponse(response);
         }
@@ -69,12 +69,17 @@
                 : [];
         }
     };
+
+    const handleFilterChange = ({ search, entries }) => {
+        fetchGobag(search, entries);
+    };
 </script>
 
 <template>
     <ContentHeader
         title="Checklist Queue"
-        description="Pending Checklist"> 
+        description="Pending Checklist"
+        @filter-change="handleFilterChange"> 
 
         <div v-if="authStore.isAdminOrChairperson && divisions.length > 0">
             <Select v-model="selectedDivision"

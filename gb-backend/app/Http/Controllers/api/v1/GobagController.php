@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\GobagRequest;
 use App\Http\Requests\ValidateChecklistRequest;
 use App\Services\GobagService;
-
+use Illuminate\Http\Request;
 
 class GobagController extends Controller
 {
@@ -19,9 +19,12 @@ class GobagController extends Controller
         $this->gobagService = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $gobags = $this->gobagService->index();
+        $search  = $request->string('search') ?? '';
+        $entries = $request->integer('entries') ?? 10;
+
+        $gobags  = $this->gobagService->index($search, $entries);
 
         return response()->json([
             'success' => true,
