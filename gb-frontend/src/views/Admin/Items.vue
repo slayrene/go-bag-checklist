@@ -11,6 +11,7 @@
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import AddButton from '@/components/shareable/AddButton.vue';
     import { useCategories } from '@/composables/categories';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useDelete } from '@/composables/useDelete';
@@ -29,11 +30,8 @@
     });
 
     const { categories, fetchCategoriesWithItems, loading, totalRecords, rows } = useCategories();
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchCategoriesWithItems);
     
-    const handlePageChange = (event) => {
-        fetchCategoriesWithItems(event.page + 1);
-    }
-
     const { 
         currentItemToDelete, 
         deleteItem, 
@@ -45,10 +43,6 @@
                         .flatMap(cat => cat.items || [])
                         .length;
     });
-
-    const handleFilterChange = ({ search, entries }) => {
-        fetchCategoriesWithItems(1, search, entries);
-    };
 </script>
 
 <template>
