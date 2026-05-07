@@ -35,13 +35,17 @@
         deleteItem: deleteCategory, 
     } = useDelete('/v1/categories', fetchCategories, 'category');
 
+    const handleFilterChange = ({ search, entries }) => {
+        fetchCategories(1, search, entries);
+    };
+
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
     <!-- <section class="app-page mx-auto w-full max-w-7xl px-8 py-8"> </section> -->
-    <ContentHeader placeholder="Search Category" :title="'Category'" :description="'Category Management'">
+    <ContentHeader placeholder="Search Category" @filter-change="handleFilterChange" :title="'Category'" :description="'Category Management'">
         <AddButton v-if="!loading" button-text="Add Category" :disabled="!permission.can('add')" @click="modal.onOpen('category')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

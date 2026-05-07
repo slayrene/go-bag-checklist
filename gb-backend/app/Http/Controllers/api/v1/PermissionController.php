@@ -13,7 +13,7 @@ class PermissionController extends Controller
      */
     public function index(Request $request)
     {
-        $search  = trim($request->string('search')) ?? '';
+        $search  = trim($request->string('search') ?? '');
         $entries = $request->integer('entries', 10);
 
         $permissions = Permission::when($search, fn($query) => 

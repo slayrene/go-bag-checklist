@@ -19,7 +19,7 @@ class CategoryController extends Controller
 
 	public function index(Request $request)
 	{
-		$search  = $request->string('search') ?? '';
+		$search  = trim($request->string('search') ?? '');
         $entries = $request->integer('entries') ?? 10;
 
         $categories = $this->categoryService->index($search, $entries);
