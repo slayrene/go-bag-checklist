@@ -11,19 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('divisions', function (Blueprint $table) {
-            $table->fullText('code');
-            $table->fullText('name');
+        Schema::table('permissions', function (Blueprint $table) {
+            $table->fullText(['name', 'description']);
         });
     }
 
-    /**
+    /** 
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::table('divisions', function (Blueprint $table) {
-            //
+        Schema::table('permissions', function (Blueprint $table) {
+            $table->dropFullText(['name', 'description']);
         });
     }
 };
