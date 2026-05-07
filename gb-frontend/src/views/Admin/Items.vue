@@ -17,7 +17,7 @@
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
     onMounted(async () => {
-        await fetchCategories();
+        await fetchCategoriesWithItems();
     });
 
     const modal = useModalStore();
@@ -25,19 +25,19 @@
 
     // Watch for refetch trigger from modal store
     watch(() => modal.refetch, async () => {
-        await fetchCategories();
+        await fetchCategoriesWithItems();
     });
 
-    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
+    const { categories, fetchCategoriesWithItems, loading, totalRecords, rows } = useCategories();
     
     const handlePageChange = (event) => {
-        fetchCategories(event.page + 1);
+        fetchCategoriesWithItems(event.page + 1);
     }
 
     const { 
         currentItemToDelete, 
         deleteItem, 
-    } = useDelete('/v1/items', fetchCategories, 'item');
+    } = useDelete('/v1/items', fetchCategoriesWithItems, 'item');
 
     // Computed total items count
     const totalItems = computed(() => {
@@ -47,7 +47,7 @@
     });
 
     const handleFilterChange = ({ search, entries }) => {
-        fetchCategories(1, search, entries);
+        fetchCategoriesWithItems(1, search, entries);
     };
 </script>
 

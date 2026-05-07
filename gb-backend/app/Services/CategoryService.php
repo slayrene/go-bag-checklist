@@ -4,5 +4,5 @@ namespace App\Services;
 
 interface CategoryService extends ModelService
 {
-    public function getAll(): array;
+    public function withItems(string $search = '', int $entries = 10): array;
 }

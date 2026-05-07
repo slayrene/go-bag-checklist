@@ -18,24 +18,22 @@ class CategoryImpl implements CategoryService
         return Category::when($search, fn($query) => $query->whereFullText(
             'name', $search . '*', ['mode' => 'boolean']
         ))
-        ->with(['items' => fn($query) => $query->where('name', 'like', "%$search%")])
         ->orderBy('name')
         ->paginate($entries, ['id', 'name', 'created_at'])
-        ->through(fn (Category $category) => $this->convertToDTO($category));
+        ->through(fn (Category $category) => $this->convertToDTO($category, false));
     }
 
-    public function getAll(string $search = '', int $entries = 10): array
+    public function withItems(string $search = '', int $entries = 10): array
     {
-        return Category::when($search !== '', function ($q) use ($search) {
-            $q->whereRelation('items', fn($q2) => $q2->whereFullText('name', $search . '*', ['mode' => 'boolean']))
-            ->with(['items' => fn($q2) => $q2->whereFullText('name', $search . '*', ['mode' => 'boolean'])]);
-        }, function ($q) {
-            $q->with('items');
-        })
+        return Category::when($search, function ($query) use ($search) {
+            $query->whereRelation('items', fn($subQuery) => $subQuery->whereFullText('name', $search . '*', ['mode' => 'boolean']))
+                  ->with(['items' => fn($subQuery) => $subQuery->whereFullText('name', $search . '*', ['mode' => 'boolean'])]);
+        }, fn($query) => $query->with('items')
+        )
         ->select('id', 'name', 'created_at')
         ->orderBy('name')
         ->paginate($entries)
-        ->through(fn (Category $category) => $this->convertToDTO($category));
+        ->through(fn (Category $category) => $this->convertToDTO($category, true))->toArray();
     }
 
     public function show($id): array
@@ -71,14 +69,19 @@ class CategoryImpl implements CategoryService
         });
     }
 
-    private function convertToDTO(Category $category)
+    private function convertToDTO(Category $category, bool $withItems): array
     {
-        return [
-            'id' => $category->id,
-            'name' => $category->name,
-            'created_at' => $category->created_at,
-            'items' => $category->items ?? [],
+        $dto = [
+            'id'         => $category->id,
+            'name'       => $category->name,
+            'created_at' => $category->created_at
         ];
+
+        if ($withItems) {
+            $dto['items'] =  $category->items ?? [];
+        }
+
+        return $dto;
     }
 }
 

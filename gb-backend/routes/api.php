@@ -37,6 +37,7 @@ Route::prefix('v1')->group(function () {
 
         Route::controller(CategoryController::class)->group(function () {
             Route::get('/categories', 'index')->can('browse');
+            Route::get('/categories/items', 'withItems')->can('browse');
             Route::get('/categories/{id}', 'show')->can('read');
             Route::post('/categories', 'store')->can('add');
             Route::put('/categories/{id}', 'update')->can('edit');

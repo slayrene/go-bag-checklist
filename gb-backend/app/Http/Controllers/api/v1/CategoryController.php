@@ -30,6 +30,19 @@ class CategoryController extends Controller
         ]);
 	}
 
+	public function withItems(Request $request)
+	{
+		$search  = trim($request->string('search') ?? '');
+        $entries = $request->integer('entries') ?? 10;
+
+        $categories = $this->categoryService->withItems($search, $entries);
+
+        return response()->json([
+            'success'    => true,
+            'categories' => $categories
+        ]);
+	}
+
 	public function store(CategoryRequest $request)
 	{
 		$this->categoryService->store($request);
