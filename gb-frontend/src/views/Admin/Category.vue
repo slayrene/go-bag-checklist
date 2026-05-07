@@ -8,6 +8,7 @@
     import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
     import { useCategories } from '@/composables/categories';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
@@ -25,19 +26,12 @@
     });
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-
-    const handlePageChange = (event) => {
-        fetchCategories(event.page + 1);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchCategories);
 
     const { 
         currentItemToDelete: currentCategoryToDelete, 
         deleteItem: deleteCategory, 
     } = useDelete('/v1/categories', fetchCategories, 'category');
-
-    const handleFilterChange = ({ search, entries }) => {
-        fetchCategories(1, search, entries);
-    };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
