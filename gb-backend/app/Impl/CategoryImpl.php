@@ -15,12 +15,16 @@ class CategoryImpl implements CategoryService
 {
     public function index(string $search = '', int $entries = 10): LengthAwarePaginator
     {
-        return Category::whereRelation('items', fn($query) => $query->where('name', 'like', "%$search%"))
-            ->select('id', 'name', 'created_at')
-            ->with(['items' => fn($query) => $query->where('name', 'like', "%$search%")])
-            ->orderBy('name')
-            ->paginate($entries)
-            ->through(fn (Category $category) => $this->convertToDTO($category));
+        return Category::when($search !== '', function ($q) use ($search) {
+            $q->whereRelation('items', fn($q2) => $q2->whereFullText('name', $search . '*', ['mode' => 'boolean']))
+            ->with(['items' => fn($q2) => $q2->whereFullText('name', $search . '*', ['mode' => 'boolean'])]);
+        }, function ($q) {
+            $q->with('items');
+        })
+        ->select('id', 'name', 'created_at')
+        ->orderBy('name')
+        ->paginate($entries)
+        ->through(fn (Category $category) => $this->convertToDTO($category));
     }
 
     public function show($id): array
