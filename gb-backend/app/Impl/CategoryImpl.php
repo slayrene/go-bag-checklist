@@ -13,12 +13,13 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryImpl implements CategoryService
 {
-    public function index(string $search, int $entries): LengthAwarePaginator
+    public function index(string $search = '', int $entries = 10): LengthAwarePaginator
     {
-        return Category::select('id', 'name', 'created_at')
-            ->with('items')
+        return Category::whereRelation('items', fn($query) => $query->where('name', 'like', "%$search%"))
+            ->select('id', 'name', 'created_at')
+            ->with(['items' => fn($query) => $query->where('name', 'like', "%$search%")])
             ->orderBy('name')
-            ->paginate(10)
+            ->paginate($entries)
             ->through(fn (Category $category) => $this->convertToDTO($category));
     }
 
