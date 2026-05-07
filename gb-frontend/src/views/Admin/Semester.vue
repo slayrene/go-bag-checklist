@@ -35,12 +35,16 @@
         deleteItem: deleteSemester, 
     } = useDelete('/v1/semesters', fetchSemesters, 'semester');
 
+    const handleFilterChange = ({ search, entries }) => {
+        fetchSemesters(1, search, entries);
+    };
+
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
-    <ContentHeader placeholder="Search Semester" :title="'Semester'" :description="'Semester Management'">
+    <ContentHeader placeholder="Search Semester" @filter-change="handleFilterChange" :title="'Semester'" :description="'Semester Management'">
         <AddButton v-if="!loading" button-text="Add Semester" :disabled="!permission.can('add')" @click="modal.onOpen('semester')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('semester')" label="Add Semester" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

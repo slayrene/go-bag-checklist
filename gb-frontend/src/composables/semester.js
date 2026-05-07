@@ -9,13 +9,13 @@ export function useSemester() {
   const totalRecords = ref(0)
   const rows = ref(10)
 
-  const fetchSemesters = async (page = 1) => {
+  const fetchSemesters = async (page = 1, search = '', entries = 10) => {
     loading.value = true
     error.value = null
 
     try {
       const response = await api.get('/v1/semesters', {
-        params: { page }
+        params: { page, search, entries }
       })
 
       if (response.data.success) {
