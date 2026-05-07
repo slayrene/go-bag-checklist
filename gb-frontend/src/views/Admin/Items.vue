@@ -48,7 +48,7 @@
 </script>
 
 <template>
-    <ContentHeader title="Categories & Items" description="Manage your items by category.">
+    <ContentHeader placeholder="Search Item" title="Categories & Items" description="Manage your items by category.">
         <AddButton v-if="!loading" button-text="Add Item" :disabled="!permission.can('add')" @click="modal.onOpen('item')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  /> -->
     </ContentHeader>

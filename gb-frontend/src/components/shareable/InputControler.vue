@@ -2,6 +2,13 @@
   import { ref, watch } from 'vue';
   import Input from './Input.vue';
   
+  defineProps({
+    placeholder: {
+      type: String,
+      default: 'Overwrite me!'
+    }
+  });
+
   const emit = defineEmits(['filter-change']);
   const debounceTimer = ref(null)
   const search = ref('');
@@ -15,13 +22,12 @@
   })
 </script>
 
-<template
-emplate>
-  <section class="flex items-center justify-between gap-4 px-4 py-3 bg-white border border-zinc-200 rounded-lg">
+<template>
+  <section class="flex w-full min-w-[420px] max-w-[560px] items-center justify-between gap-4 px-4 py-3 bg-white border border-zinc-200 rounded-lg">
    <Input
       v-model="search"
       type="text"
-      placeholder="Search personnel name, division, or semester..."
+      :placeholder="placeholder"
       class="w-full h-9 pl-9 pr-3 bg-zinc-50 border border-zinc-200 rounded-md text-sm text-zinc-800 placeholder:text-zinc-400 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-500/15"
     />
     <div class="flex items-center gap-2 shrink-0">

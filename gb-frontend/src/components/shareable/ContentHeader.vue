@@ -1,9 +1,11 @@
 <script setup>
     import InputControler from './InputControler.vue';
 
-    const emit = defineEmits(['filter-change']);
-
     const props = defineProps({
+        placeholder: {
+            type: String,
+            default: 'Passed from parent component'
+        },
         title: {
             String,
             default: 'Admin',
@@ -13,6 +15,9 @@
             default: null,
         },
     });
+
+    const emit = defineEmits(['filter-change']);
+
 </script>
 
 <template>
@@ -21,7 +26,7 @@
             <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{{ props.title }}</p>
             <h1 class="text-2xl font-extrabold text-slate-900">{{ props.description}}</h1>
         </header>
-        <InputControler @filter-change="(payload) => emit('filter-change', payload)" />
+        <InputControler :placeholder="props.placeholder" @filter-change="(payload) => emit('filter-change', payload)" />
         <slot></slot>
     </div>
 </template>

@@ -43,7 +43,7 @@
 </script>
 
 <template>
-    <ContentHeader :title="'Positions'" :description="'Position Management'">
+    <ContentHeader placeholder="Search Position" :title="'Positions'" :description="'Position Management'">
         <AddButton v-if="!loading" button-text="Add Position" :disabled="!permission.can('add')" @click="modal.onOpen('position')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('position')" label="Add Position" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

@@ -41,7 +41,7 @@
 
 <template>
     <!-- <section class="app-page mx-auto w-full max-w-7xl px-8 py-8"> </section> -->
-    <ContentHeader :title="'Category'" :description="'Category Management'">
+    <ContentHeader placeholder="Search Category" :title="'Category'" :description="'Category Management'">
         <AddButton v-if="!loading" button-text="Add Category" :disabled="!permission.can('add')" @click="modal.onOpen('category')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

@@ -9,6 +9,7 @@
     import { onMounted, ref, watch, computed } from 'vue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import { Select } from 'primevue';
+import { Search } from 'lucide-vue-next';
 
     onMounted(async () => {
         await Promise.all([
@@ -79,6 +80,7 @@
     <ContentHeader
         title="Checklist Queue"
         description="Pending Checklist"
+        placeholder="Search personnel name or semester"
         @filter-change="handleFilterChange"> 
 
         <div v-if="authStore.isAdminOrChairperson && divisions.length > 0">

@@ -67,7 +67,7 @@
 </script>
 
 <template>
-    <ContentHeader @filter-change="handleFilterChange" :title="'Admin'" :description="'Users Management'">
+    <ContentHeader placeholder="Search User" @filter-change="handleFilterChange" :title="'Admin'" :description="'Users Management'">
         <AddButton v-if="!loading" button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

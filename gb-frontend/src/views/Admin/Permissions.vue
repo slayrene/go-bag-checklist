@@ -18,7 +18,7 @@
 </script>
 
 <template>
-    <ContentHeader title="Admin" description="Permissions" />
+    <ContentHeader placeholder="Search Pemission" title="Admin" description="Permissions" />
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
     <EmptyState v-else-if="permissions.length === 0"
                 title="No permissions yet."

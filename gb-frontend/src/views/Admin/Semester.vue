@@ -40,7 +40,7 @@
 </script>
 
 <template>
-    <ContentHeader :title="'Semester'" :description="'Semester Management'">
+    <ContentHeader placeholder="Search Semester" :title="'Semester'" :description="'Semester Management'">
         <AddButton v-if="!loading" button-text="Add Semester" :disabled="!permission.can('add')" @click="modal.onOpen('semester')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('semester')" label="Add Semester" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

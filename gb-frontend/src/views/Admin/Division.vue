@@ -45,7 +45,7 @@
 </script>
 
 <template> 
-    <ContentHeader @filter-change="handleFilterChange" :title="'Division'" :description="'Division Management'">
+    <ContentHeader placeholder="Search Division" @filter-change="handleFilterChange" :title="'Division'" :description="'Division Management'">
         <AddButton v-if="!loading" button-text="Add Division" :disabled="!permission.can('add')" @click="modal.onOpen('division')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('division')" label="Add Division" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
