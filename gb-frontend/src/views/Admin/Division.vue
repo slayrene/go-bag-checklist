@@ -10,6 +10,7 @@
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useDivisions } from '@/composables/division';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
@@ -26,14 +27,7 @@
     });
 
     const { divisions, loading, fetchDivisions, totalRecords, rows } = useDivisions();
-
-    const handlePageChange = (event) => {
-        fetchDivisions(event.page + 1);
-    };
-
-    const handleFilterChange = ({ search, entries }) => {
-        fetchDivisions(1, search, entries);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchDivisions);
 
     const { 
         currentItemToDelete: currentDivisionToDelete, 
