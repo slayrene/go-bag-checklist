@@ -34,9 +34,17 @@ class Division extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
             ->useLogName('Division')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created Division: {$this->name}",
+                    'updated' => "{$user} updated Division: {$this->name}",
+                    'deleted' => "{$user} deleted Division: {$this->name}",
+                };
+            });
     }
 }
