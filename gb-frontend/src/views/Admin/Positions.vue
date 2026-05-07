@@ -7,7 +7,8 @@
     import Column from 'primevue/column';
     import { Paginator } from 'primevue';
     import { usePositions } from '@/composables/positions';
-    import { onMounted, ref, watch } from 'vue';
+    import { useInputControl } from '@/composables/inputControl';
+    import { onMounted, watch } from 'vue';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
@@ -20,6 +21,9 @@
 
     // MODAL STORE
     const modal = useModalStore();
+
+    // COMPOSABLES
+    const { currentSearch, currentEntries } = useInputControl();
     const permission = useValidatePermissionStore();
 
     watch(() => modal.refetch, () => {
@@ -30,7 +34,9 @@
     const { positions, loading, fetchPositions, totalRecords, rows, currentPage } = usePositions();
 
     const handlePageChange = (event) => {
-        fetchPositions(event.page + 1);
+        currentPage.value = event.page + 1;
+
+        fetchPositions(currentPage.value, currentSearch.value, currentEntries.value);
     };
 
     const { 
@@ -39,7 +45,10 @@
     } = useDelete('/v1/positions', fetchPositions, 'position');
 
     const handleFilterChange = ({ search, entries }) => {
-        fetchPositions(1, search, entries);
+        currentSearch.value = search;
+        currentEntries.value = entries;
+
+        fetchPositions(1, currentSearch.value, currentEntries.value);
     };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
