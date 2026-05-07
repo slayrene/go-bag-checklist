@@ -117,9 +117,7 @@ class GobagImpl implements GobagService
 
         activity('[Gobag]')->causedBy(auth()->user())
                             ->performedOn($gobag)
-                            ->withProperties([
-                                'event' => 'submitted',
-                            ])
+                            ->event('Submitted')
                             ->log('Submitted a new gobag');
     }
 
@@ -149,9 +147,7 @@ class GobagImpl implements GobagService
 
         activity('[Gobag]')->causedBy(auth()->user())
                             ->performedOn($gobag)
-                            ->withProperties([
-                                'event' => 'updated',
-                            ])
+                            ->event('updated')
                             ->log('Updated a gobag');
     }
 
@@ -180,9 +176,7 @@ class GobagImpl implements GobagService
 
         activity('[Gobag]')->causedBy(auth()->user())
                             ->performedOn($gobag)
-                            ->withProperties([
-                                'event' => 'validated',
-                            ])
+                            ->event('validated')
                             ->log('Validated a gobag');
         return $status;
     }
@@ -198,9 +192,7 @@ class GobagImpl implements GobagService
         activity('[Gobag]')
             ->causedBy(auth()->user())
             ->performedOn($gobag)
-            ->withProperties([
-                'event' => 'deleted',
-            ])
+            ->event('deleted')
             ->log('Deleted a gobag');
     }
 
