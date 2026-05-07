@@ -19,37 +19,23 @@
         await fetchPositions(1);
     });
 
-    // MODAL STORE
+    // STORES
     const modal = useModalStore();
-
-    // COMPOSABLES
-    const { currentSearch, currentEntries } = useInputControl();
     const permission = useValidatePermissionStore();
-
+    
     watch(() => modal.refetch, () => {
         fetchPositions();
     });
 
-    // POSITIONS DATA
+    // COMPOSABLES
     const { positions, loading, fetchPositions, totalRecords, rows, currentPage } = usePositions();
-
-    const handlePageChange = (event) => {
-        currentPage.value = event.page + 1;
-
-        fetchPositions(currentPage.value, currentSearch.value, currentEntries.value);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchPositions);
 
     const { 
         currentItemToDelete: currentPositionToDelete, 
         deleteItem: deletePosition,  
     } = useDelete('/v1/positions', fetchPositions, 'position');
 
-    const handleFilterChange = ({ search, entries }) => {
-        currentSearch.value = search;
-        currentEntries.value = entries;
-
-        fetchPositions(1, currentSearch.value, currentEntries.value);
-    };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
