@@ -38,12 +38,16 @@
         deleteItem: deletePosition,  
     } = useDelete('/v1/positions', fetchPositions, 'position');
 
+    const handleFilterChange = ({ search, entries }) => {
+        fetchPositions(1, search, entries);
+    };
+
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
-    <ContentHeader placeholder="Search Position" :title="'Positions'" :description="'Position Management'">
+    <ContentHeader placeholder="Search Position" @filter-change="handleFilterChange" :title="'Positions'" :description="'Position Management'">
         <AddButton v-if="!loading" button-text="Add Position" :disabled="!permission.can('add')" @click="modal.onOpen('position')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('position')" label="Add Position" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>

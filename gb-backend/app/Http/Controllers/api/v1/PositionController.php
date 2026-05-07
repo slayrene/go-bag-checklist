@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PositionRequest;
 use App\Services\PositionService;
+use Illuminate\Http\Request;
 
 class PositionController extends Controller
 {
@@ -15,9 +16,12 @@ class PositionController extends Controller
         $this->positionService = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $positions = $this->positionService->index();
+        $search  = trim($request->string('search') ?? '');
+        $entries = $request->integer('entries', 10);
+
+        $positions = $this->positionService->index($search, $entries);
 
         return response()->json([
             'success' => true,

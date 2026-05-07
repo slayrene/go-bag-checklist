@@ -9,13 +9,13 @@ export function usePositions() {
   const totalRecords = ref(0)
   const rows = ref(10)
 
-  const fetchPositions = async (page = 1) => {
+  const fetchPositions = async (page = 1, search = '', entries = 10) => {
     loading.value = true
     error.value = null
 
     try {
       const response = await api.get('/v1/positions', {
-        params: { page }
+        params: { page, search, entries}
       })
 
       if (response.data.success) {
