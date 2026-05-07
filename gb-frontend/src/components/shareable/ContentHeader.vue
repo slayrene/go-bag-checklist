@@ -14,6 +14,10 @@
             String,
             default: null,
         },
+        hasInputControler: {
+            type: Boolean,
+            default: true,
+        }
     });
 
     const emit = defineEmits(['filter-change']);
@@ -26,7 +30,7 @@
             <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{{ props.title }}</p>
             <h1 class="text-2xl font-extrabold text-slate-900">{{ props.description}}</h1>
         </header>
-        <InputControler :placeholder="props.placeholder" @filter-change="(payload) => emit('filter-change', payload)" />
+        <InputControler v-if="props.hasInputControler" :placeholder="props.placeholder" @filter-change="(payload) => emit('filter-change', payload)" />
         <slot></slot>
     </div>
 </template>

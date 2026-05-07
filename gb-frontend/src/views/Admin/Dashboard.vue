@@ -47,7 +47,7 @@
 </script>
 
 <template>
-    <ContentHeader :title="'Admin'" :description="'Dashboard Overview'"/>
+    <ContentHeader :hasInputControler="false" :title="'Admin'" :description="'Dashboard Overview'"/>
     <div  class="space-y-5">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <DashboardCard title="Total Submissions"    :value="gobags"     desc="Greatest of All Time (Casey)" />
