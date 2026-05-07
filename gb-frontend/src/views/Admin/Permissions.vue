@@ -3,19 +3,18 @@
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
     import { useRolesPermission } from '@/composables/rolespermission';
+    import { useInputControl } from '@/composables/inputControl';
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import EmptyState from '@/components/shareable/EmptyState.vue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     
     const { permissions, loading, fetchPermissions } = useRolesPermission();
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchPermissions);
 
     onMounted(async () => {
         await fetchPermissions();
     });
 
-    const handleFilterChange = ({ search, entries }) => {
-        fetchPermissions(1, search, entries);
-    };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
