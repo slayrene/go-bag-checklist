@@ -82,7 +82,7 @@
                     {{ gobag?.status === 'validated' ? 'Validated' : gobag?.status === 'submitted' ? 'Pending' : 'Rejected' }}
                 </Badges>
             </div>
-            <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
+            <Badges v-if="!withActions" :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
                 {{ gobag?.semester?.name }}
             </Badges>
         </div>
