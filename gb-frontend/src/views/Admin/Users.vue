@@ -9,6 +9,7 @@
     import api from '@/axios/api';
     import { watch, onMounted, ref } from 'vue';
     import { useUser } from '@/composables/user';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
     import EmptyField from '@/components/shareable/EmptyField.vue';
@@ -21,13 +22,10 @@
     });
 
     const { users, loading, fetchUsers, totalRecords, rows } = useUser();
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchUsers);
     const modal = useModalStore();
     const permission = useValidatePermissionStore();
     const userGobags = ref({});
-
-    const handlePageChange = (event) => {
-        fetchUsers(event.page + 1);
-    };
 
     const { 
         currentItemToDelete: currentUserToDelete, 
@@ -56,10 +54,6 @@
             modal.onOpen('userGobags', response.data?.gobags);
         }
     }
-
-    const handleFilterChange = ({ search, entries }) => {
-        fetchUsers(1, search, entries);
-    };
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
