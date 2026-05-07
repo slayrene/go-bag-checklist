@@ -5,11 +5,11 @@
     import { useModalStore } from '@/stores/modal';
     import { useAuthStore } from '@/stores/auth';
     import { useDivisions } from '@/composables/division';
+    import { useInputControl } from '@/composables/inputControl';
     import api from '@/axios/api';
     import { onMounted, ref, watch, computed } from 'vue';
     import ContentHeader from '@/components/shareable/ContentHeader.vue';
     import { Select } from 'primevue';
-import { Search } from 'lucide-vue-next';
 
     onMounted(async () => {
         await Promise.all([
@@ -63,6 +63,8 @@ import { Search } from 'lucide-vue-next';
         }
     };
 
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchGobag);
+
     const processResponse = (response) => {
         if (response.data?.success) {
             goBags.value = Array.isArray(response.data?.gobags?.data)
@@ -71,9 +73,6 @@ import { Search } from 'lucide-vue-next';
         }
     };
 
-    const handleFilterChange = ({ search, entries }) => {
-        fetchGobag(search, entries);
-    };
 </script>
 
 <template>
