@@ -122,30 +122,31 @@ class UserController extends Controller
             $azureUser = $azureDriver->stateless()->user();
             $superAdminEmail = explode(',', env('SUPER_ADMIN_EMAILS', ''));
 
-            $user = User::updateOrCreate(
-                [
-                    'email' => $azureUser->getEmail(),
-                ],
-                [
+            $user = User::where('email', $azureUser->getEmail())->first();
+
+            if (!$user) {
+                $user = User::create([
                     'name'              => $azureUser->getName() ?? $azureUser->getNickname() ?? $azureUser->getEmail(),
+                    'email'             => $azureUser->getEmail(),
                     'microsoft_id'      => $azureUser->getId(),
                     'email_verified_at' => now(),
-                    // If creating a new user, give them a random password 
-                    // since they login via Microsoft
                     'password'          => Hash::make(Str::random(24)),
-                ]
-            )->assignRole(in_array($azureUser->getEmail(), $superAdminEmail) ? 'Super Admin' : 'Personnel');
-
-            $isNewUser = $user->wasRecentlyCreated;
+                ])->assignRole(
+                    in_array($azureUser->getEmail(), $superAdminEmail)
+                        ? 'Super Admin'
+                        : 'Personnel'
+                );
+            }
 
             // Log them into Laravel
             Auth::login($user);
             
             activity('[Auth]')
                 ->causedBy($user)
-                ->log($isNewUser
-                    ? 'New user created and logged in via Azure'
-                    : 'User logged in via Azure'
+                ->event('LOGIN')
+                ->log( $user->wasRecentlyCreated
+                        ? 'New user created and logged in via Azure'
+                        : 'User logged in via Azure'
                 );
 
             // Create a token for your Vue Frontend (if using Sanctum)
@@ -196,7 +197,11 @@ class UserController extends Controller
             $user = $request->user();
             $user->currentAccessToken()->delete();
 
-            activity('[Auth]')->causedBy($user)->log('User logged out');
+            activity('[Auth]')
+                ->causedBy($user)   // specific user
+                ->event('logout')   // custom event
+                ->log('User logged out');
+
             return response()->json([
                 'success' => true,
                 'message' => 'Logged out successfully',

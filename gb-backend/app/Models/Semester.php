@@ -28,9 +28,17 @@ class Semester extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
-            ->useLogName('Semester')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->useLogName('Semesters')
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created Semester: {$this->name}",
+                    'updated' => "{$user} updated Semester: {$this->name}",
+                    'deleted' => "{$user} deleted Semester: {$this->name}",
+                };
+            });
     }
 }

@@ -21,9 +21,17 @@ class Position extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
-            ->useLogName('Position')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->useLogName('Positions')
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created Position: {$this->name}",
+                    'updated' => "{$user} updated Position: {$this->name}",
+                    'deleted' => "{$user} deleted Position: {$this->name}",
+                };
+            });
     }
 }

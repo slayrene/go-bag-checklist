@@ -23,9 +23,17 @@ class Category extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
-            ->useLogName('Category')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->useLogName('Categories')
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created Category: {$this->name}",
+                    'updated' => "{$user} updated Category: {$this->name}",
+                    'deleted' => "{$user} deleted Category: {$this->name}",
+                };
+            });
     }    
 }

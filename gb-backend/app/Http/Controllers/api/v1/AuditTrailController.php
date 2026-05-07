@@ -11,7 +11,7 @@ class AuditTrailController extends Controller
     public function index()
     {
         $logs = Activity::with(['causer.roles'])
-                        ->select(['id', 'log_name', 'description', 'created_at', 'causer_id', 'causer_type'])
+                        ->select(['id', 'event', 'log_name' , 'description', 'created_at', 'causer_id', 'causer_type'])
                         ->where('created_at', '>=', now()->subDays(30))
                         ->orderByDesc('created_at')
                         ->paginate(10);

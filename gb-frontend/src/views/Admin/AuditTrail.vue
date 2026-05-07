@@ -105,15 +105,15 @@
       </Column>
       <Column field="description" header="Action" :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
         <template #body="slotProps">
-          <Badges v-if="slotProps.data.description" :variant="getActionVariant(slotProps.data)">
-            {{ slotProps.data.description.charAt(0).toUpperCase() + slotProps.data.description.slice(1) }}
+          <Badges v-if="slotProps.data.event" :variant="getActionVariant(slotProps.data)">
+            {{ slotProps.data.event.toUpperCase() }}
           </Badges>
         </template>
       </Column>
       <Column header="Description"   :headerClass="tableHeaderClass" :bodyClass="tableBodyClass">
         <template #body="slotProps">
           <span class="">
-            {{ slotProps.data.log_name }} {{ slotProps.data.description }}
+            {{ slotProps.data.description }}
           </span>
         </template>
       </Column>
