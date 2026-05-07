@@ -190,7 +190,7 @@ router.beforeEach(async (to, from) => {
     }
 
     // 3. REDIRECT ADMINS AWAY FROM USER-ONLY PAGES
-    if (isAuthenticated && isAdmin && meta.userOnly) return { name: 'dashboard' }
+    // if (isAuthenticated && isAdmin && meta.userOnly) return { name: 'dashboard' }
 
     // 4. ROLE GUARD
     if (meta.requiredRoles.length > 0) {

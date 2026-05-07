@@ -34,9 +34,17 @@ class Item extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
-            ->useLogName('Item')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->useLogName('Items')
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created Item: {$this->name}",
+                    'updated' => "{$user} updated Item: {$this->name}",
+                    'deleted' => "{$user} deleted Item: {$this->name}",
+                };
+            });
     }
 }

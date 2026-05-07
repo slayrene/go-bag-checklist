@@ -74,9 +74,17 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logAll()              // logs all attributes
+            ->logOnly(['name'])
             ->logOnlyDirty()       // only changed fields
             ->useLogName('User')
-            ->setDescriptionForEvent(fn(string $eventName) => "{$eventName}");
+            ->setDescriptionForEvent(function (string $eventName) {
+                $user = auth()->user()?->name ?? 'System';
+
+                return match ($eventName) {
+                    'created' => "{$user} created User: {$this->name}",
+                    'updated' => "{$user} updated User: {$this->name}",
+                    'deleted' => "{$user} deleted User: {$this->name}",
+                };
+            });
     }
 }
