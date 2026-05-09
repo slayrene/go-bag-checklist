@@ -49,9 +49,9 @@
         fetchGobag();
     });
 
-    const fetchGobag = async (search = '', entries = 10) => {
+    const fetchGobag = async (page = 1, search = '', entries = 10) => {
         try {
-            const params = {search, entries, division_id: selectedDivision.value };
+            const params = {page, search, entries, division_id: selectedDivision.value };
             const response = await api.get('/v1/gobags', { params });
             processResponse(response);
         }
