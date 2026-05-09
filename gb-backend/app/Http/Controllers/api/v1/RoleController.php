@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoleRequest;
 use App\Services\RoleService;
+use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
@@ -17,8 +18,11 @@ class RoleController extends Controller
     } 
 
     // ACCEPT REQUEST TO GET ALL ROLES
-    public function index() {
-        $roles = $this->roleService->index();
+    public function index(Request $request) {
+        $search  = trim($request->string('search') ?? '');
+        $entries = $request->integer('entries', 10);
+
+        $roles = $this->roleService->index($search, $entries);
 
         return response()->json([
             'success' => true,

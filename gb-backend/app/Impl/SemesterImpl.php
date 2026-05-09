@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\DB;
 
 class SemesterImpl implements SemesterService
 {
-	public function index(): LengthAwarePaginator
+	public function index(string $search, int $entries): LengthAwarePaginator
 	{
-		return Semester::select('id', 'name', 'year', 'start_date', 'end_date', 'created_at')
+		return Semester::when($search, fn($query) => $query->where('name', 'LIKE', '%' . $search . '%'))
 			->orderByDesc('year')
-			->paginate(10)
+			->paginate($entries, ['id', 'name', 'year', 'start_date', 'end_date', 'created_at'])
 			->through(fn (Semester $semester) => $this->convertToDTO($semester));
 	}
 

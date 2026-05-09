@@ -9,9 +9,9 @@
     import api from '@/axios/api';
     import { watch, onMounted, ref } from 'vue';
     import { useUser } from '@/composables/user';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import EmptyField from '@/components/shareable/EmptyField.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
@@ -19,24 +19,17 @@
 
     onMounted(async () => {
         await fetchUsers(1);
-        console.log(users.value)
     });
 
     const { users, loading, fetchUsers, totalRecords, rows } = useUser();
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchUsers);
     const modal = useModalStore();
     const permission = useValidatePermissionStore();
     const userGobags = ref({});
-    const confirmationDialog = ref(null);
-    const first = ref(0);
-
-    const handlePageChange = (event) => {
-        fetchUsers(event.page + 1);
-    };
 
     const { 
         currentItemToDelete: currentUserToDelete, 
         deleteItem: deleteUser, 
-        handleDeleteConfirm 
     } = useDelete('/v1/users', fetchUsers, 'user');
 
     // Watch for refetch trigger from modal
@@ -67,7 +60,7 @@
 </script>
 
 <template>
-    <ContentHeader :title="'Admin'" :description="'Users Management'">
+    <ContentHeader placeholder="Search User" @filter-change="handleFilterChange" :title="'Admin'" :description="'Users Management'">
         <AddButton v-if="!loading" button-text="Add User" :disabled="!permission.can('add')" @click="modal.onOpen('user')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('user')" label="Add User" icon="pi pi-plus" class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
@@ -138,16 +131,11 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange"></Paginator>
+            @page="handlePageChange"
+            template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+            currentPageReportTemplate="Showing {first}–{last} of {totalRecords} entries"
+        />
     </div>
-
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this user?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

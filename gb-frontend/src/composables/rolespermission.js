@@ -10,13 +10,13 @@ export function useRolesPermission() {
     const totalRecords = ref(0)
     const rows = ref(10)
 
-    const fetchRoles = async (page = 1) => {
+    const fetchRoles = async (page = 1, search = '', entries = 10) => {
         loading.value = true
         error.value = null
 
         try {
             const response = await api.get('/v1/roles', {
-                params: { page }
+                params: { page, search, entries }
             })
 
             if (response.data.success) {
@@ -36,12 +36,15 @@ export function useRolesPermission() {
         }
     }
 
-    const fetchPermissions = async () => {
+    const fetchPermissions = async (page = 1, search = '', entries = 10) => {
         loading.value = true
         error.value = null
 
         try {
-            const response = await api.get('/v1/permissions')
+            const response = await api.get('/v1/permissions', {
+                params: {page, search, entries}
+            });
+            
             if (response.data.success) {
                 permissions.value = response.data.permissions?.data || response.data.permissions || []
             } else {

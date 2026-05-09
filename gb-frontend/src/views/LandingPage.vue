@@ -1,52 +1,51 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import FAQs from '@/components/ui/FAQs.vue'
 import LandingPageHeader from '@/components/shareable/LandingPageHeader.vue'
 import ThemeToggle from '@/components/shareable/ThemeToggle.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
+import MockChecklist from '@/components/ui/MockChecklist.vue'
 
 const navOpen = ref(false)
-const router = useRouter()
 const theme = useThemeStore()
 const auth = useAuthStore()
 
 const faqs = [
   {
-    q: 'How often should I submit go bags?',
-    a: 'We match your semestral cadence. Each cycle, you log current quantities and GoBag highlights what’s low or missing.'
+    q: 'When should I submit my GoBag updates?',
+    a: 'Submissions are done every end of semester: January–June for 1st semester, and July–December for 2nd semester. You should update your GoBag before each cycle ends.'
   },
   {
-    q: 'Who gets access?',
-    a: 'Your internal teams—inspectors, coordinators, and leads—so everyone works from the same source of truth.'
+    q: 'Who can access my GoBag data?',
+    a: 'Division representatives have access to your GoBags for cross-checking items and validating inventory to ensure accuracy and consistency.'
   },
   {
-    q: 'Can I export reports?',
-    a: 'Yes. Export history, low/missing summaries, and performance snapshots for your reviews or audits.'
+    q: 'Can I export my submission history?',
+    a: 'Yes. Every user can export their GoBag submission history anytime, including past records and inventory updates.'
   }
-]
+];
 
 const steps = [
   {
     icon: 'pi-briefcase',
-    title: 'Pick Your Bag',
-    desc: 'Open GoBag and select the bag you\'re inspecting. You\'ll see what should be inside.'
+    title: 'Check GoBag',
+    desc: 'Open your GoBag and log in to the system. You will see the expected inventory list inside.'
   },
   {
     icon: 'pi-check-square',
-    title: 'Log What You Find',
-    desc: 'Count each item and enter the number. Add notes on anything damaged, expired, or missing.'
+    title: 'Record Items',
+    desc: 'Count each item and input the quantity. Add remarks on anything damaged, expired, or missing.'
   },
   {
     icon: 'pi-chart-line',
-    title: 'See the Status',
-    desc: 'GoBag shows you instantly—Complete, Low, or Missing—so you know exactly what needs fixing.'
+    title: 'View Status',
+    desc: 'GoBag automatically evaluates your entries and shows the status: Complete, Low, or Missing.'
   },
   {
     icon: 'pi-upload',
     title: 'Submit & You\'re Done',
-    desc: 'One tap to submit. Your inspection is timestamped and saved automatically.'
+    desc: 'One tap to submit. Your submission is timestamped and saved automatically.'
   }
 ]
 
@@ -70,35 +69,6 @@ let observer = null
 
 onMounted(() => {
   theme.initializeTheme()
-  auth.restoreSession()
-
-  const params    = new URLSearchParams(window.location.search)
-  const authToken = params.get('token')
-
-  if (authToken) {
-    auth.setToken(authToken)
-    params.delete('token')
-    params.delete('provider')
-
-    const query = params.toString()
-    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
-    window.history.replaceState({}, '', nextUrl)
-  }
-
-  if (auth.isLoggedIn) {
-    auth.fetchUser().then(() => {
-      if (auth.isAdmin) {
-        router.replace({
-          path: '/admin/dashboard',
-        })
-      } else {
-        router.replace({
-          path: '/checklist',
-        })
-      }
-    })
-    return
-  }
 
   observer = new IntersectionObserver(
     entries => {
@@ -170,7 +140,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3">
             <a href="#how"
-              class="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border-2 border-slate-300 text-slate-700 rounded-lg hover:border-slate-400 hover:bg-slate-100 transition-all duration-300 dark:border-slate-600 dark:text-white/90 dark:hover:border-slate-500 dark:hover:bg-slate-800/50">
+              class="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border-2 border-slate-300 text-slate-700 rounded-lg hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-white/90 dark:hover:border-slate-500 dark:hover:bg-slate-800/50">
               <span class="pi pi-arrow-down text-xs group-hover:translate-y-1 transition-transform"></span>
               See how it works
             </a>
@@ -185,53 +155,7 @@ onBeforeUnmount(() => {
         <div class="relative w-full bg-[#f4f5f7] dark:bg-slate-900 flex items-center justify-center px-6 py-16 overflow-hidden border-t border-b border-[#dde1e9] dark:border-slate-800">
           <div class="absolute inset-0 opacity-60" :style="gridStyle"></div>
           <div class="relative w-full max-w-5xl">
-            <div class="bg-white dark:bg-slate-900 border border-[#dde1e9] dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden relative">
-              <div class="bg-[#1E3E62] px-4 py-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#e91d1d]"></span>
-                <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-                <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                <div class="flex-1 h-4 mx-3 rounded bg-white/10"></div>
-                <span class="text-[10px] font-mono text-white/60 tracking-widest">gobag · checklist</span>
-              </div>
-              <div class="p-5 space-y-4">
-                <div class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8a94a6] dark:text-slate-400">Bag Checklist Form · MOCK SAMPLE</div>
-                <div class="space-y-4">
-                  <div class="border border-[#dde1e9] dark:border-slate-800 rounded-lg p-3 bg-slate-50 dark:bg-slate-950">
-                    <p class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8a94a6] dark:text-slate-400 mb-3">Gobag Items</p>
-                    <div class="space-y-2">
-                      <div class="flex items-center justify-between p-3 rounded border border-[#eaecf0] dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <div>
-                          <p class="text-[12px] font-semibold text-[#1E3E62] dark:text-slate-100">Sterile Gauze Packs</p>
-                          <p class="text-[10px] text-[#8a94a6] dark:text-slate-500">Prescribed: 9 pieces</p>
-                        </div>
-                        <input type="number" value="9" class="w-12 px-2 py-1 text-sm font-mono border border-green-500 dark:border-green-600 rounded text-center bg-white dark:bg-slate-900 text-green-600 dark:text-green-400 font-semibold">
-                      </div>
-                      <div class="flex items-center justify-between p-3 rounded border border-[#eaecf0] dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <div>
-                          <p class="text-[12px] font-semibold text-[#1E3E62] dark:text-slate-100">Elastic Bandages</p>
-                          <p class="text-[10px] text-[#8a94a6] dark:text-slate-500">Prescribed: 5 pieces</p>
-                        </div>
-                        <input type="number" value="3" class="w-12 px-2 py-1 text-sm font-mono border border-amber-400 dark:border-amber-600 rounded text-center bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 font-semibold">
-                      </div>
-                      <div class="flex items-center justify-between p-3 rounded border border-[#eaecf0] dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <div>
-                          <p class="text-[12px] font-semibold text-[#1E3E62] dark:text-slate-100">Emergency Medicine</p>
-                          <p class="text-[10px] text-[#8a94a6] dark:text-slate-500">Prescribed: 1 piece</p>
-                        </div>
-                        <input type="number" value="0" class="w-12 px-2 py-1 text-sm font-mono border border-red-400 dark:border-red-600 rounded text-center bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-semibold">
-                      </div>
-                    </div>
-                  </div>
-                  <div class="border border-[#dde1e9] dark:border-slate-800 rounded-lg p-3 bg-slate-50 dark:bg-slate-950">
-                    <p class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8a94a6] dark:text-slate-400 mb-2">Remarks</p>
-                    <textarea placeholder="Add remaskrs about condition or issues..." class="w-full h-16 text-xs p-2 border border-[#dde1e9] dark:border-slate-700 rounded bg-white dark:bg-slate-900 text-[#1E3E62] dark:text-slate-100 placeholder-[#8a94a6] dark:placeholder-slate-500"></textarea>
-                  </div>
-                  <button class="w-full py-2 px-3 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition-colors">
-                    Submit Checklist
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MockChecklist />
             <div class="absolute -left-3 -bottom-3 bg-white dark:bg-slate-900 text-green-600 dark:text-green-400 border border-[#dde1e9] dark:border-slate-800 rounded-xl px-4 py-3 text-sm shadow-xl font-semibold">
               ✓ Ready to submit
             </div>
@@ -254,7 +178,7 @@ onBeforeUnmount(() => {
             <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4 relative">
               <article v-for="(step, index) in steps" :key="step.title"
                       class="group relative flex flex-col p-7 border rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50
-                      hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+                      hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-start justify-between mb-5">
                   <div class="flex items-center justify-center w-14 h-14 rounded-xl bg-[#1E3E62] text-white shadow-lg group-hover:scale-105 transition-transform duration-300">
                     <span class="pi text-2xl" :class="step.icon"></span>

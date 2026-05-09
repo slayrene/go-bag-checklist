@@ -4,10 +4,11 @@
     import { onMounted, ref, computed } from 'vue';
     import Dialog from 'primevue/dialog';
     import InputText from 'primevue/inputtext';
-    import Button from 'primevue/button';
     import api from '@/axios/api';
     import Label from '../shareable/Label.vue';
     import { useRolesPermission } from '@/composables/rolespermission';
+    import AddButton from '../shareable/AddButton.vue';
+    
     const { permissions, fetchPermissions } = useRolesPermission();
 
     onMounted(() => {
@@ -102,8 +103,13 @@
     <Dialog v-model:visible="isDialogVisible" modal :style="{ width: '32rem' }"
             contentClass="bg-white rounded-2xl" @hide="modal.onClose" @show="initializeForm">
         <template #header>
-            <div class="text-lg font-bold text-slate-900">
-                {{ dialogMode === 'Create' ? 'Create New Role' : 'Edit Role' }}
+            <div class="flex flex-col gap-1">
+                <h2 class="text-lg font-semibold text-slate-900">
+                    {{ dialogMode === 'Create' ? 'Create New Role' : 'Edit Role' }}
+                </h2>
+                <p class="text-sm text-slate-500">
+                    Fill in the details below to {{ dialogMode === 'Create' ? 'create' : 'update' }} a role.
+                </p>
             </div>
         </template>
         <div class="flex flex-col gap-6 pt-2">
@@ -140,13 +146,10 @@
         </div>
         <template #footer>
             <div class="w-full">
-                <Button
-                    :label="dialogMode === 'Create' ? 'Create Role' : 'Update Role'"
-                    :loading="isSubmitting"
-                    severity="primary"
-                    class="w-full p-button-sm px-6 py-2"
-                    @click="saveRole"
-                />
+                <AddButton :buttonText="`${dialogMode} Role`"
+                            :mode="dialogMode"
+                            :loading="isSubmitting" class="w-full"
+                            @click="saveRole"/>
             </div>
         </template>
     </Dialog>

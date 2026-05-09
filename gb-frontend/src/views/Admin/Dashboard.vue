@@ -47,10 +47,10 @@
 </script>
 
 <template>
-    <ContentHeader :title="'Admin'" :description="'Dashboard Overview'"/>
+    <ContentHeader :hasInputControler="false" :title="'Admin'" :description="'Dashboard Overview'"/>
     <div  class="space-y-5">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <DashboardCard title="Total Submissions"    :value="gobags"     desc="All time submissions" />
+            <DashboardCard title="Total Submissions"    :value="gobags"     desc="Greatest of All Time (Casey)" />
             <DashboardCard title="Validated"            :value="validated"  desc="Submissions approved" valueColor="text-green-600 dark:text-green-400" />
             <DashboardCard title="Pending Validation"   :value="pendings"   desc="Awaiting review"      valueColor="text-amber-600 dark:text-amber-400" />
             <DashboardCard title="Total Users"          :value="users"      desc="Active users"         valueColor="text-blue-600 dark:text-blue-400" />
@@ -96,7 +96,7 @@
                 <div class="surface-card rounded-lg p-6">
                     <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h2>
                     <div class="space-y-2">
-                        <a href="/admin/validate-gobags" class="btn-brand block w-full text-center">Review Pending</a>
+                        <a href="/admin/validate-gobags" class="block w-full text-center bg-cyan-950 text-white hover:bg-cyan-800">Review Pending</a>
                         <button class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">Export Report</button>
                         <button
                             @click="fetchUserWithNoGobagEntry"

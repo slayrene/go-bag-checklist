@@ -9,6 +9,7 @@ use App\Http\Controllers\api\v1\PositionController;
 use App\Http\Controllers\api\v1\RoleController;
 use App\Http\Controllers\api\v1\SemesterController;
 use App\Http\Controllers\api\v1\UserController;
+use App\Http\Controllers\api\v1\AuditTrailController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -36,6 +37,7 @@ Route::prefix('v1')->group(function () {
 
         Route::controller(CategoryController::class)->group(function () {
             Route::get('/categories', 'index')->can('browse');
+            Route::get('/categories/items', 'withItems')->can('browse');
             Route::get('/categories/{id}', 'show')->can('read');
             Route::post('/categories', 'store')->can('add');
             Route::put('/categories/{id}', 'update')->can('edit');
@@ -51,8 +53,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/gobags/{id}', 'show')->can('read');
             Route::get('/gobags/user/{id}', 'userGobags');
             Route::post('/gobags', 'store')->can('add');
-            Route::put('/gobags/{id}', 'update')->can('update');
-            Route::put('/gobags/validate/{id}', 'validateGobag')->can('update');
+            Route::put('/gobags/{id}', 'update')->can('edit');
+            Route::put('/gobags/validate/{id}', 'validateGobag')->can('edit');
             Route::delete('/gobags/{id}', 'delete')->can('delete');
         });
 
@@ -98,6 +100,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/positions', 'store')->can('add');
             Route::put('/positions/{id}', 'update')->can('edit');
             Route::delete('/positions/{id}', 'delete')->can('delete');
+        });
+        Route::controller(AuditTrailController::class)->group(function () {
+            Route::get('/audit-logs', 'index');
         });
     });
 });

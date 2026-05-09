@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SemesterRequest;
 use App\Services\SemesterService;
+use Illuminate\Http\Request;
 
 class SemesterController extends Controller
 {
@@ -15,9 +16,12 @@ class SemesterController extends Controller
         $this->semesterService = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $semesters = $this->semesterService->index();
+        $search  = $request->string('search') ?? '';
+        $entries = $request->integer('entries') ?? 10;
+
+        $semesters = $this->semesterService->index($search, $entries);
 
         return response()->json([
             'success' => true,

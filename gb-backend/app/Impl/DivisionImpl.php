@@ -11,12 +11,20 @@ use Illuminate\Support\Facades\DB;
 
 class DivisionImpl implements DivisionService
 {
-	public function index(): LengthAwarePaginator
+	public function index(string $search, int $entries): LengthAwarePaginator
 	{
 		return Division::with('representative')
-			->select('id', 'code', 'name', 'user_id', 'created_at')
 			->orderBy('name')
-			->paginate(10)
+			->when($search, fn($query) => $query->whereFullText(
+				['code', 'name'], $search . '*', ['mode' => 'boolean']
+			))
+			->paginate($entries, [
+				'id',
+				'code',
+				'name',
+				'user_id',
+				'created_at'
+			])
 			->through(fn (Division $division) => $this->convertToDTO($division));
 	}
 

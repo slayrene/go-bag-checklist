@@ -7,11 +7,14 @@
     import { useShowToast } from '@/composables/toast'
     import { useAuthStore } from '@/stores/auth'
     import Badges from '@/components/shareable/Badges.vue'
+    import { useConfirmDialog } from '@/composables/confirmation';
 
     onMounted(async () => {
-        await fetchPageData(); 
-        await fetchSemesters();
-        await auth.fetchUser();
+        await Promise.all([
+            fetchPageData(), 
+            fetchSemesters(), 
+            auth.fetchUser()
+        ])
     });
 
     // FOR UI STATE MANAGEMENT (SKELETON, SUBMITTION, ACCORDITION, TAB)
@@ -30,6 +33,7 @@
     const auth = useAuthStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // DEFAULT VALUE OF CHECKLIST
     const defaultChecklist = () => ({
@@ -109,6 +113,18 @@
     // HANLDE POST REQUEST FOR GOBAG
     const handleSubmit = async () => {
         if (!validate()) return;
+
+        showConfirm({
+            message: 'Are you sure you want to submit this checklist?',
+            acceptLabel: 'Submit Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await submitChecklist();
+            },
+        });
+    };
+
+    const submitChecklist = async () => {
         isSubmitting.value = true;
 
         try {
@@ -395,7 +411,7 @@
                                 :class="['grid gap-0 px-2 py-1.5 text-xs border-b border-slate-200 dark:border-slate-700', index % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-slate-50 dark:bg-slate-900']"
                                 style="grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.5fr;">
                                 <div class="flex items-center gap-1">
-                                    <input type="checkbox" :value="item.id" v-model="checklist.item_id" class="accent-emerald-500" />
+                                    <input type="checkbox" :value="item.id" v-model="checklist.item_id" class="accent-emerald-600 cursor-pointer" />
                                     <span class="font-semibold text-slate-900 dark:text-slate-100 text-[11px]">{{ item.name }}</span>
                                 </div>
                                 <div class="text-center">
@@ -445,5 +461,4 @@
             </div>
         </div>
     </UserLayout>
-
 </template>

@@ -1,11 +1,11 @@
 <script setup>
-    import { ref } from 'vue'
+    import { ref, watch } from 'vue'
     import { useModalStore } from '@/stores/modal'
     import { useDateConverter } from '@/composables/dateConverter';
     import { Button } from 'primevue';
     import Badges from '../shareable/Badges.vue';
 
-    defineProps({
+    const props = defineProps({
         gobags: {
             type: Array,
             default: () => []
@@ -24,6 +24,18 @@
     const modal = useModalStore();
     const { dateConverter } = useDateConverter();
     const expandedGobags = ref({});
+
+    watch(
+        () => props.gobags.length,
+        (len) => {
+            if (!len) return
+
+            expandedGobags.value = Object.fromEntries(
+                props.gobags.map((_, index) => [index, true])
+            )
+        },
+        { immediate: true }
+    )
 
     const getInitial = (name) => {
         if (!name) return '?'
@@ -47,7 +59,7 @@
         v-for="(gobag, index) in gobags"
         :key="`pending-checklist-${index}`"
         @click="openOnClick && modal.onOpen('checklist', gobag)"
-        class="rounded-xl border border-slate-200 bg-white shadow-sm"
+        class="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col h-full"
         :class="openOnClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg' : 'cursor-default'"
     >
         <div class="flex items-center justify-between gap-4 px-6 py-3 border-b border-slate-200">
@@ -65,11 +77,14 @@
                     </p>
                 </div>
             </div>
-            <div class="shrink-0">
-                <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
-                    {{ gobag?.semester?.name }}
+            <div v-if="withActions" class="shrink-0">
+                <Badges :variant=" gobag?.status === 'validated' ? 'green' : gobag?.status === 'submitted' ? 'yellow' : 'red' " size="md">
+                    {{ gobag?.status === 'validated' ? 'Validated' : gobag?.status === 'submitted' ? 'Pending' : 'Rejected' }}
                 </Badges>
             </div>
+            <Badges v-if="!withActions" :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
+                {{ gobag?.semester?.name }}
+            </Badges>
         </div>
 
         <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
@@ -125,23 +140,30 @@
             </div>
         </div>
 
-        <div v-if="withActions" class="flex items-center justify-end gap-2 px-6 py-3 bg-slate-50 border-t border-slate-200 rounded-b-lg" @click.stop>
-            <Button
-                @click="emit('edit', gobag)"
-                :disabled="gobag?.status === 'validated'"
-                class="p-button-rounded p-button-text p-button-sm"
-                icon="pi pi-pencil"
-                v-tooltip="'Edit Go-bag'"
-                :class="gobag?.status === 'validated' ? 'opacity-50 cursor-not-allowed' : ''"
-            />
-            <Button
-                @click="emit('delete', gobag)"
-                :disabled="gobag?.status === 'validated'"
-                class="p-button-rounded p-button-text p-button-danger p-button-sm"
-                icon="pi pi-trash"
-                v-tooltip="'Delete Go-bag'"
-                :class="gobag?.status === 'validated' ? 'opacity-50 cursor-not-allowed' : ''"
-            />
+        <div v-if="withActions" class="mt-auto flex items-center justify-between gap-2 px-6 py-3 bg-slate-50 border-t border-slate-200 rounded-b-lg" @click.stop>
+            <div>
+                <Badges :variant=" gobag?.semester?.name === 'First Semester' ? 'blue' : 'yellow' " size="md">
+                    {{ gobag?.semester?.name }}
+                </Badges>
+            </div>
+            <div>
+                <Button
+                    @click="emit('edit', gobag)"
+                    :disabled="gobag?.status === 'validated'"
+                    class="p-button-rounded p-button-text p-button-sm"
+                    icon="pi pi-pencil"
+                    v-tooltip="'Edit Go-bag'"
+                    :class="gobag?.status === 'validated' ? 'opacity-50 cursor-not-allowed' : ''"
+                />
+                <Button
+                    @click="emit('delete', gobag)"
+                    :disabled="gobag?.status === 'validated'"
+                    class="p-button-rounded p-button-text p-button-danger p-button-sm"
+                    icon="pi pi-trash"
+                    v-tooltip="'Delete Go-bag'"
+                    :class="gobag?.status === 'validated' ? 'opacity-50 cursor-not-allowed' : ''"
+                />
+            </div>
         </div>
     </article>
 </template>

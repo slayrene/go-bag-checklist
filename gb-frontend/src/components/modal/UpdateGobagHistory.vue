@@ -6,11 +6,13 @@
     import Input from '@/components/shareable/Input.vue'
     import ChecklistActions from '@/components/shareable/ChecklistActions.vue'
     import api from '@/axios/api'
-
+    import { useConfirmDialog } from '@/composables/confirmation';
+    
     // INITIALIZE STORES AND COMPOSABLES
     const modalStore = useModalStore();
     const { semesters, fetchSemesters } = useSemester();
     const showToast = useShowToast();
+    const { showConfirm } = useConfirmDialog();
 
     // DEFINE COMPONENT PROPS
     const props = defineProps({
@@ -52,7 +54,22 @@
     const handleUpdate = async () => {
         // VALIDATE FORM BEFORE PROCEEDING TO API CALL
         if (!validateForm()) return;
+        if (isUpdating.value) return;
 
+        await showConfirm({
+            message: 'Are you sure you want to update this go bag?',
+            acceptLabel: 'Update Gobag',
+            acceptSeverity: 'success',
+            onAccept: async () => {
+                await performUpdate();
+            },
+            onReject: () => {
+                showToast('info', 'Update cancelled.');
+            }
+        });
+    };
+
+    const performUpdate = async() => {
         isUpdating.value = true
         try {
             const payload = buildPayload();
@@ -198,34 +215,51 @@
 
 <template>
   <div class="fixed inset-0 z-50 flex items-start justify-center bg-black/45 overflow-y-auto py-5 px-3" @click.self="modalStore.onClose()">
-    <div class="w-full max-w-2xl rounded-[28px] border border-stone-200 bg-white overflow-hidden shadow-xl my-auto">
-
+    <div class="w-full max-w-2xl rounded-[28px] border border-stone-200 bg-white dark:border-slate-700 overflow-hidden shadow-xl my-auto">
       <!-- Header -->
-      <div class="flex items-start px-6 py-5 border-b border-stone-200">
-        <span>Update Gobag</span>
+      <div class="flex items-start px-6 py-5 border-b border-stone-200 dark:border-slate-700">
+        <div class="flex flex-col">
+          <h2 class="text-base font-semibold leading-tight">
+            Update Gobag
+          </h2>
+          <p class="text-xs text-gray-500 mt-0.5">
+            Modify the details below
+          </p>
+        </div>
 
         <div class="ml-auto flex items-center gap-2 shrink-0">
-          <button @click="modalStore.onClose()" class="rounded-full border cursor-pointer border-stone-200 w-8 h-8 flex items-center justify-center text-stone-400 hover:bg-stone-100 text-lg leading-none">×</button>
+          <button @click="modalStore.onClose()" 
+                  class="rounded-full border cursor-pointer border-stone-300 w-8 h-8 flex items-center justify-center text-stone-400 hover:bg-stone-100 dark:border-slate-700 text-lg leading-none">×</button>
         </div>
       </div>
 
-      <!-- Body -->
       <div class="px-6 py-5 max-h-[70vh] overflow-y-auto space-y-3">
-
-        <!-- Profile fields -->
-        <div>
-          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <!-- Profile fields --> 
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2">
             <p class="text-xs font-semibold text-slate-600">Personnel Name</p>
-            <p class="mt-1 text-sm font-semibold text-slate-900">{{ gobag?.user?.name }}</p>
+            <p class="mt-1 text-sm font-semibold text-slate-900">
+              {{ gobag?.user?.name }}
+            </p>
           </div>
-        </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <label class="text-xs font-semibold text-slate-600">Semester *</label>
-          <select v-model="editForm.semester_id" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">— Select Semester —</option>
-            <option v-for="s in semesters" :key="s.id" :value="String(s.id)">{{ s.name }}</option>
-          </select>
+          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2">
+            <p class="text-xs font-semibold text-slate-600">Division</p>
+            <p class="mt-1 text-sm font-semibold text-slate-900">
+              {{ gobag?.user?.division?.code }}
+            </p>
+          </div>
+
+          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 col-span-2 sm:col-span-1">
+            <label class="text-xs font-semibold text-slate-600">Semester *</label>
+            <select v-model="editForm.semester_id"
+              class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">— Select Semester —</option>
+              <option v-for="s in semesters" :key="s.id" :value="String(s.id)">
+                {{ s.name }}
+              </option>
+            </select>
+          </div>
         </div>
 
         <!-- Checklist -->
@@ -276,6 +310,15 @@
                   <Input type="number" min="0" v-model="editForm.current[item.id]" />
                   <Input v-model="editForm.remarks[item.id]" />
                 </div>
+                <div class="mt-1 flex gap-2 rounded-xl bg-rose-50 border border-rose-100 p-2.5">
+                  <i class="pi pi-comment text-rose-500 mt-0.5 text-xs"></i>
+                  <div class="flex flex-col">
+                    <span class="text-[10px] font-bold uppercase text-rose-400 leading-none mb-1">DMERT Rep Feedback</span>
+                    <p class="text-xs text-rose-700 italic leading-snug">
+                      <!-- "{{ props.gobag?.items?.div_rep_remarks ?? 'No feedback for this item.' }}" -->
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
@@ -283,7 +326,7 @@
       </div>
 
       <!-- Footer -->
-      <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-4 border-t border-stone-200">
+      <div class="flex flex-wrap items-center justify-center gap-2 px-6 py-4 border-t border-stone-200 dark:border-slate-700">
         <ChecklistActions label="Discard"      icon="pi pi-times"    variant="secondary" @click="modalStore.onClose()"/>
         <ChecklistActions
           label="Save Changes"
@@ -294,7 +337,6 @@
           @click="handleUpdate"
         />
       </div>
-
     </div>
   </div>
 </template>

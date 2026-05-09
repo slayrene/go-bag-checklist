@@ -42,15 +42,20 @@ class GobagImpl implements GobagService
     }
 
     // RETURNS PAGINATED GOBAG
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
-        return $this->paginateGobagsByStatus('submitted');
+        $inputControl = [
+            'search' => $search,
+            'entries' => $entries
+        ];
+
+        return $this->paginateGobagsByStatus('submitted', $inputControl, request()->query('division_id'));
     }
 
     // RETURNS PAGINATED VALIDATED GOBAG
     public function validatedGobags(): LengthAwarePaginator
     {
-        return $this->paginateGobagsByStatus('validated');
+        return $this->paginateGobagsByStatus('validated', request()->query('division_id'));
     }
 
     public function getCount(): int
@@ -102,7 +107,7 @@ class GobagImpl implements GobagService
         $dto = GobagDTO::fromRequest($request->validated());
 
         // START TRANSACTION
-        DB::transaction(function() use($dto) {
+        $gobag = DB::transaction(function() use($dto) {
             // CREATE GOBAG USING DTO
             $gobag = Gobag::create($dto->toArray());
 
@@ -111,7 +116,14 @@ class GobagImpl implements GobagService
 
             // ATTACH ITEMS TO NEWLY CREATED GOBAG
             $gobag->items()->attach($items);
+
+            return $gobag;
         });
+
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->event('Submitted')
+                            ->log('Submitted a new gobag');
     }
 
     public function update(FormRequest $request, $id): void
@@ -119,7 +131,7 @@ class GobagImpl implements GobagService
         // CONVERT INPUT REQUEST TO DTO
         $dto = GobagDTO::fromRequest($request->validated());
 
-        DB::transaction(function () use ($dto, $id) {
+        $gobag = DB::transaction(function () use ($dto, $id) {
             // FIND GOBAG TO UPDATE
             $gobag = Gobag::findOrFail($id, ['id']);
 
@@ -134,7 +146,14 @@ class GobagImpl implements GobagService
 
             // SYNC ITEM LIST AND PIVOT VALUES
             $gobag->items()->sync($items);
+
+            return $gobag;
         });
+
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->event('updated')
+                            ->log('Updated a gobag');
     }
 
     // VALIDATE SUBMITTED GOBAG
@@ -144,7 +163,7 @@ class GobagImpl implements GobagService
         $dto = ValidateGobagDTO::formRequest($request->validated());
         $status = $this->processStatus($dto);
 
-        DB::transaction(function() use($id, $dto, $status) {
+        $gobag = DB::transaction(function() use($id, $dto, $status) {
             // FIND GOBAG AND GET ONLY THE ID
             $gobag = Gobag::where('id', $id)->first(['id']);
 
@@ -156,16 +175,30 @@ class GobagImpl implements GobagService
             
             // SYNC THE UPDATES WITHOUT DETACHING THE ITEMS
             $gobag->items()->syncWithoutDetaching($updates);
+
+            return $gobag;
         });
 
+        activity('[Gobag]')->causedBy(auth()->user())
+                            ->performedOn($gobag)
+                            ->event('validated')
+                            ->log('Validated a gobag');
         return $status;
     }
 
     public function delete($id): void
     {
-        DB::transaction(function () use ($id) {
-            Gobag::findOrFail($id)->delete();
+        $gobag = Gobag::findOrFail($id);
+
+        DB::transaction(function () use ($gobag) {
+            $gobag->delete();
         });
+
+        activity('[Gobag]')
+            ->causedBy(auth()->user())
+            ->performedOn($gobag)
+            ->event('deleted')
+            ->log('Deleted a gobag');
     }
 
     // MAP (FLAT) ITEMS, QUANTITY, AND REMARKS
@@ -224,6 +257,7 @@ class GobagImpl implements GobagService
                 'current'    => $item->pivot->current,
                 'is_checked' => $item->pivot->is_checked,
                 'remarks'    => $item->pivot->remarks,
+                'div_rep_remarks' => $item->pivot->div_rep_remarks,
             ]),
             'semester'   => $gobag->semester->only('name'),
             'created_at' => $gobag->created_at,
@@ -231,9 +265,14 @@ class GobagImpl implements GobagService
     }
 
     // Apply division-based filtering to a query
-    private function paginateGobagsByStatus(string $status): LengthAwarePaginator
+    private function paginateGobagsByStatus(string $status, array $inputControl, ?int $divisionId = null): LengthAwarePaginator
     {
-        $query = Gobag::where('status', $status);
+        $query = Gobag::whereRelation('user', fn($query) => 
+            $query->where('name', 'LIKE', '%'.$inputControl['search'].'%')
+        )
+        ->orWhereRelation('semester', fn($query) => 
+            $query->where('name', 'LIKE', '%'.$inputControl['search'].'%'))
+        ->where('status', $status);
 
         // Apply division-based filtering
         $accessibleUserIds = $this->getAuthorizedUserIds();
@@ -241,12 +280,23 @@ class GobagImpl implements GobagService
             $query->whereIn('user_id', $accessibleUserIds);
         }
 
-        return $query->paginate(10, [
+        $this->scopeByDivision($query, $divisionId);
+
+        return $query->paginate($inputControl['entries'], [
             'id',
             'user_id',
             'semester_id',
             'created_at'
         ])->through(fn($gobag) => $this->convertToDTO($gobag));
+    }
+
+    public function scopeByDivision($query, $divisionId)
+    {
+        return $query->when($divisionId, function ($q) use ($divisionId) {
+            $q->whereHas('user.divisions', function ($q) use ($divisionId) {
+                $q->where('divisions.id', $divisionId);
+            });
+        });
     }
 
     // Get division ID for a user

@@ -8,9 +8,9 @@
     import { Button, Paginator } from 'primevue';
     import Column from 'primevue/column';
     import { useCategories } from '@/composables/categories';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
 
@@ -26,17 +26,11 @@
     });
 
     const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-    const confirmationDialog = ref(null);
-    const first = ref(0);
-
-    const handlePageChange = (event) => {
-        fetchCategories(event.page + 1);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchCategories);
 
     const { 
         currentItemToDelete: currentCategoryToDelete, 
         deleteItem: deleteCategory, 
-        handleDeleteConfirm 
     } = useDelete('/v1/categories', fetchCategories, 'category');
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
@@ -45,7 +39,7 @@
 
 <template>
     <!-- <section class="app-page mx-auto w-full max-w-7xl px-8 py-8"> </section> -->
-    <ContentHeader :title="'Category'" :description="'Category Management'">
+    <ContentHeader placeholder="Search Category" @filter-change="handleFilterChange" :title="'Category'" :description="'Category Management'">
         <AddButton v-if="!loading" button-text="Add Category" :disabled="!permission.can('add')" @click="modal.onOpen('category')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
@@ -69,22 +63,18 @@
                     <ActionButtons
                         :data="slotProps.data"
                         @edit="modal.onOpen('category', slotProps.data)"
-                        @delete="deleteCategory(slotProps.data, confirmationDialog)"
+                        @delete="deleteCategory(slotProps.data)"
                     />
                 </template>
             </Column>
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange"></Paginator>
+            @page="handlePageChange"
+            template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+            currentPageReportTemplate="Showing {first}–{last} of {totalRecords} entries"
+        />
     </div>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this category?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

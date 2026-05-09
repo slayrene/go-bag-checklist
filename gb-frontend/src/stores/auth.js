@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import api from '@/axios/api'
 import router from '@/router'
+import { useValidatePermissionStore } from '@/stores/validatePermission';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -13,7 +14,12 @@ export const useAuthStore = defineStore('auth', {
     isAdmin: (state) => {
       const roles = (state.user?.roles || []).map(role => String(role).trim())
       return roles.includes('Super Admin') || roles.includes('Division Rep.')
-    }
+    },
+    isAdminOrChairperson: (state) => {
+      const roles = (state.user?.roles || []).map(role => String(role).trim())
+      return roles.includes('Super Admin') || roles.includes('Chairperson')
+    },
+    hasDivision: (state) => !!state.user?.division,
   },
 
   actions: {
@@ -22,6 +28,9 @@ export const useAuthStore = defineStore('auth', {
         const response = await api.get('/v1/auth/me')
         if (response.data?.success) {
           this.user = response.data.user
+
+          const permissionsStore = useValidatePermissionStore();
+          permissionsStore.permissions = response.data.user.permissions;
         }
       } catch (error) {
         console.error('Failed to fetch user:', error)

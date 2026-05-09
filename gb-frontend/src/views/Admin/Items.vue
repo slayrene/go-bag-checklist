@@ -11,13 +11,14 @@
     import LoadingSkeleton from '@/components/shareable/LoadingSkeleton.vue';
     import AddButton from '@/components/shareable/AddButton.vue';
     import { useCategories } from '@/composables/categories';
+    import { useInputControl } from '@/composables/inputControl';
     import { useModalStore } from '@/stores/modal';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import { useDelete } from '@/composables/useDelete';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
     onMounted(async () => {
-        await fetchCategories();
+        await fetchCategoriesWithItems();
     });
 
     const modal = useModalStore();
@@ -25,22 +26,16 @@
 
     // Watch for refetch trigger from modal store
     watch(() => modal.refetch, async () => {
-        await fetchCategories();
+        await fetchCategoriesWithItems();
     });
 
-    const { categories, fetchCategories, loading, totalRecords, rows } = useCategories();
-    const confirmationDialog = ref(null);
-    const first = ref(0);
+    const { categories, fetchCategoriesWithItems, loading, totalRecords, rows } = useCategories();
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchCategoriesWithItems);
     
-    const handlePageChange = (event) => {
-        fetchCategories(event.page + 1);
-    }
-
     const { 
         currentItemToDelete, 
         deleteItem, 
-        handleDeleteConfirm 
-    } = useDelete('/v1/items', fetchCategories, 'item');
+    } = useDelete('/v1/items', fetchCategoriesWithItems, 'item');
 
     // Computed total items count
     const totalItems = computed(() => {
@@ -51,59 +46,52 @@
 </script>
 
 <template>
-    <section class="app-page mx-auto w-full max-w-7xl px-8 py-8">
-        <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <header class="space-y-2">
-                <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
-                <h1 class="text-2xl font-extrabold text-slate-900">Item Management</h1>
-                <p v-if="!loading" class="text-sm text-slate-600">
-                    {{ categories.length }} categories • {{ totalItems }} total items
-                </p>
-            </header>
-            <AddButton v-if="!loading" button-text="Add Item" :disabled="!permission.can('add')" @click="modal.onOpen('item')"/>
-            <!-- <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  /> -->
-        </div>
-        <LoadingSkeleton :loading="loading" />
-        <EmptyState v-if="!loading && categories.length === 0"
-                    title="No items yet."
-                    description="Add items to get started."
-        />
-
-        <Tabs v-if="!loading && categories.length > 0" value="0" scrollable>
-            <TabList>
-                <Tab v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
-                    {{ category.name }} ({{ category.items?.length || 0 }})
-                </Tab>
-            </TabList>
-            <TabPanels>
-                <TabPanel v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
-                    <div class="space-y-3">
-                        <div v-for="item in category.items" :key="item.id"
-                            class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 hover:bg-slate-50">
-                            <div class="flex-1">
-                                <h4 class="font-medium text-slate-900">{{ item.name }}</h4>
-                            </div>
-                            <ActionButtons
-                                :data="item"
-                                @edit="modal.onOpen('item', item)"
-                                @delete="deleteItem(item, confirmationDialog)"
-                            />
-                        </div>
+    <ContentHeader placeholder="Search Item" @filter-change="handleFilterChange" title="Categories & Items" description="Manage your items by category.">
+        <AddButton v-if="!loading" button-text="Add Item" :disabled="!permission.can('add')" @click="modal.onOpen('item')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('item')" label="Add Item"  icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"  /> -->
+    </ContentHeader>
+    <LoadingSkeleton :loading="loading" />
+    <EmptyState v-if="!loading && categories.length === 0"
+                title="No items yet."
+                description="Add items to get started."
+    />
+    <p v-if="!loading" class="text-sm text-slate-600 mb-3">
+        {{ categories.length }} categories • {{ totalItems }} total items
+    </p>
+    <Tabs v-if="!loading && categories.length > 0" value="0" class="text-sm" scrollable>
+        <TabList>
+            <Tab v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
+                {{ category.name }} ({{ category.items?.length || 0 }})
+            </Tab>
+        </TabList>
+        <TabPanels>
+            <TabPanel v-for="(category, index) in categories" :key="category.id" :value="index.toString()">
+                <div class="space-y-1">
+                    <div v-for="item in category.items" :key="item.id"
+                        class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 hover:bg-slate-50">
+                    <div class="flex items-center gap-2 flex-1 text-sm">
+                        <span class="text-slate-700 text-xs">
+                            Quantity: <span class="font-bold text-cyan-800 text-md">{{ item.prescribe_quantity }}</span>
+                        </span>
+                        <span class="text-slate-400">|</span>
+                        <span class="font-semibold text-slate-800 ml-1">
+                            {{ item.name }}
+                        </span>
                     </div>
-                </TabPanel>
-            </TabPanels>
-        </Tabs>
+
+                    <ActionButtons
+                        :data="item"
+                        @edit="modal.onOpen('item', item)"
+                        @delete="deleteItem(item, confirmationDialog)"
+                    />
+                    </div>
+                </div>
+            </TabPanel>
+        </TabPanels>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange"></Paginator>
-    </section>
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this item?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
+            @page="handlePageChange"/>
+    </Tabs>
 </template>

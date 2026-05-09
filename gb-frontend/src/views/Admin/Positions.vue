@@ -5,12 +5,12 @@
     import AddButton from '@/components/shareable/AddButton.vue';
     import DataTable from 'primevue/datatable';
     import Column from 'primevue/column';
-    import { Button, Paginator } from 'primevue';
+    import { Paginator } from 'primevue';
     import { usePositions } from '@/composables/positions';
-    import { onMounted, ref, watch } from 'vue';
+    import { useInputControl } from '@/composables/inputControl';
+    import { onMounted, watch } from 'vue';
     import { useModalStore } from '@/stores/modal';
     import { useDelete } from '@/composables/useDelete';
-    import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
     import ActionButtons from '@/components/shareable/ActionButtons.vue';
     import PositionModal from '@/components/modal/PositionModal.vue';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
@@ -19,36 +19,30 @@
         await fetchPositions(1);
     });
 
-    // MODAL STORE
+    // STORES
     const modal = useModalStore();
     const permission = useValidatePermissionStore();
-
+    
     watch(() => modal.refetch, () => {
         fetchPositions();
     });
 
-    // POSITIONS DATA
+    // COMPOSABLES
     const { positions, loading, fetchPositions, totalRecords, rows, currentPage } = usePositions();
-
-    const confirmationDialog = ref(null);
-    const first = ref(0);
-
-    const handlePageChange = (event) => {
-        fetchPositions(event.page + 1);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchPositions);
 
     const { 
         currentItemToDelete: currentPositionToDelete, 
-        deleteItem: deletePosition, 
-        handleDeleteConfirm 
+        deleteItem: deletePosition,  
     } = useDelete('/v1/positions', fetchPositions, 'position');
+
 
     const tableHeaderClass  = 'bg-slate-50 px-3 py-3 text-xs font-bold tracking-[0.01em] text-slate-600 md:px-4';
     const tableBodyClass    = 'px-3 py-3 align-middle text-slate-800 md:px-4 text-[13px]';
 </script>
 
 <template>
-    <ContentHeader :title="'Positions'" :description="'Position Management'">
+    <ContentHeader placeholder="Search Position" @filter-change="handleFilterChange" :title="'Positions'" :description="'Position Management'">
         <AddButton v-if="!loading" button-text="Add Position" :disabled="!permission.can('add')" @click="modal.onOpen('position')"/>
         <!-- <Button v-if="!loading" @click="modal.onOpen('position')" label="Add Position" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
     </ContentHeader>
@@ -79,16 +73,12 @@
         </DataTable>
         <Paginator
             v-model:first="first"
-            :first="first"
             :rows="rows"
             :totalRecords="totalRecords"
-            @page="handlePageChange"></Paginator>
+            @page="handlePageChange"
+            template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+            currentPageReportTemplate="Showing {first}–{last} of {totalRecords} entries"
+        />
     </div>
     <PositionModal />
-    <ConfirmationDialog
-        ref="confirmationDialog"
-        message="Are you sure you want to delete this position?"
-        header="Confirm Delete"
-        @accept="handleDeleteConfirm"
-    />
 </template>

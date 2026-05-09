@@ -14,13 +14,17 @@ use Illuminate\Database\Eloquent\Builder;
 
 class UserImpl implements UserService
 {
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
         return User::with([ 'position:id,name', 'divisions:id,name,code'])
+                    ->when($search, fn($query) => $query->whereFullText(
+                        'name', $search . '*',
+                        ['mode' => 'boolean']
+                    ))
                     ->withCount('gobags')
                     ->select('id', 'name', 'email', 'position_id', 'created_at')
                     ->orderBy('created_at', 'desc')
-                    ->paginate(10)
+                    ->paginate($entries)
                     ->through(fn (User $user) => $this->convertToDTO($user));
     }
 

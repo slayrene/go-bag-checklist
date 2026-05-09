@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\DB;
 
 class PositionImpl implements PositionService
 {
-	public function index(): LengthAwarePaginator
+	public function index(string $search, int $entries): LengthAwarePaginator
 	{
-		return Position::select('id', 'name', 'created_at')
-			->orderByDesc('created_at')
-			->paginate(10)
-			->through(fn (Position $position) => $this->convertToDTO($position));
+		return Position::when($search, fn($query) => $query->whereFullText(
+			'name', $search . '*', ['mode' => 'boolean']
+		))
+		->orderByDesc('created_at')
+		->paginate($entries, ['id', 'name', 'created_at'])
+		->through(fn (Position $position) => $this->convertToDTO($position));
 	}
 
 	public function show($id): array

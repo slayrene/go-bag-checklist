@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api\v1;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
 
 class PermissionController extends Controller
@@ -10,9 +11,20 @@ class PermissionController extends Controller
     /**
      * GET ALL PERMISSIONS
      */
-    public function index()
+    public function index(Request $request)
     {
-        $permissions = Permission::select('id', 'name', 'description')->orderBy('name')->get();
+        $search  = trim($request->string('search') ?? '');
+        $entries = $request->integer('entries', 10);
+
+        $permissions = Permission::when($search, fn($query) => 
+            $query->whereFulltext(['name', 'description'], $search . '*', ['mode' => 'boolean'])
+        )
+        ->orderBy('name')
+        ->paginate($entries, [
+            'id',
+            'name',
+            'description'
+        ]);
 
         return response()->json([
             'success' => true,

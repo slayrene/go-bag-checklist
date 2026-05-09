@@ -28,7 +28,7 @@
 
 <template>
   <button @click="$emit('click')" :disabled="disabled"
-    :class="['rounded-full px-3 py-2 text-xs cursor-pointer transition-colors flex items-center gap-1.5',
+    :class="['rounded-full px-3 py-2 text-xs cursor-pointer flex items-center gap-1.5',
             colorClass, disabled && 'opacity-50 cursor-not-allowed']">
     <i :class="icon"></i>
     <span>{{ loading ? 'Loading...' : label }}</span>

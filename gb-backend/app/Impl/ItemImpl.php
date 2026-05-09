@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class ItemImpl implements ItemService
 {
-    public function index(): LengthAwarePaginator
+    public function index(string $search, int $entries): LengthAwarePaginator
     {
         return Item::with('category')
             ->select('id', 'name', 'category_id', 'created_at')

@@ -32,7 +32,8 @@ import { useRoute } from 'vue-router';
         Items: 'pi-list',
         Settings: 'pi-cog',
         Semester: 'pi-calendar',
-        Positions: 'pi-briefcase'
+        Positions: 'pi-briefcase',
+        AuditTrail: 'pi-history'    
     };
 
     /**

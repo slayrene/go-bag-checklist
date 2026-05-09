@@ -1,6 +1,7 @@
 <script setup>
-    import Toast from 'primevue/toast'
-    import ModalProvider from './provider/ModalProvider.vue';
+  import Toast from 'primevue/toast'
+  import ModalProvider from './provider/ModalProvider.vue';
+  import { ConfirmDialog } from 'primevue';
 </script>
 
 <template>
@@ -19,4 +20,5 @@
     }"
   />
   <ModalProvider />
+  <ConfirmDialog />
 </template>
