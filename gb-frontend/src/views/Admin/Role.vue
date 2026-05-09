@@ -11,7 +11,9 @@
     import { useRolesPermission } from '@/composables/rolespermission';
     import { useDelete } from '@/composables/useDelete';
     import { useValidatePermissionStore } from '@/stores/validatePermission';
+    import { useInputControl } from '@/composables/inputControl';
     import Badges from '@/components/shareable/Badges.vue';
+    import ContentHeader from '@/components/shareable/ContentHeader.vue';
 
     onMounted(async () => {
         await fetchRoles(1);
@@ -25,10 +27,7 @@
     });
 
     const { roles, loading, fetchRoles, totalRecords, rows } = useRolesPermission();
-    
-    const handlePageChange = (event) => {
-        fetchRoles(event.page + 1);
-    };
+    const { handlePageChange, handleFilterChange } = useInputControl(fetchRoles);
 
     const { 
         currentItemToDelete: currentRoleToDelete, 
@@ -40,17 +39,13 @@
 </script>
 
 <template> 
-    <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <header class="space-y-2">
-            <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Admin</p>
-            <h1 class="text-2xl font-extrabold text-slate-900">Role Management</h1>
-            <p v-if="!loading" class="text-sm text-slate-600">
-                {{ roles.length }} role<span v-if="roles.length !== 1">s</span>
-            </p>
-        </header>
-        <AddButton v-if="!loading" button-text="Add Role" :disabled="!permission.can('add')" @click="modal.onOpen('role', {})"/>
-        <!-- <Button v-if="!loading" label="Add Role" icon="pi pi-plus" @click="modal.onOpen('role', {})" class="bg-black! text-white! p-button-sm"/> -->
-    </div>
+    <ContentHeader placeholder="Search Role" @filter-change="handleFilterChange" :title="'Admin'" :description="'Role Management'">
+        <AddButton v-if="!loading" button-text="Add Category" :disabled="!permission.can('add')" @click="modal.onOpen('category')"/>
+        <!-- <Button v-if="!loading" @click="modal.onOpen('category')" label="Add Category" icon="pi pi-plus"  class="bg-black! text-white! p-button-sm"/> -->
+    </ContentHeader>
+    <p v-if="!loading" class="mb-6 text-sm text-slate-600">
+        {{ roles.length }} role<span v-if="roles.length !== 1">s</span>
+    </p>
 
     <LoadingSkeleton v-if="loading" :loading="loading" :rows="5" />
     <EmptyState v-else-if="roles.length === 0"
