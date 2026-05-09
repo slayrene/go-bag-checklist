@@ -21,6 +21,7 @@ class PermissionController extends Controller
         )
         ->orderBy('name')
         ->paginate($entries, [
+            'id',
             'name',
             'description'
         ]);
