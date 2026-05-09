@@ -50,7 +50,7 @@
 
     const fetchPageData = async () => {
       try {
-        const categoryResponse = await api.get('/v1/categories');
+        const categoryResponse = await api.get('/v1/categories/items');
 
         processPageData(categoryResponse);
 

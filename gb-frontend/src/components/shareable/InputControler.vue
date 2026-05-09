@@ -23,7 +23,7 @@
 </script>
 
 <template>
-  <section class="flex w-full min-w-[420px] max-w-[560px] items-center justify-between gap-4 px-4 py-3 bg-white border border-zinc-200 rounded-lg">
+  <section class="flex w-full min-w-105 max-w-140 items-center justify-between gap-4 px-4 py-3 bg-white border border-zinc-200 rounded-lg">
    <Input
       v-model="search"
       type="text"
